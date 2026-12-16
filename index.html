@@ -41,16 +41,14 @@
             1.6rem
             calc(.9rem + env(safe-area-inset-left,0px));
   }
-  /* Header ringkas */
-  header.top{display:flex;align-items:center;gap:.6rem;margin-bottom:.8rem}
-  header.top h1{font-size:1rem;margin:0;font-weight:800;letter-spacing:.01em}
-  .version{font-size:.72rem;color:var(--muted);border:1px solid var(--line);
-    border-radius:999px;padding:.15rem .5rem;white-space:nowrap}
-  header.top .spacer{flex:1}
-  #btnInstall{min-height:36px;padding:.3rem .75rem;border-radius:999px;
-    border:1px solid var(--line);background:var(--panel);font-size:.83rem;font-weight:700}
+  /* Header: hanya nama aplikasi */
+  header.top{margin-bottom:.8rem}
+  header.top h1{font-size:1.18rem;margin:0;font-weight:800;letter-spacing:.01em;
+    line-height:1.25;overflow-wrap:anywhere}
+  #btnInstall{width:100%;min-height:52px;padding:.6rem .9rem;border-radius:12px;
+    border:1px solid var(--line);background:var(--panel2);
+    font-size:1rem;font-weight:800}
   #btnInstall:hover{border-color:var(--accent)}
-  #btnInstall:disabled{opacity:.7;cursor:default}
 
   .card{background:rgba(18,23,34,.72);border:1px solid var(--line);
     border-radius:var(--radius);padding:.85rem}
@@ -237,10 +235,7 @@
   .dialog .btn{width:100%;margin-top:1rem;min-height:50px}
   @media (min-width:721px){.dialog-backdrop{align-items:center}}
   @media (max-width:560px){
-    header.top{gap:.45rem}
-    header.top h1{font-size:.84rem;white-space:nowrap}
-    .version{font-size:.68rem;padding:.12rem .42rem}
-    #btnInstall{white-space:nowrap;font-size:.76rem;padding:.3rem .5rem;flex:none}
+    header.top h1{font-size:1.08rem}
     .options{grid-template-columns:.95fr 1.3fr .85fr;gap:.5rem}
     .option label{font-size:.82rem}
     .option label .num{width:18px;height:18px;font-size:.68rem;margin-right:.28rem}
@@ -256,7 +251,6 @@
     .actions{grid-template-columns:1fr 1.5fr}
     .grid3{grid-template-columns:repeat(2,minmax(0,1fr))}
     .colors{grid-template-columns:repeat(2,minmax(0,1fr))}
-    header.top h1{font-size:.94rem}
   }
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
@@ -268,9 +262,6 @@
 <main class="wrap">
   <header class="top">
     <h1>Editor Motion Graphics</h1>
-    <span class="version">v7 Ringkas</span>
-    <span class="spacer"></span>
-    <button id="btnInstall" type="button">Instal Aplikasi</button>
   </header>
 
   <!-- ===== Alur utama ===== -->
@@ -358,7 +349,7 @@
   <button id="btnAdvanced" type="button" aria-expanded="false" aria-controls="advancedPanel">
     <span>
       <strong>Fitur Lanjutan</strong>
-      <span>Template, paste kode HTML, microstock, konverter SVG/PNG/JPG ke EPS/PDF, teks &amp; warna, proyek</span>
+      <span>Template, paste kode HTML, microstock, konverter SVG/PNG/JPG ke EPS/PDF, teks &amp; warna, proyek, instal aplikasi</span>
     </span>
     <span class="chev" aria-hidden="true">▾</span>
   </button>
@@ -703,9 +694,21 @@
         </div>
       </div>
     </div>
+
+    <!-- Instal Aplikasi (area sekunder) -->
+    <div class="acc" id="accInstallWrap">
+      <button class="acc-head" type="button" aria-expanded="false" data-acc="accInstall">
+        <span>Instal Aplikasi<small>Pasang editor di layar utama, bisa dipakai offline</small></span>
+        <span class="chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="acc-body" id="accInstall" hidden>
+        <p class="hint">Setelah terinstal, editor terbuka layar penuh dari layar utama perangkatmu.</p>
+        <button id="btnInstall" type="button">Instal Aplikasi</button>
+      </div>
+    </div>
   </div>
 
-  <footer>Editor Motion Graphics v7 Ringkas — alur foto sederhana di depan, fitur lengkap di Fitur Lanjutan termasuk Konverter File Desain (SVG/PNG/JPG ke EPS/PNG/JPG/PDF). Ekspor video sampai 4K; MP4 hanya bila browser mendukungnya, selain itu WebM.</footer>
+  <footer>Editor Motion Graphics — alur foto sederhana di depan, fitur lengkap di Fitur Lanjutan termasuk Konverter File Desain (SVG/PNG/JPG ke EPS/PNG/JPG/PDF). Ekspor video sampai 4K; MP4 hanya bila browser mendukungnya, selain itu WebM.</footer>
 </main>
 
 <!-- Panduan instal PWA -->
@@ -4702,13 +4705,11 @@ function isStandalone(){
     window.navigator.standalone === true;
 }
 function updateUI(){
-  if (installed || isStandalone()) {
-    btn.textContent = "Sudah Terinstal";
-    btn.disabled = true;
-  } else {
-    btn.textContent = "Instal Aplikasi";
-    btn.disabled = false;
-  }
+  var wrap = document.getElementById("accInstallWrap");
+  var done = installed || isStandalone();
+  if (wrap) wrap.hidden = done;
+  btn.hidden = done;
+  btn.disabled = done;
 }
 window.addEventListener("beforeinstallprompt", function(event){
   event.preventDefault();

@@ -4,7 +4,7 @@
    pernah masuk cache. */
 "use strict";
 
-var VERSION = "emg-pwa-v7-github-1";
+var VERSION = "emg-pwa-github-2";
 var CACHE = VERSION;
 var CACHE_PREFIX = "emg-pwa-";
 
