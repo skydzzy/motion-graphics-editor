@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0b0e14">
-<meta name="description" content="Ubah foto menjadi video animasi dengan perintah sederhana. Fitur lanjutan: template editor, paste kode HTML, microstock, dan konverter file desain SVG/PNG/JPG ke EPS/PNG/JPG/PDF. Bisa diinstal sebagai aplikasi (PWA).">
+<meta name="description" content="Ubah foto menjadi video animasi dengan perintah sederhana, atau hasilkan kode HTML mandiri dengan foto tertanam. Fitur lanjutan: template editor, paste kode HTML, microstock, dan konverter file desain SVG/PNG/JPG ke EPS/PNG/JPG/PDF. Bisa diinstal sebagai aplikasi (PWA).">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -159,6 +159,16 @@
   #resultVideo{width:min(100%,340px);display:block;margin:0 auto .75rem;
     border-radius:12px;border:1px solid var(--line);background:#000}
   #resultBox .btn{width:100%}
+
+  /* Generator Kode HTML */
+  .html-gen{margin-top:.85rem;border-top:1px solid var(--line);padding-top:.8rem}
+  .html-gen-label{font-size:.95rem;font-weight:800;margin:0}
+  .html-gen-label span{display:block;color:var(--muted);font-size:.82rem;
+    font-weight:400;line-height:1.45;margin-top:.2rem}
+  .html-actions{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin-top:.6rem}
+  .html-actions .btn{min-height:50px;font-size:.95rem}
+  #htmlGenStatus{margin-top:.5rem}
+  @media (max-width:380px){.html-actions{grid-template-columns:1fr}}
 
   /* Fitur Lanjutan */
   #btnAdvanced{width:100%;margin-top:1rem;min-height:58px;padding:.65rem .9rem;
@@ -388,13 +398,24 @@
       <video id="resultVideo" controls playsinline loop></video>
       <a class="btn primary" id="btnDownload" href="#" download>Unduh Video</a>
     </div>
+
+    <div class="html-gen">
+      <p class="html-gen-label">Generator Kode HTML
+        <span>Foto aslimu tertanam langsung di dalam kode beserta efek aktif saat ini — tanpa perlu Gemini/Claude. Kode selalu dibuat dari prompt, skala, format, dan FPS terbaru saat tombol diketuk, dan bisa ditempel kembali ke Fitur Lanjutan → Paste Kode HTML.</span>
+      </p>
+      <div class="html-actions">
+        <button class="btn" id="btnCopyHtml" type="button">Salin Kode HTML</button>
+        <button class="btn" id="btnDownloadHtml" type="button">Unduh File HTML</button>
+      </div>
+      <p class="status" id="htmlGenStatus" aria-live="polite"></p>
+    </div>
   </section>
 
   <!-- ===== Fitur Lanjutan (tertutup secara default) ===== -->
   <button id="btnAdvanced" type="button" aria-expanded="false" aria-controls="advancedPanel">
     <span>
       <strong>Fitur Lanjutan</strong>
-      <span>Template, paste kode HTML, microstock, konverter SVG/PNG/JPG ke EPS/PDF, teks &amp; warna, proyek, instal aplikasi</span>
+      <span>Template, paste kode HTML, microstock, konverter SVG/PNG/JPG ke EPS/PDF, teks &amp; warna, proyek, instal aplikasi. Generator Kode HTML ada di bawah tombol Buat &amp; Unduh Video.</span>
     </span>
     <span class="chev" aria-hidden="true">▾</span>
   </button>
@@ -753,7 +774,7 @@
     </div>
   </div>
 
-  <footer>Editor Motion Graphics — alur foto sederhana di depan, fitur lengkap di Fitur Lanjutan termasuk Konverter File Desain (SVG/PNG/JPG ke EPS/PNG/JPG/PDF). Ekspor video sampai 4K; MP4 hanya bila browser mendukungnya, selain itu WebM.</footer>
+  <footer>Editor Motion Graphics — alur foto sederhana di depan, Generator Kode HTML di bawah tombol Buat &amp; Unduh Video, fitur lengkap di Fitur Lanjutan termasuk Konverter File Desain (SVG/PNG/JPG ke EPS/PNG/JPG/PDF). Ekspor video sampai 4K; MP4 hanya bila browser mendukungnya, selain itu WebM.</footer>
 </main>
 
 <!-- Panduan instal PWA -->
@@ -3274,6 +3295,367 @@ safe("paste kode", function(){
   refreshPrompt();
 });
 
+/* ---------- Generator Kode HTML ----------
+   Membuat satu file HTML mandiri dari foto + prompt saat ini.
+   Foto asli pengguna tertanam sebagai data URL (di-resize/dikompres
+   seperlunya) dan mesin efek yang sama persis dengan pratinjau
+   (parseCommand + drawPhotoScene) disematkan ke dalam kode, jadi
+   hasilnya bukan gambar ulang generik seperti kode dari AI lain. */
+function formatFileSize(bytes){
+  if (bytes < 1024) return bytes + " B";
+  if (bytes < 1024 * 1024) return Math.round(bytes / 1024) + " KB";
+  return (bytes / (1024 * 1024)).toFixed(2).replace(".", ",") + " MB";
+}
+function escapeHtmlText(s){
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function embeddedPhoto(size){
+  var img = S.photo;
+  var iw = img.naturalWidth, ih = img.naturalHeight;
+  if (!iw || !ih) throw new Error("Foto belum terbaca penuh. Pilih foto lagi lalu coba kembali.");
+  /* Cukup besar untuk menutupi output + zoom, tanpa upscale, maks 2560px. */
+  var cover = Math.max(size.w / iw, size.h / ih);
+  var f = Math.min(1, cover * 1.12, 2560 / Math.max(iw, ih));
+  var quality = 0.87, dataUrl = "", w = iw, h = ih;
+  for (var attempt = 0; attempt < 4; attempt++) {
+    w = Math.max(1, Math.round(iw * f));
+    h = Math.max(1, Math.round(ih * f));
+    var c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    var cx = c.getContext("2d");
+    cx.imageSmoothingEnabled = true;
+    try { cx.imageSmoothingQuality = "high"; } catch (err) {}
+    cx.drawImage(img, 0, 0, w, h);
+    var hasAlpha = false;
+    try {
+      var px = cx.getImageData(0, 0, w, h).data;
+      for (var i = 3; i < px.length; i += 64) {
+        if (px[i] < 250) { hasAlpha = true; break; }
+      }
+    } catch (err) { /* anggap foto buram, lanjut ke JPEG */ }
+    if (hasAlpha) {
+      dataUrl = c.toDataURL("image/png");
+    } else {
+      var jc = document.createElement("canvas");
+      jc.width = w; jc.height = h;
+      var jx = jc.getContext("2d");
+      jx.fillStyle = "#000"; jx.fillRect(0, 0, w, h);
+      jx.drawImage(c, 0, 0);
+      dataUrl = jc.toDataURL("image/jpeg", quality);
+    }
+    if (dataUrl.length <= 3400000) break;
+    f *= 0.72;
+    quality = Math.max(0.62, quality - 0.08);
+  }
+  return { src: dataUrl, w: w, h: h };
+}
+function buildGeneratedHtml(){
+  refreshEffects();
+  var size = outputSize();
+  var fps = parseInt($("selFps").value, 10) || 30;
+  var format = $("selFormat").value;
+  var prompt = $("command").value.trim() ||
+    "zoom pelan, cahaya lembut, loop mulus";
+  var fx = parseCommand(prompt);
+  var photo = embeddedPhoto(size);
+  var config = {
+    width: size.w, height: size.h, fps: fps,
+    duration: S.duration, format: format, prompt: prompt
+  };
+  var configJson = JSON.stringify(config, null, 2).replace(/</g, "\\u003c");
+  var engine = [frac, clamp, mulberry32, makeField, parseCommand,
+    softBlob, drawPlaceholder, drawPhotoScene]
+    .map(function(fn){ return fn.toString(); }).join("\n\n");
+  var canvasMaxW = size.w >= size.h ? 880 : 520;
+  var lines = [
+    "<!doctype html>",
+    "<!--",
+    "  Animasi motion graphics dibuat dengan Editor Motion Graphics.",
+    "  Foto aslimu tertanam di IMAGE_SRC dan dipakai sebagai latar —",
+    "  adegannya tidak digambar ulang. Efeknya motion graphics 2D:",
+    "  gerakan kamera, cahaya, partikel, dan warna di atas foto.",
+    "  Cara mengubah: edit CONFIG di bawah (prompt, duration, fps,",
+    "  width, height), lalu muat ulang file ini.",
+    "-->",
+    '<html lang="id">',
+    "<head>",
+    '<meta charset="utf-8">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    "<title>Animasi Motion Graphics</title>",
+    "<style>",
+    "  *{box-sizing:border-box}",
+    "  body{margin:0;background:#0b0e14;color:#eef2ff;",
+    "    font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}",
+    "  main{max-width:920px;margin:0 auto;padding:16px;",
+    "    display:flex;flex-direction:column;align-items:center;gap:12px}",
+    "  canvas{display:block;width:min(100%," + canvasMaxW + "px);height:auto;",
+    "    background:#000;border-radius:10px;box-shadow:0 18px 50px rgba(0,0,0,.55)}",
+    "  .controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;",
+    "    width:min(100%," + canvasMaxW + "px)}",
+    "  button,a.btn{min-height:44px;padding:.5rem .9rem;border-radius:11px;",
+    "    border:1px solid #26314a;background:#171e2d;color:#eef2ff;",
+    "    font:inherit;font-weight:800;cursor:pointer;text-decoration:none;",
+    "    display:inline-flex;align-items:center}",
+    "  button:hover,a.btn:hover{border-color:#22d3ee}",
+    "  button:disabled{opacity:.45;cursor:not-allowed}",
+    "  input[type=range]{flex:1 1 120px;min-height:36px;accent-color:#22d3ee}",
+    "  output{color:#9aa7c2;font-size:.88rem;white-space:nowrap}",
+    "  p.info,p.status{width:min(100%," + canvasMaxW + "px);margin:0;",
+    "    color:#9aa7c2;font-size:.88rem;line-height:1.55}",
+    "  p.status{color:#34d399;font-weight:700}",
+    "</style>",
+    "</head>",
+    "<body>",
+    "<main>",
+    '  <canvas id="scene" width="' + size.w + '" height="' + size.h +
+      '" aria-label="Pratinjau animasi"></canvas>',
+    '  <div class="controls">',
+    '    <button id="btnPlay" type="button">Jeda</button>',
+    '    <input id="scrub" type="range" min="0" max="' + (S.duration * 100) +
+      '" value="0" aria-label="Posisi waktu animasi">',
+    '    <output id="timeLabel">0,0 / ' + S.duration + " dtk</output>",
+    '    <button id="btnRecord" type="button">Rekam WebM</button>',
+    '    <a class="btn" id="btnDl" href="#" download="animasi-motion-graphics.webm" hidden>Unduh WebM</a>',
+    "  </div>",
+    '  <p class="info">Efek aktif: ' + escapeHtmlText(fx.labels.join(", ")) +
+      ".<br>Prompt: " + escapeHtmlText(prompt) + "</p>",
+    '  <p class="status" id="status" aria-live="polite"></p>',
+    "</main>",
+    "<script>",
+    '"use strict";',
+    "/* ===== Pengaturan: ubah di sini =====\n" +
+    "   prompt   : perintah animasi Bahasa Indonesia, contoh kata yang\n" +
+    "              dikenali: sinematik, seperti mimpi, fantasi magis,\n" +
+    "              romantis, horor, ceria, mewah emas, cyberpunk,\n" +
+    "              retro film lama, bawah laut, luar angkasa, hutan,\n" +
+    "              senja, badai petir, kelopak beterbangan, kunang-kunang,\n" +
+    "              aurora, bokeh, sinar cahaya, gelembung, konfeti,\n" +
+    "              kamera berputar, guncangan, zoom dramatis, hujan,\n" +
+    "              salju, lambat, cepat, loop mulus.\n" +
+    "   duration : lama animasi dalam detik (loop mulus).\n" +
+    "   fps      : frame per detik untuk rekaman WebM.\n" +
+    "   width/height : ukuran canvas render. */",
+    "var CONFIG = " + configJson + ";",
+    "",
+    "/* Foto aslimu, tertanam sebagai data URL. Ganti dengan data URL",
+    "   atau nama file gambar lain bila ingin memakai foto berbeda. */",
+    'var IMAGE_SRC = "' + photo.src + '";',
+    "",
+    "/* ===== Mesin efek yang sama dengan pratinjau Editor Motion Graphics ===== */",
+    engine,
+    "",
+    "var rand = mulberry32(20261217);",
+    "var F = {",
+    "  stars: makeField(150), rain: makeField(170), snow: makeField(140),",
+    "  particles: makeField(110), sparks: makeField(90), leaves: makeField(38),",
+    "  smoke: makeField(28), clouds: makeField(8), confetti: makeField(130),",
+    "  nodes: makeField(46), petals: makeField(44), bubbles: makeField(48),",
+    "  bokeh: makeField(34), fireflies: makeField(42), sparkles: makeField(64),",
+    "  meteors: makeField(7)",
+    "};",
+    "var S = { duration: CONFIG.duration, photo: null };",
+    "var effects = parseCommand(CONFIG.prompt);",
+    "",
+    "/* ===== Pratinjau + render deterministik ===== */",
+    "var canvas = document.getElementById('scene');",
+    "var ctx = canvas.getContext('2d');",
+    "var btnPlay = document.getElementById('btnPlay');",
+    "var scrub = document.getElementById('scrub');",
+    "var timeLabel = document.getElementById('timeLabel');",
+    "var btnRecord = document.getElementById('btnRecord');",
+    "var btnDl = document.getElementById('btnDl');",
+    "var statusEl = document.getElementById('status');",
+    "var currentTime = 0, playing = true, lastStamp = null;",
+    "function setStatus(text){ statusEl.textContent = text; }",
+    "function syncControls(dur){",
+    "  scrub.max = Math.round(dur * 100);",
+    "  scrub.value = Math.round(currentTime * 100);",
+    "  timeLabel.textContent = currentTime.toFixed(1).replace('.', ',') +",
+    "    ' / ' + dur + ' dtk';",
+    "}",
+    "/* Menggambar satu frame tepat pada detik yang diberikan.",
+    "   Deterministik: detik yang sama selalu menghasilkan frame yang sama,",
+    "   jadi kode ini bisa ditempel ke Paste Kode HTML di Editor Motion",
+    "   Graphics dan dirender frame-by-frame menjadi video. */",
+    "function renderAtTime(seconds, info){",
+    "  info = info || {};",
+    "  var dur = Number(info.duration) || CONFIG.duration;",
+    "  if (!(dur > 0)) dur = CONFIG.duration;",
+    "  S.duration = dur;",
+    "  var w = Math.round(Number(info.width)) || canvas.width;",
+    "  var h = Math.round(Number(info.height)) || canvas.height;",
+    "  if (canvas.width !== w || canvas.height !== h) {",
+    "    canvas.width = w; canvas.height = h;",
+    "  }",
+    "  var t = Number(seconds) || 0;",
+    "  t = ((t % dur) + dur) % dur;",
+    "  currentTime = t;",
+    "  drawPhotoScene(ctx, canvas.width, canvas.height, t);",
+    "  syncControls(dur);",
+    "}",
+    "window.renderAtTime = renderAtTime;",
+    "function loop(stamp){",
+    "  requestAnimationFrame(loop);",
+    "  if (lastStamp === null) lastStamp = stamp;",
+    "  var dt = Math.min(0.1, (stamp - lastStamp) / 1000);",
+    "  lastStamp = stamp;",
+    "  if (playing) renderAtTime(currentTime + dt, {});",
+    "}",
+    "btnPlay.onclick = function(){",
+    "  playing = !playing;",
+    "  btnPlay.textContent = playing ? 'Jeda' : 'Putar';",
+    "};",
+    "scrub.oninput = function(){ renderAtTime(Number(scrub.value) / 100, {}); };",
+    "if (window.matchMedia &&",
+    "    window.matchMedia('(prefers-reduced-motion: reduce)').matches) {",
+    "  playing = false; btnPlay.textContent = 'Putar';",
+    "}",
+    "",
+    "/* ===== Rekam WebM (realtime, sesuai durasi & fps CONFIG) ===== */",
+    "var recorder = null, chunks = [], recordUrl = null;",
+    "btnRecord.onclick = function(){",
+    "  if (recorder && recorder.state === 'recording') return;",
+    "  if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) {",
+    "    setStatus('Browser ini belum mendukung rekam WebM. Tempel kode ini ' +",
+    "      'ke Paste Kode HTML di Editor Motion Graphics untuk ekspor video.');",
+    "    return;",
+    "  }",
+    "  var mimes = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];",
+    "  var mime = '';",
+    "  for (var i = 0; i < mimes.length; i++) {",
+    "    if (MediaRecorder.isTypeSupported &&",
+    "        MediaRecorder.isTypeSupported(mimes[i])) { mime = mimes[i]; break; }",
+    "  }",
+    "  if (!mime) {",
+    "    setStatus('Format WebM belum didukung browser ini. Tempel kode ini ' +",
+    "      'ke Paste Kode HTML di Editor Motion Graphics untuk ekspor video.');",
+    "    return;",
+    "  }",
+    "  try {",
+    "    chunks = []; btnDl.hidden = true;",
+    "    recorder = new MediaRecorder(canvas.captureStream(CONFIG.fps),",
+    "      { mimeType: mime, videoBitsPerSecond: 12000000 });",
+    "  } catch (err) {",
+    "    setStatus('Rekam gagal dimulai: ' + err.message);",
+    "    return;",
+    "  }",
+    "  recorder.ondataavailable = function(e){",
+    "    if (e.data && e.data.size) chunks.push(e.data);",
+    "  };",
+    "  recorder.onstop = function(){",
+    "    var blob = new Blob(chunks, { type: 'video/webm' });",
+    "    if (recordUrl) URL.revokeObjectURL(recordUrl);",
+    "    recordUrl = URL.createObjectURL(blob);",
+    "    btnDl.href = recordUrl; btnDl.hidden = false;",
+    "    btnRecord.disabled = false; btnRecord.textContent = 'Rekam WebM';",
+    "    setStatus('Video WebM selesai (' + Math.round(blob.size / 1024) +",
+    "      ' KB). Ketuk Unduh WebM.');",
+    "  };",
+    "  currentTime = 0; playing = true; btnPlay.textContent = 'Jeda';",
+    "  renderAtTime(0, {});",
+    "  recorder.start(200);",
+    "  btnRecord.disabled = true; btnRecord.textContent = 'Merekam…';",
+    "  setStatus('Merekam ' + CONFIG.duration + ' detik pada ' + CONFIG.width +",
+    "    'x' + CONFIG.height + ' • ' + CONFIG.fps + ' fps… jangan pindah tab.');",
+    "  setTimeout(function(){",
+    "    if (recorder && recorder.state === 'recording') recorder.stop();",
+    "  }, CONFIG.duration * 1000 + 150);",
+    "};",
+    "",
+    "var img = new Image();",
+    "img.onload = function(){ S.photo = img; renderAtTime(currentTime, {}); };",
+    "img.onerror = function(){ setStatus('Foto tertanam gagal dimuat.'); };",
+    "img.src = IMAGE_SRC;",
+    "renderAtTime(0, {});",
+    "requestAnimationFrame(loop);",
+    "<" + "/script>",
+    "</body>",
+    "</html>"
+  ];
+  return {
+    code: lines.join("\n"),
+    size: size, fps: fps, format: format, prompt: prompt,
+    labels: fx.labels, photoW: photo.w, photoH: photo.h
+  };
+}
+function setHtmlGenStatus(msg, cls){
+  var el = $("htmlGenStatus");
+  el.textContent = msg;
+  el.className = "status" + (cls ? " " + cls : "");
+}
+function withGeneratedHtml(action){
+  if (!S.photo || !S.photo.naturalWidth) {
+    setHtmlGenStatus("Pilih foto dulu di langkah 1, lalu ketuk lagi tombol ini.", "err");
+    $("btnPhoto").scrollIntoView({ behavior: "smooth", block: "center" });
+    $("btnPhoto").focus({ preventScroll: true });
+    return;
+  }
+  var btns = [$("btnCopyHtml"), $("btnDownloadHtml")];
+  btns.forEach(function(b){ b.disabled = true; });
+  setHtmlGenStatus("Membuat kode HTML dari foto dan efek aktif terbaru…");
+  setTimeout(function(){
+    try {
+      action(buildGeneratedHtml());
+    } catch (err) {
+      setHtmlGenStatus("Kode HTML gagal dibuat: " +
+        (err && err.message ? err.message : err), "err");
+    }
+    btns.forEach(function(b){ b.disabled = false; });
+  }, 30);
+}
+safe("generator kode html", function(){
+  on($("btnCopyHtml"), "click", function(){
+    withGeneratedHtml(function(built){
+      var bytes = new Blob([built.code]).size;
+      function ok(){
+        setHtmlGenStatus("Kode HTML tersalin (" + formatFileSize(bytes) +
+          ", foto tertanam " + built.photoW + "×" + built.photoH + ", " +
+          built.size.w + "×" + built.size.h + " • " + built.fps + " fps • " +
+          S.duration + " dtk). Tempel ke file .html, atau ke Fitur Lanjutan " +
+          "→ Paste Kode HTML untuk dirender jadi video.", "ok");
+      }
+      function fail(){
+        setHtmlGenStatus("Salin otomatis gagal (" + formatFileSize(bytes) +
+          "). Gunakan tombol Unduh File HTML, lalu buka file-nya.", "err");
+      }
+      function fallback(){
+        var ta = document.createElement("textarea");
+        ta.value = built.code;
+        ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        var done = false;
+        try { done = document.execCommand("copy"); } catch (err) {}
+        ta.remove();
+        if (done) ok(); else fail();
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(built.code).then(ok).catch(fallback);
+      } else fallback();
+    });
+  });
+  on($("btnDownloadHtml"), "click", function(){
+    withGeneratedHtml(function(built){
+      var blob = new Blob([built.code], { type: "text/html;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var name = "animasi-motion-graphics-" +
+        built.format.replace(":", "x") + ".html";
+      var a = document.createElement("a");
+      a.href = url; a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+      setHtmlGenStatus("File HTML diunduh: " + name + " (" +
+        formatFileSize(blob.size) + ", foto tertanam " + built.photoW + "×" +
+        built.photoH + ", " + built.size.w + "×" + built.size.h + " • " +
+        built.fps + " fps • " + S.duration + " dtk). Buka file itu untuk " +
+        "pratinjau dan Rekam WebM, atau tempel isinya ke Paste Kode HTML.", "ok");
+    });
+  });
+});
+
 /* ---------- Ekspor video & PNG ---------- */
 var resultUrl = null;
 function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
@@ -3284,7 +3666,8 @@ function setExportStatus(msg, cls){
 }
 function setControlsEnabled(onState){
   ["btnPhoto","selScale","selFormat","selFps","command","btnPlay",
-   "btnExport","btnExportAlt","btnPng"].forEach(function(id){
+   "btnExport","btnExportAlt","btnPng","btnCopyHtml","btnDownloadHtml"]
+  .forEach(function(id){
     var el = $(id);
     if (el) el.disabled = !onState;
   });
