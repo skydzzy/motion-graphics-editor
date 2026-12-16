@@ -73,11 +73,25 @@
   #btnPhoto span{display:block;color:var(--muted);font-size:.85rem;line-height:1.4;
     overflow-wrap:anywhere}
 
-  /* 2–4. Skala / Format / FPS — satu baris */
-  .options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin-top:.85rem}
+  /* 2. Skala — tombol besar, mudah diketuk di HP (bukan dropdown) */
+  .scale-step{margin-top:.85rem;position:relative;z-index:1}
+  .scale-hint{color:var(--muted);font-size:.82rem;font-weight:400}
+  .scale-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem}
+  .scale-btn{min-height:52px;padding:.45rem .25rem;border-radius:11px;
+    border:1px solid var(--line);background:var(--panel2);
+    font-size:1rem;font-weight:800;touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent;pointer-events:auto;position:relative;z-index:1}
+  .scale-btn:hover{border-color:var(--accent)}
+  .scale-btn.active{border-color:var(--accent);color:#fff;
+    background:linear-gradient(135deg,#0891b2,#7c3aed);
+    box-shadow:0 0 0 2px rgba(34,211,238,.4) inset}
+  .scale-btn:disabled{opacity:.45;cursor:not-allowed}
+  /* 3–4. Format / FPS — satu baris */
+  .options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin-top:.85rem}
   .option label{display:block;font-size:.95rem;font-weight:800;margin:0 0 .4rem;white-space:nowrap}
-  .option select{width:100%;min-height:48px;padding:.45rem .5rem;border-radius:11px;
-    border:1px solid var(--line);background:var(--panel2);font-size:.95rem;font-weight:700}
+  .option select{width:100%;min-height:52px;padding:.45rem .5rem;border-radius:11px;
+    border:1px solid var(--line);background:var(--panel2);font-size:.95rem;font-weight:700;
+    touch-action:manipulation;pointer-events:auto;position:relative;z-index:1}
   #resultInfo{color:var(--muted);font-size:.86rem;line-height:1.45;margin:.5rem 0 0}
   #resultInfo b{color:var(--text)}
 
@@ -267,7 +281,9 @@
   @media (min-width:721px){.dialog-backdrop{align-items:center}}
   @media (max-width:560px){
     header.top h1{font-size:1.08rem}
-    .options{grid-template-columns:.95fr 1.3fr .85fr;gap:.5rem}
+    .options{grid-template-columns:1.3fr .9fr;gap:.5rem}
+    .scale-row{gap:.4rem}
+    .scale-btn{font-size:.95rem;min-height:52px}
     .option label{font-size:.82rem}
     .option label .num{width:18px;height:18px;font-size:.68rem;margin-right:.28rem}
     #command{min-height:88px}
@@ -307,16 +323,25 @@
     </button>
     <input id="photoInput" type="file" accept="image/*" hidden>
 
-    <div class="options">
-      <div class="option">
-        <label for="selScale"><span class="num">2</span>Skala</label>
-        <select id="selScale">
-          <option value="720">720p</option>
-          <option value="1080" selected>1080p</option>
-          <option value="1440">1440p</option>
-          <option value="2160">4K</option>
-        </select>
+    <div class="scale-step">
+      <p class="step-label" id="scaleLabel"><span class="num">2</span>Skala
+        <span class="scale-hint">— ketuk untuk mengubah ukuran hasil</span></p>
+      <div class="scale-row" role="group" aria-labelledby="scaleLabel">
+        <button class="scale-btn" type="button" data-scale="720" aria-pressed="false">720p</button>
+        <button class="scale-btn active" type="button" data-scale="1080" aria-pressed="true">1080p</button>
+        <button class="scale-btn" type="button" data-scale="1440" aria-pressed="false">1440p</button>
+        <button class="scale-btn" type="button" data-scale="2160" aria-pressed="false">4K</button>
       </div>
+      <!-- Penyimpan nilai skala untuk ekspor/generator/proyek; yang diketuk pengguna adalah tombol di atas. -->
+      <select id="selScale" hidden aria-hidden="true" tabindex="-1">
+        <option value="720">720p</option>
+        <option value="1080" selected>1080p</option>
+        <option value="1440">1440p</option>
+        <option value="2160">4K</option>
+      </select>
+    </div>
+
+    <div class="options">
       <div class="option">
         <label for="selFormat"><span class="num">3</span>Format Video</label>
         <select id="selFormat">
@@ -886,7 +911,29 @@ function browserSupports(kind){
   }
   return false;
 }
+function syncScaleButtons(){
+  var current = $("selScale").value;
+  var btns = document.querySelectorAll(".scale-btn[data-scale]");
+  for (var i = 0; i < btns.length; i++) {
+    var active = btns[i].getAttribute("data-scale") === current;
+    btns[i].classList.toggle("active", active);
+    btns[i].setAttribute("aria-pressed", active ? "true" : "false");
+  }
+}
+function setScale(value){
+  if (S.exporting) return;
+  var v = String(value);
+  if (["720","1080","1440","2160"].indexOf(v) < 0) return;
+  $("selScale").value = v;
+  syncScaleButtons();
+  sizePreview();
+  refreshResultInfo();
+  refreshPrompt();
+  drawFrame();
+  if (S.mode === "paste") requestPasteRender(S.time, false);
+}
 function refreshResultInfo(){
+  syncScaleButtons();
   var s = outputSize();
   var picked = pickMime();
   $("resultInfo").innerHTML = "Hasil: <b>" + s.w + " × " + s.h + " piksel</b> • " +
@@ -2796,7 +2843,12 @@ function syncDuration(value, source){
   drawFrame();
 }
 safe("kontrol utama", function(){
-  on($("selScale"), "change", function(){ refreshResultInfo(); refreshPrompt(); });
+  document.querySelectorAll(".scale-btn[data-scale]").forEach(function(btn){
+    on(btn, "click", function(){ setScale(btn.getAttribute("data-scale")); });
+  });
+  on($("selScale"), "change", function(){
+    syncScaleButtons(); sizePreview(); refreshResultInfo(); refreshPrompt(); drawFrame();
+  });
   on($("selFps"), "change", function(){ refreshResultInfo(); refreshPrompt(); });
   on($("selFormat"), "change", function(){
     sizePreview(); refreshResultInfo(); refreshPrompt(); drawFrame();
@@ -3359,10 +3411,18 @@ function buildGeneratedHtml(){
     "zoom pelan, cahaya lembut, loop mulus";
   var fx = parseCommand(prompt);
   var photo = embeddedPhoto(size);
+  var scaleValue = parseInt($("selScale").value, 10) || 1080;
   var config = {
-    width: size.w, height: size.h, fps: fps,
+    width: size.w, height: size.h, fps: fps, scale: scaleValue,
     duration: S.duration, format: format, prompt: prompt
   };
+  var scaleButtonsHtml = [[720,"720p"],[1080,"1080p"],[1440,"1440p"],[2160,"4K"]]
+    .map(function(item){
+      var active = item[0] === scaleValue;
+      return '    <button class="scale-btn' + (active ? " active" : "") +
+        '" type="button" data-scale="' + item[0] + '" aria-pressed="' +
+        (active ? "true" : "false") + '">' + item[1] + "</button>";
+    }).join("\n");
   var configJson = JSON.stringify(config, null, 2).replace(/</g, "\\u003c");
   var engine = [frac, clamp, mulberry32, makeField, parseCommand,
     softBlob, drawPlaceholder, drawPhotoScene]
@@ -3375,8 +3435,9 @@ function buildGeneratedHtml(){
     "  Foto aslimu tertanam di IMAGE_SRC dan dipakai sebagai latar —",
     "  adegannya tidak digambar ulang. Efeknya motion graphics 2D:",
     "  gerakan kamera, cahaya, partikel, dan warna di atas foto.",
-    "  Cara mengubah: edit CONFIG di bawah (prompt, duration, fps,",
-    "  width, height), lalu muat ulang file ini.",
+    "  Cara mengubah skala: ketuk tombol 720p/1080p/1440p/4K di",
+    "  bawah pratinjau — tidak perlu mengedit kode. Prompt, duration,",
+    "  dan fps bisa diubah lewat CONFIG di bawah, lalu muat ulang file ini.",
     "-->",
     '<html lang="id">',
     "<head>",
@@ -3399,6 +3460,15 @@ function buildGeneratedHtml(){
     "    display:inline-flex;align-items:center}",
     "  button:hover,a.btn:hover{border-color:#22d3ee}",
     "  button:disabled{opacity:.45;cursor:not-allowed}",
+    "  .scale-wrap{width:min(100%," + canvasMaxW + "px)}",
+    "  .scale-wrap p{margin:0 0 6px;font-weight:800}",
+    "  .scale-wrap p span{color:#9aa7c2;font-weight:400;font-size:.85rem}",
+    "  .scale-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}",
+    "  .scale-btn{min-height:52px;justify-content:center;font-size:1rem;",
+    "    touch-action:manipulation;-webkit-tap-highlight-color:transparent}",
+    "  .scale-btn.active{border-color:#22d3ee;color:#fff;",
+    "    background:linear-gradient(135deg,#0891b2,#7c3aed);",
+    "    box-shadow:0 0 0 2px rgba(34,211,238,.4) inset}",
     "  input[type=range]{flex:1 1 120px;min-height:36px;accent-color:#22d3ee}",
     "  output{color:#9aa7c2;font-size:.88rem;white-space:nowrap}",
     "  p.info,p.status{width:min(100%," + canvasMaxW + "px);margin:0;",
@@ -3410,6 +3480,15 @@ function buildGeneratedHtml(){
     "<main>",
     '  <canvas id="scene" width="' + size.w + '" height="' + size.h +
       '" aria-label="Pratinjau animasi"></canvas>',
+    '  <div class="scale-wrap">',
+    '    <p id="scaleLabel">Skala <span>— ketuk untuk mengubah ukuran hasil</span></p>',
+    '    <div class="scale-row" role="group" aria-labelledby="scaleLabel">',
+    scaleButtonsHtml,
+    "    </div>",
+    '    <p class="info" id="sizeInfo" aria-live="polite" style="margin-top:6px">Hasil: <b>' +
+      size.w + " × " + size.h + " piksel</b> • " + format + " • " + fps +
+      " fps</p>",
+    "  </div>",
     '  <div class="controls">',
     '    <button id="btnPlay" type="button">Jeda</button>',
     '    <input id="scrub" type="range" min="0" max="' + (S.duration * 100) +
@@ -3466,6 +3545,7 @@ function buildGeneratedHtml(){
     "var btnRecord = document.getElementById('btnRecord');",
     "var btnDl = document.getElementById('btnDl');",
     "var statusEl = document.getElementById('status');",
+    "var sizeInfoEl = document.getElementById('sizeInfo');",
     "var currentTime = 0, playing = true, lastStamp = null;",
     "function setStatus(text){ statusEl.textContent = text; }",
     "function syncControls(dur){",
@@ -3474,6 +3554,43 @@ function buildGeneratedHtml(){
     "  timeLabel.textContent = currentTime.toFixed(1).replace('.', ',') +",
     "    ' / ' + dur + ' dtk';",
     "}",
+    "/* Tombol skala: mengubah ukuran render & rekaman tanpa edit kode. */",
+    "function sizeForScale(shortSide){",
+    "  if (CONFIG.format === '16:9')",
+    "    return { w: Math.round(shortSide * 16 / 9), h: shortSide };",
+    "  if (CONFIG.format === '1:1') return { w: shortSide, h: shortSide };",
+    "  if (CONFIG.format === '4:5')",
+    "    return { w: shortSide, h: Math.round(shortSide * 5 / 4) };",
+    "  return { w: shortSide, h: Math.round(shortSide * 16 / 9) };",
+    "}",
+    "function syncScaleButtons(){",
+    "  var btns = document.querySelectorAll('.scale-btn[data-scale]');",
+    "  for (var i = 0; i < btns.length; i++) {",
+    "    var active = Number(btns[i].getAttribute('data-scale')) === CONFIG.scale;",
+    "    btns[i].classList.toggle('active', active);",
+    "    btns[i].setAttribute('aria-pressed', active ? 'true' : 'false');",
+    "  }",
+    "  if (sizeInfoEl) sizeInfoEl.innerHTML = 'Hasil: <b>' + CONFIG.width +",
+    "    ' \\u00d7 ' + CONFIG.height + ' piksel</b> \\u2022 ' + CONFIG.format +",
+    "    ' \\u2022 ' + CONFIG.fps + ' fps';",
+    "}",
+    "function setScale(shortSide){",
+    "  shortSide = Number(shortSide);",
+    "  if ([720,1080,1440,2160].indexOf(shortSide) < 0) return;",
+    "  var size = sizeForScale(shortSide);",
+    "  CONFIG.scale = shortSide;",
+    "  CONFIG.width = size.w; CONFIG.height = size.h;",
+    "  canvas.width = size.w; canvas.height = size.h;",
+    "  syncScaleButtons();",
+    "  renderAtTime(currentTime, {});",
+    "  setStatus('Skala diubah: ' + size.w + 'x' + size.h +",
+    "    ' piksel. Rekaman WebM berikutnya memakai ukuran ini.');",
+    "}",
+    "document.querySelectorAll('.scale-btn[data-scale]')",
+    "  .forEach(function(btn){",
+    "    btn.onclick = function(){ setScale(btn.getAttribute('data-scale')); };",
+    "  });",
+    "syncScaleButtons();",
     "/* Menggambar satu frame tepat pada detik yang diberikan.",
     "   Deterministik: detik yang sama selalu menghasilkan frame yang sama,",
     "   jadi kode ini bisa ditempel ke Paste Kode HTML di Editor Motion",
@@ -3670,6 +3787,9 @@ function setControlsEnabled(onState){
   .forEach(function(id){
     var el = $(id);
     if (el) el.disabled = !onState;
+  });
+  document.querySelectorAll(".scale-btn[data-scale]").forEach(function(btn){
+    btn.disabled = !onState;
   });
 }
 function loadImage(src){
