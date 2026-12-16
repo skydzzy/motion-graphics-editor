@@ -94,6 +94,22 @@
   #btnAutoPrompt{min-height:38px;padding:.3rem .75rem;border-radius:999px;flex:none;
     border:1px solid var(--line);background:var(--panel2);font-size:.82rem;font-weight:700}
   #btnAutoPrompt:hover{border-color:var(--accent)}
+  .prompt-choices{margin-top:.55rem}
+  .prompt-choices .choices-label{color:var(--muted);font-size:.82rem;margin:0 0 .4rem}
+  .choice-row{display:flex;gap:.45rem;flex-wrap:wrap}
+  .choice-btn{min-height:42px;padding:.4rem .85rem;border-radius:999px;
+    border:1px solid var(--line);background:var(--panel2);font-weight:800;font-size:.88rem}
+  .choice-btn:hover{border-color:var(--accent)}
+  .choice-btn.active{border-color:var(--accent);
+    box-shadow:0 0 0 2px rgba(34,211,238,.35) inset;color:var(--accent)}
+  .example-prompts{margin-top:.55rem}
+  .example-prompts summary{color:var(--muted);font-size:.84rem;font-weight:700;
+    cursor:pointer;min-height:32px;display:flex;align-items:center}
+  .example-btn{min-height:38px;padding:.3rem .7rem;border-radius:999px;
+    border:1px dashed var(--line);background:transparent;color:var(--muted);
+    font-size:.82rem;font-weight:700}
+  .example-btn:hover{border-color:var(--accent);color:var(--text)}
+  .honest-note{color:var(--muted);font-size:.8rem;line-height:1.5;margin:.45rem 0 0}
 
   /* Preview dominan */
   .stage{margin-top:.85rem;display:flex;justify-content:center;padding:12px;
@@ -319,7 +335,27 @@
         <p id="autoPromptStatus" aria-live="polite" hidden></p>
         <button id="btnAutoPrompt" type="button" hidden>Buat Ulang Prompt Otomatis</button>
       </div>
+      <div class="prompt-choices" id="promptChoices" hidden>
+        <p class="choices-label">Pilihan gaya dari foto ini — ketuk untuk mencoba:</p>
+        <div class="choice-row" id="choiceRow"></div>
+        <details class="example-prompts">
+          <summary>Contoh perintah lain untuk inspirasi</summary>
+          <div class="choice-row" style="margin-top:.4rem">
+            <button class="example-btn" type="button" data-example="seperti mimpi, bokeh debu cahaya melayang, fokus blur berubah lembut, sinar cahaya lembut, kamera dolly zoom perlahan, loop mulus">Seperti Mimpi</button>
+            <button class="example-btn" type="button" data-example="fantasi magis, kunang-kunang beterbangan, kilau sparkle, aurora bergelombang, parallax kedalaman, kamera berputar orbit perlahan, loop mulus">Fantasi Magis</button>
+            <button class="example-btn" type="button" data-example="romantis, kelopak bunga beterbangan, bokeh lembut, warna hangat senja, zoom pelan, loop mulus">Romantis Senja</button>
+            <button class="example-btn" type="button" data-example="cyberpunk neon, glitch halus, hujan gerimis, guncangan kamera halus, zoom dramatis, loop mulus">Cyberpunk</button>
+            <button class="example-btn" type="button" data-example="bawah laut, gelembung naik, ripple gelombang air, sinar cahaya dari atas, warna dingin, geser diagonal perlahan, loop mulus">Bawah Laut</button>
+            <button class="example-btn" type="button" data-example="badai mencekam, petir sesekali, hujan deras, awan bergerak cepat, kabut berlapis, guncangan kamera halus, loop mulus">Badai Petir</button>
+            <button class="example-btn" type="button" data-example="mewah emas, kilau sparkle keemasan, sinar cahaya, bokeh debu cahaya, vignette berdenyut, zoom pelan, loop mulus">Mewah Emas</button>
+            <button class="example-btn" type="button" data-example="retro film lama, grain film, vignette berdenyut, warna hangat pudar, kamera geser kanan perlahan, loop mulus">Retro Film</button>
+            <button class="example-btn" type="button" data-example="ceria, konfeti berjatuhan, bokeh warna-warni, cahaya lembut, zoom pelan, loop mulus">Ceria Konfeti</button>
+            <button class="example-btn" type="button" data-example="kaleidoskop cermin simetris, partikel neon melayang, kamera berputar orbit, warna dingin, loop mulus">Kaleidoskop</button>
+          </div>
+        </details>
+      </div>
       <p id="effectStatus" aria-live="polite"></p>
+      <p class="honest-note">Efeknya motion graphics 2D dari foto: gerakan kamera, cahaya, partikel, dan warna. Tokoh atau objek di dalam foto tidak bergerak seperti video AI, jadi perintah bebas diterjemahkan ke efek 2D yang tersedia.</p>
     </div>
 
     <div class="stage" id="stage" data-format="9:16">
@@ -933,7 +969,9 @@ var F = {
   stars: makeField(150), rain: makeField(170), snow: makeField(140),
   particles: makeField(110), sparks: makeField(90), leaves: makeField(38),
   smoke: makeField(28), clouds: makeField(8), confetti: makeField(130),
-  nodes: makeField(46)
+  nodes: makeField(46), petals: makeField(44), bubbles: makeField(48),
+  bokeh: makeField(34), fireflies: makeField(42), sparkles: makeField(64),
+  meteors: makeField(7)
 };
 
 /* ---------- Parser perintah foto (Bahasa Indonesia) ---------- */
@@ -945,63 +983,182 @@ function parseCommand(text){
     }
     return false;
   }
+  function hasWord(word){
+    return new RegExp("(^|[^a-z])" + word + "([^a-z]|$)").test(t);
+  }
   var fx = {
     zoomIn:false, zoomOut:false, panLeft:false, panRight:false,
     panUp:false, panDown:false, clouds:false, stars:false, smoke:false,
     glow:false, pulse:false, rain:false, particles:false, snow:false,
     sparks:false, glitch:false, neon:false, waves:false, fog:false,
-    leaves:false, speed:1, amp:1, dramatic:false, labels:[], recognized:false
+    leaves:false, parallax:false, rays:false, bokeh:false, petals:false,
+    bubbles:false, lightning:false, aurora:false, confetti:false,
+    ripple:false, kaleidoscope:false, shake:false, dolly:false,
+    orbit:false, diagonal:false, focusBlur:false, vignettePulse:false,
+    sparkle:false, meteors:false, fireflies:false, grain:false,
+    grade:"", speed:1, amp:1, dramatic:false, labels:[], recognized:false
   };
+  /* --- Gerakan kamera --- */
   if (has("zoom keluar","zoom out","menjauh","mengecil","perkecil")) fx.zoomOut = true;
   else if (has("zoom","membesar","mendekat","perbesar")) fx.zoomIn = true;
+  fx.dolly = has("dolly");
+  if (fx.dolly) fx.zoomIn = true;
   if (has("kiri")) fx.panLeft = true;
   if (has("kanan")) fx.panRight = true;
-  if (has("ke atas","naik perlahan","bergerak naik")) fx.panUp = true;
-  if (has("ke bawah","turun perlahan","bergerak turun")) fx.panDown = true;
+  if (has("ke atas","naik perlahan","bergerak naik","geser atas")) fx.panUp = true;
+  if (has("ke bawah","turun perlahan","bergerak turun","geser bawah")) fx.panDown = true;
+  fx.diagonal = has("diagonal");
+  fx.orbit = has("orbit","berputar","memutar","tilt","mengelilingi","kamera berputar");
+  fx.shake = has("guncangan","shake","bergetar","goyang","gempa");
+  fx.parallax = has("parallax","paralaks","kedalaman","foreground","tiga dimensi","3d");
+  /* --- Atmosfer & partikel --- */
   fx.clouds = has("awan","mendung","cloud");
   fx.stars = has("bintang","berkelip","kerlip","star");
   fx.smoke = has("asap","uap","smoke");
-  fx.pulse = has("berdenyut","denyut","berkedip","berdetak");
-  fx.glow = fx.pulse || has("cahaya","sinar","bercahaya","bulan","matahari","glow","terang");
-  fx.rain = has("hujan","rain","gerimis");
+  fx.fog = has("kabut","fog","mist","berkabut");
+  fx.rain = has("hujan gerimis","hujan deras","hujan turun","gerimis") ||
+    hasWord("rain") || (has("hujan") && !has("hujan meteor"));
   fx.snow = has("salju","snow");
-  fx.particles = has("partikel","debu","bokeh","particle");
-  fx.sparks = has("api","percikan","bara","ember","nyala","kembang api");
-  fx.glitch = has("glitch","distorsi","gangguan");
-  fx.neon = has("neon","cyber","futuristik");
-  fx.waves = has("gelombang","ombak","wave","riak");
-  fx.fog = has("kabut","fog","mist");
+  fx.particles = has("partikel","debu melayang","particle") || hasWord("debu");
+  fx.bokeh = has("bokeh","debu cahaya");
+  fx.sparks = has("percikan","bara","ember","nyala","kembang api","api membara","api beterbangan","lidah api") || hasWord("api");
   fx.leaves = has("daun","leaf","gugur");
-  if (has("cepat","kencang","ngebut","gesit")) fx.speed = 2;
+  fx.petals = has("kelopak","bunga beterbangan","sakura");
+  fx.bubbles = has("gelembung","bubble");
+  fx.confetti = has("konfeti","confetti");
+  fx.fireflies = has("kunang");
+  fx.sparkle = has("sparkle","kilau","berkilau","gemerlap","glitter");
+  fx.meteors = has("meteor","bintang jatuh");
+  fx.aurora = has("aurora","cahaya utara");
+  fx.lightning = has("petir","kilat","halilintar","lightning");
+  fx.rays = has("sinar cahaya","sinar matahari","berkas cahaya","light rays","cahaya dari atas","sinar lembut","sinar keemasan");
+  fx.waves = has("gelombang cahaya","gelombang air","gelombang bergerak",
+    "ombak") || hasWord("wave") ||
+    (has("gelombang") && !has("aurora bergelombang"));
+  fx.ripple = has("ripple","riak");
+  fx.kaleidoscope = has("kaleidoskop","kaleidoscope","cermin simetris","simetris");
+  fx.glitch = has("glitch","distorsi","gangguan digital");
+  fx.neon = has("neon","cyber","futuristik");
+  fx.focusBlur = has("fokus blur","blur berubah","fokus berubah","bokeh blur");
+  fx.vignettePulse = has("vignette");
+  fx.grain = has("grain","butiran film","noise film");
+  fx.pulse = has("berdenyut","denyut","berkedip","berdetak");
+  fx.glow = fx.pulse || has("cahaya","sinar","bercahaya","bulan","matahari","glow","terang","berkilau");
+  /* --- Warna / color grading --- */
+  if (has("retro","film lama","vintage","jadul")) { fx.grade = "retro"; fx.grain = true; fx.vignettePulse = true; }
+  else if (has("senja","sunset","matahari terbenam","jingga")) { fx.grade = "sunset"; fx.glow = true; }
+  else if (has("warna malam","malam dingin","tengah malam")) fx.grade = "night";
+  else if (has("keemasan","emas","gold")) { fx.grade = "gold"; fx.sparkle = true; }
+  else if (has("warna hangat","hangat")) fx.grade = "warm";
+  else if (has("warna dingin","dingin","sejuk")) fx.grade = "cool";
+  /* --- Suasana / mood: frasa bebas diterjemahkan ke kombinasi efek --- */
+  if (has("seperti mimpi","dreamy","mimpi")) {
+    fx.bokeh = true; fx.focusBlur = true; fx.glow = true;
+    if (!fx.grade) fx.grade = "cool";
+  }
+  if (has("sinematik","cinematic","seperti film")) {
+    fx.parallax = true; fx.dolly = true; fx.zoomIn = true;
+    fx.vignettePulse = true; fx.dramatic = true;
+    if (!fx.grade) fx.grade = "warm";
+  }
+  if (has("fantasi","magis","magic","ajaib","peri")) {
+    fx.sparkle = true; fx.fireflies = true; fx.glow = true; fx.bokeh = true;
+  }
+  if (has("romantis","romantic","cinta")) {
+    fx.petals = true; fx.bokeh = true; fx.glow = true;
+    if (!fx.grade) fx.grade = "warm";
+  }
+  if (has("horor","mencekam","seram","menakutkan","gelap gulita")) {
+    fx.fog = true; fx.lightning = true; fx.vignettePulse = true;
+    fx.shake = true; fx.grade = "night";
+  }
+  if (has("ceria","pesta","perayaan","ulang tahun","bahagia")) {
+    fx.confetti = true; fx.bokeh = true; fx.glow = true;
+  }
+  if (has("mewah","elegan","luxury","glamor")) {
+    fx.sparkle = true; fx.rays = true; fx.bokeh = true;
+    if (!fx.grade) fx.grade = "gold";
+  }
+  if (has("cyberpunk")) { fx.neon = true; fx.glitch = true; fx.grade = "cool"; }
+  if (has("bawah laut","dalam laut","samudra","akuarium")) {
+    fx.bubbles = true; fx.ripple = true; fx.rays = true; fx.grade = "cool";
+  }
+  if (has("luar angkasa","galaksi","antariksa","kosmos")) {
+    fx.stars = true; fx.meteors = true; fx.aurora = true; fx.parallax = true;
+  }
+  if (has("hutan","rimba","pepohonan")) {
+    fx.leaves = true; fx.fireflies = true; fx.rays = true; fx.fog = true;
+  }
+  if (has("badai","topan","ribut")) {
+    fx.rain = true; fx.lightning = true; fx.shake = true;
+    fx.clouds = true; fx.fog = true;
+  }
+  if (has("api membara","membara","terbakar","lautan api")) {
+    fx.sparks = true; fx.smoke = true; fx.glow = true; fx.dramatic = true;
+    if (!fx.grade) fx.grade = "warm";
+  }
+  if (has("salju turun","musim dingin","membeku")) fx.snow = true;
+  if (has("kelopak beterbangan")) fx.petals = true;
+  if (has("zoom dramatis")) { fx.zoomIn = true; fx.dramatic = true; }
+  /* --- Ritme & intensitas --- */
+  if (has("cepat","kencang","ngebut","gesit","deras")) fx.speed = 2;
   else if (has("lambat","pelan","perlahan","santai","tenang")) fx.speed = 0.55;
-  fx.dramatic = has("dramatis","dramatic","sinematik","epik","megah");
+  if (has("dramatis","dramatic","epik","megah","dahsyat")) fx.dramatic = true;
   if (fx.dramatic) fx.amp = 1.7;
   else if (has("halus","lembut","smooth")) fx.amp = 0.6;
   fx.recognized = fx.zoomIn || fx.zoomOut || fx.panLeft || fx.panRight ||
     fx.panUp || fx.panDown || fx.clouds || fx.stars || fx.smoke || fx.glow ||
     fx.rain || fx.snow || fx.particles || fx.sparks || fx.glitch || fx.neon ||
-    fx.waves || fx.fog || fx.leaves || fx.dramatic || fx.speed !== 1 || fx.amp !== 1;
+    fx.waves || fx.fog || fx.leaves || fx.parallax || fx.rays || fx.bokeh ||
+    fx.petals || fx.bubbles || fx.lightning || fx.aurora || fx.confetti ||
+    fx.ripple || fx.kaleidoscope || fx.shake || fx.dolly || fx.orbit ||
+    fx.diagonal || fx.focusBlur || fx.vignettePulse || fx.sparkle ||
+    fx.meteors || fx.fireflies || fx.grain || !!fx.grade ||
+    fx.dramatic || fx.speed !== 1 || fx.amp !== 1;
   if (!fx.recognized) { fx.zoomIn = true; fx.glow = true; fx.amp = 0.7; }
-  if (fx.zoomOut) fx.labels.push("zoom keluar");
+  /* --- Label efek aktif: semua yang benar-benar dirender --- */
+  if (fx.dolly) fx.labels.push("dolly zoom");
+  else if (fx.zoomOut) fx.labels.push("zoom keluar");
   else if (fx.zoomIn) fx.labels.push(fx.speed < 1 ? "zoom pelan" : "zoom masuk");
   else fx.labels.push("zoom sangat pelan");
+  if (fx.orbit) fx.labels.push("kamera berputar orbit");
+  if (fx.diagonal) fx.labels.push("geser diagonal");
   if (fx.panLeft) fx.labels.push("geser kiri");
   if (fx.panRight) fx.labels.push("geser kanan");
   if (fx.panUp) fx.labels.push("geser atas");
   if (fx.panDown) fx.labels.push("geser bawah");
+  if (fx.shake) fx.labels.push("guncangan kamera halus");
+  if (fx.parallax) fx.labels.push("parallax kedalaman");
+  if (fx.kaleidoscope) fx.labels.push("kaleidoskop cermin");
+  if (fx.focusBlur) fx.labels.push("fokus blur berubah");
   if (fx.clouds) fx.labels.push("awan bergerak");
   if (fx.stars) fx.labels.push("bintang berkelip");
-  if (fx.smoke) fx.labels.push("asap naik");
+  if (fx.meteors) fx.labels.push("hujan meteor");
+  if (fx.aurora) fx.labels.push("aurora bergelombang");
+  if (fx.lightning) fx.labels.push("petir sesekali");
+  if (fx.rays) fx.labels.push("sinar cahaya");
   if (fx.glow) fx.labels.push(fx.pulse ? "cahaya berdenyut" : "cahaya lembut");
+  if (fx.bokeh) fx.labels.push("bokeh debu cahaya");
+  if (fx.sparkle) fx.labels.push("kilau sparkle");
+  if (fx.fireflies) fx.labels.push("kunang-kunang");
+  if (fx.petals) fx.labels.push("kelopak beterbangan");
+  if (fx.leaves) fx.labels.push("daun beterbangan");
+  if (fx.bubbles) fx.labels.push("gelembung naik");
+  if (fx.confetti) fx.labels.push("konfeti");
+  if (fx.smoke) fx.labels.push("asap naik");
+  if (fx.fog) fx.labels.push("kabut berlapis");
   if (fx.rain) fx.labels.push("hujan");
   if (fx.snow) fx.labels.push("salju");
   if (fx.particles) fx.labels.push("partikel melayang");
   if (fx.sparks) fx.labels.push("percikan api");
+  if (fx.waves) fx.labels.push("gelombang cahaya");
+  if (fx.ripple) fx.labels.push("ripple air");
   if (fx.glitch) fx.labels.push("glitch");
   if (fx.neon) fx.labels.push("neon");
-  if (fx.waves) fx.labels.push("gelombang cahaya");
-  if (fx.fog) fx.labels.push("kabut");
-  if (fx.leaves) fx.labels.push("daun jatuh");
+  if (fx.grain) fx.labels.push("grain film");
+  if (fx.vignettePulse) fx.labels.push("vignette berdenyut");
+  if (fx.grade) fx.labels.push("warna " + ({warm:"hangat",cool:"dingin",
+    sunset:"senja",night:"malam",gold:"emas",retro:"retro"})[fx.grade]);
   if (fx.dramatic) fx.labels.push("dramatis");
   if (fx.speed > 1) fx.labels.push("gerakan cepat");
   else if (fx.speed < 1) fx.labels.push("gerakan lambat");
@@ -1014,8 +1171,11 @@ function refreshEffects(){
   var text = $("command").value.trim();
   if (text && !effects.recognized) {
     $("effectStatus").innerHTML = "Perintah belum dikenali, memakai animasi bawaan. " +
-      "Coba kata seperti: <b>zoom, awan, bintang, asap, cahaya, hujan, salju, " +
-      "partikel, api, glitch, neon, gelombang, kabut, daun, lambat, cepat</b>.";
+      "Coba kata seperti: <b>sinematik, seperti mimpi, fantasi magis, romantis, " +
+      "horor, ceria, mewah emas, cyberpunk, retro film lama, bawah laut, " +
+      "luar angkasa, hutan, senja, badai petir, kelopak beterbangan, " +
+      "kunang-kunang, aurora, bokeh, sinar cahaya, gelembung, konfeti, " +
+      "kamera berputar, guncangan, zoom dramatis, hujan, salju, lambat, cepat</b>.";
   } else {
     $("effectStatus").innerHTML = "Efek aktif: <b>" + effects.labels.join(", ") + "</b>";
   }
@@ -1123,7 +1283,185 @@ function analyzePhotoWithFallbacks(){
   }
   return null;
 }
-function autoPromptFromStats(s){
+/* Resep prompt per suasana foto. Setiap kategori punya beberapa varian
+   atmosfer, partikel, dan cahaya; dikombinasikan dengan 3 gaya
+   (sinematik / fantasi / dramatis) dan gerakan kamera yang berputar,
+   sehingga Buat Ulang menghasilkan prompt berbeda untuk foto yang sama.
+   Semua frasa dikenali parser parseCommand di atas. */
+var PROMPT_CAMS = [
+  ["kamera dolly zoom perlahan", "zoom pelan sinematik",
+   "geser diagonal perlahan sinematik", "parallax kedalaman, zoom pelan"],
+  ["kamera berputar orbit perlahan", "zoom pelan seperti mimpi",
+   "geser kanan perlahan", "fokus blur berubah lembut, zoom pelan"],
+  ["zoom dramatis", "kamera dolly zoom cepat",
+   "geser diagonal dramatis", "guncangan kamera halus, zoom dramatis"]
+];
+var PROMPT_RECIPES = {
+  night: { names:["Malam Sinematik","Fantasi Bintang","Malam Dramatis"],
+    scenes:["awan bergerak perlahan, bintang berkelip",
+      "aurora bergelombang, bintang berkelip",
+      "kabut berlapis tipis, bintang berkelip",
+      "awan bergerak perlahan, hujan meteor sesekali"],
+    particles:["kunang-kunang beterbangan","bokeh debu cahaya melayang",
+      "kilau sparkle halus","partikel halus melayang"],
+    lights:["cahaya bulan berdenyut, warna malam dingin",
+      "sinar cahaya lembut dari atas","cahaya lembut berkilau"],
+    adds:[["parallax kedalaman, vignette berdenyut","vignette berdenyut"],
+      ["fantasi magis","seperti mimpi, fokus blur berubah"],
+      ["petir sesekali, kabut berlapis","guncangan kamera halus, cahaya berdenyut"]] },
+  darkWarm: { names:["Hangat Sinematik","Fantasi Emas","Api Dramatis"],
+    scenes:["asap tipis naik perlahan","kabut berlapis tipis",
+      "awan bergerak perlahan","asap naik berlapis"],
+    particles:["percikan api halus beterbangan","bokeh debu cahaya melayang",
+      "kilau sparkle keemasan","kunang-kunang beterbangan"],
+    lights:["cahaya hangat berdenyut","sinar cahaya keemasan",
+      "cahaya lembut berkilau, warna hangat"],
+    adds:[["parallax kedalaman, vignette berdenyut","vignette berdenyut"],
+      ["mewah emas","fantasi magis"],
+      ["api membara, guncangan kamera halus","cahaya berdenyut dramatis"]] },
+  dark: { names:["Gelap Sinematik","Fantasi Gelap","Horor Dramatis"],
+    scenes:["kabut berlapis","awan bergerak perlahan, bintang berkelip",
+      "asap tipis naik","kabut berlapis, bintang berkelip"],
+    particles:["partikel halus melayang","kunang-kunang beterbangan",
+      "bokeh debu cahaya melayang","kilau sparkle halus"],
+    lights:["cahaya berdenyut, warna malam dingin","sinar cahaya lembut",
+      "cahaya lembut berkilau"],
+    adds:[["parallax kedalaman, vignette berdenyut","vignette berdenyut"],
+      ["fantasi magis","seperti mimpi"],
+      ["horor mencekam, petir sesekali","guncangan kamera halus, kabut berlapis"]] },
+  fire: { names:["Api Sinematik","Fantasi Bara","Membara Dramatis"],
+    scenes:["asap naik berlapis","kabut asap tipis berlapis",
+      "asap tipis naik perlahan","awan asap bergerak perlahan"],
+    particles:["percikan api beterbangan","percikan api halus beterbangan",
+      "kilau sparkle keemasan","bokeh debu cahaya melayang"],
+    lights:["cahaya berdenyut, warna hangat","sinar cahaya keemasan",
+      "cahaya hangat berkilau"],
+    adds:[["parallax kedalaman, vignette berdenyut","vignette berdenyut"],
+      ["mewah emas","fantasi magis"],
+      ["api membara, guncangan kamera halus","api membara dramatis"]] },
+  white: { names:["Salju Sinematik","Mimpi Putih","Badai Salju"],
+    scenes:["salju turun pelan-pelan, kabut tipis berlapis",
+      "kabut berlapis lembut","salju turun perlahan",
+      "awan bergerak perlahan, salju turun"],
+    particles:["bokeh debu cahaya melayang","kilau sparkle halus",
+      "partikel halus melayang","kelopak bunga beterbangan"],
+    lights:["cahaya lembut, warna dingin","sinar cahaya lembut",
+      "cahaya lembut berkilau"],
+    adds:[["parallax kedalaman, vignette berdenyut","fokus blur berubah lembut"],
+      ["seperti mimpi","romantis"],
+      ["badai salju, guncangan kamera halus","salju turun cepat dramatis"]] },
+  forest: { names:["Hutan Sinematik","Fantasi Hutan","Alam Dramatis"],
+    scenes:["daun beterbangan tertiup angin","kabut berlapis tipis di antara pepohonan",
+      "daun beterbangan perlahan","hutan berkabut tipis"],
+    particles:["kunang-kunang beterbangan","bokeh debu cahaya melayang",
+      "partikel halus melayang","kelopak bunga beterbangan"],
+    lights:["sinar cahaya lembut dari atas","cahaya lembut berkilau",
+      "sinar matahari lembut, warna hangat"],
+    adds:[["parallax kedalaman, vignette berdenyut","vignette berdenyut"],
+      ["fantasi magis","seperti mimpi"],
+      ["daun beterbangan cepat, guncangan kamera halus","hujan gerimis, kabut berlapis"]] },
+  water: { names:["Laut Sinematik","Fantasi Bawah Laut","Ombak Dramatis"],
+    scenes:["gelombang bergerak perlahan, ripple gelombang air",
+      "awan bergerak perlahan di atas air","ripple riak air perlahan",
+      "gelombang cahaya bergerak perlahan"],
+    particles:["gelembung naik perlahan","bokeh debu cahaya melayang",
+      "kilau sparkle di permukaan air","partikel halus melayang"],
+    lights:["cahaya berkilau, warna dingin","sinar cahaya dari atas",
+      "cahaya lembut berkilau"],
+    adds:[["parallax kedalaman, vignette berdenyut","vignette berdenyut"],
+      ["bawah laut, gelembung naik","seperti mimpi"],
+      ["badai, petir sesekali, gelombang cepat","guncangan kamera halus, gelombang dramatis"]] },
+  sky: { names:["Langit Sinematik","Fantasi Langit","Langit Dramatis"],
+    scenes:["awan bergerak perlahan","awan bergerak perlahan, bintang berkelip",
+      "aurora bergelombang tipis","kabut berlapis tipis"],
+    particles:["partikel halus melayang","bokeh debu cahaya melayang",
+      "kilau sparkle halus","kelopak bunga beterbangan"],
+    lights:["cahaya lembut berkilau","sinar cahaya lembut",
+      "cahaya berdenyut lembut, warna dingin"],
+    adds:[["parallax kedalaman, vignette berdenyut","vignette berdenyut"],
+      ["seperti mimpi","fantasi magis"],
+      ["badai, petir sesekali","awan bergerak cepat dramatis"]] },
+  neonCity: { names:["Kota Sinematik","Cyberpunk Fantasi","Neon Dramatis"],
+    scenes:["hujan gerimis turun","kabut berlapis tipis",
+      "awan bergerak perlahan","asap tipis naik"],
+    particles:["partikel neon melayang","bokeh debu cahaya melayang",
+      "kilau sparkle halus","percikan api halus beterbangan"],
+    lights:["cahaya neon berdenyut","sinar cahaya lembut, warna dingin",
+      "cahaya lembut berkilau"],
+    adds:[["parallax kedalaman, vignette berdenyut","vignette berdenyut"],
+      ["cyberpunk neon","fantasi magis"],
+      ["glitch dramatis, guncangan kamera halus","cyberpunk, glitch cepat"]] },
+  rainGray: { names:["Hujan Sinematik","Mimpi Kelabu","Badai Dramatis"],
+    scenes:["hujan gerimis turun pelan, kabut berlapis",
+      "kabut berlapis lembut","awan mendung bergerak perlahan",
+      "hujan turun perlahan"],
+    particles:["bokeh debu cahaya melayang","partikel halus melayang",
+      "gelembung naik perlahan","kilau sparkle halus"],
+    lights:["cahaya lembut, warna dingin","sinar cahaya lembut",
+      "cahaya lembut berkilau"],
+    adds:[["parallax kedalaman, vignette berdenyut","fokus blur berubah lembut"],
+      ["seperti mimpi","romantis, kelopak beterbangan"],
+      ["badai petir, guncangan kamera halus","hujan deras dramatis, petir sesekali"]] },
+  sunsetWarm: { names:["Senja Sinematik","Romantis Senja","Senja Dramatis"],
+    scenes:["awan bergerak perlahan","kabut berlapis tipis keemasan",
+      "daun beterbangan perlahan","awan senja bergerak perlahan"],
+    particles:["kelopak bunga beterbangan","bokeh debu cahaya melayang",
+      "kunang-kunang beterbangan","kilau sparkle keemasan"],
+    lights:["cahaya hangat berdenyut lembut, warna senja",
+      "sinar cahaya keemasan","cahaya lembut berkilau, warna hangat"],
+    adds:[["parallax kedalaman, vignette berdenyut","vignette berdenyut"],
+      ["romantis","seperti mimpi"],
+      ["cahaya berdenyut dramatis, guncangan kamera halus","zoom dramatis, warna senja"]] },
+  generic: { names:["Sinematik","Fantasi","Dramatis"],
+    scenes:["awan bergerak perlahan","kabut berlapis tipis",
+      "daun beterbangan perlahan","awan bergerak perlahan, bintang berkelip"],
+    particles:["partikel halus melayang","bokeh debu cahaya melayang",
+      "kilau sparkle halus","kunang-kunang beterbangan"],
+    lights:["cahaya lembut berkilau","sinar cahaya lembut",
+      "cahaya berdenyut lembut"],
+    adds:[["parallax kedalaman, vignette berdenyut","vignette berdenyut"],
+      ["fantasi magis","seperti mimpi"],
+      ["guncangan kamera halus, cahaya berdenyut","zoom dramatis, kabut berlapis"]] }
+};
+function promptCategory(s){
+  if (s.white >= 0.42 && s.lum >= 0.66) return "white";
+  if (s.vividWarm >= 0.16) return "fire";
+  if (s.lum <= 0.34 || s.dark >= 0.5) {
+    if (s.blue >= 0.14) return "night";
+    if (s.warm >= 0.2) return "darkWarm";
+    return "dark";
+  }
+  if (s.green >= 0.22) return "forest";
+  if (s.blue >= 0.24) return s.bottomBlue >= 0.3 ? "water" : "sky";
+  if (s.edge >= 0.3 && s.contrast >= 0.22 && s.sat >= 0.32) return "neonCity";
+  if (s.sat <= 0.16 && s.lum < 0.55) return "rainGray";
+  if (s.warm >= 0.2 && s.lum >= 0.45) return "sunsetWarm";
+  if (s.blue >= 0.14) return "sky";
+  if (s.green >= 0.13) return "forest";
+  return "generic";
+}
+function composePrompt(recipe, variant, styleIdx){
+  var v = Math.abs(variant | 0);
+  var parts = [
+    recipe.scenes[(v + styleIdx) % recipe.scenes.length],
+    recipe.particles[(v * 2 + styleIdx) % recipe.particles.length],
+    recipe.lights[(v + styleIdx * 2) % recipe.lights.length],
+    recipe.adds[styleIdx][v % recipe.adds[styleIdx].length],
+    PROMPT_CAMS[styleIdx][v % PROMPT_CAMS[styleIdx].length],
+    "loop mulus"
+  ];
+  var seen = {}, out = [];
+  parts.forEach(function(part){
+    part.split(",").forEach(function(piece){
+      var p = piece.trim();
+      if (p && !seen[p]) { seen[p] = true; out.push(p); }
+    });
+  });
+  return out.join(", ");
+}
+var autoPromptVariant = 0;
+var currentPromptChoices = [];
+function autoPromptFromStats(s, variant){
   var traits = [];
   if (s.lum <= 0.34 || s.dark >= 0.5) traits.push("suasana gelap");
   else if (s.lum >= 0.68) traits.push("suasana terang");
@@ -1135,40 +1473,56 @@ function autoPromptFromStats(s){
   if (s.edge >= 0.3) traits.push("detail ramai");
   if (s.portrait) traits.push("foto tegak");
   else if (s.landscape) traits.push("foto mendatar");
-
-  var prompt;
-  if (s.white >= 0.42 && s.lum >= 0.66) {
-    prompt = "salju turun pelan-pelan, kabut tipis, cahaya lembut, zoom pelan, loop mulus";
-  } else if (s.vividWarm >= 0.16) {
-    prompt = "percikan api halus beterbangan, cahaya berdenyut, asap tipis naik, zoom dramatis, loop mulus";
-  } else if (s.lum <= 0.34 || s.dark >= 0.5) {
-    if (s.blue >= 0.14) {
-      prompt = "awan bergerak perlahan, bintang berkelip, cahaya berdenyut, zoom pelan, loop mulus";
-    } else if (s.warm >= 0.2) {
-      prompt = "cahaya hangat berdenyut, partikel halus melayang, asap tipis naik, zoom pelan, loop mulus";
-    } else {
-      prompt = "bintang berkelip, cahaya berdenyut, partikel halus melayang, zoom pelan, loop mulus";
-    }
-  } else if (s.green >= 0.26) {
-    prompt = "daun bergerak tertiup angin, cahaya lembut, partikel halus melayang, zoom pelan, loop mulus";
-  } else if (s.blue >= 0.28) {
-    prompt = s.bottomBlue >= 0.3
-      ? "gelombang bergerak perlahan, cahaya berkilau, awan bergerak perlahan, zoom pelan, loop mulus"
-      : "awan bergerak perlahan, cahaya lembut berkilau, partikel halus melayang, zoom pelan, loop mulus";
-  } else if (s.edge >= 0.3 && s.contrast >= 0.22 && s.sat >= 0.32) {
-    prompt = "partikel neon melayang, glitch halus, cahaya neon berdenyut, zoom dramatis, loop mulus";
-  } else if (s.sat <= 0.16 && s.lum < 0.55) {
-    prompt = "hujan gerimis turun pelan, kabut tipis, cahaya lembut, zoom pelan, loop mulus";
-  } else if (s.warm >= 0.24 && s.lum >= 0.5) {
-    prompt = "cahaya hangat berdenyut lembut, partikel halus melayang, zoom pelan, loop mulus";
-  } else if (s.blue >= 0.16) {
-    prompt = "awan bergerak perlahan, cahaya lembut, partikel halus melayang, zoom pelan, loop mulus";
-  } else if (s.green >= 0.15) {
-    prompt = "daun bergerak tertiup angin, cahaya lembut, zoom pelan, loop mulus";
-  } else {
-    prompt = "cahaya lembut, partikel halus melayang, zoom pelan, loop mulus";
+  var recipe = PROMPT_RECIPES[promptCategory(s)];
+  var v = Math.abs((variant | 0) || 0);
+  var choices = recipe.names.map(function(name, i){
+    return { name: name, prompt: composePrompt(recipe, v, i) };
+  });
+  return { prompt: choices[v % 3].prompt, traits: traits.slice(0, 3),
+           choices: choices };
+}
+function renderPromptChoices(choices){
+  currentPromptChoices = choices || [];
+  var box = $("promptChoices"), row = $("choiceRow");
+  if (!box || !row) return;
+  row.innerHTML = "";
+  currentPromptChoices.forEach(function(choice, idx){
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "choice-btn" +
+      ($("command").value === choice.prompt ? " active" : "");
+    btn.textContent = choice.name;
+    btn.setAttribute("aria-label", "Pakai gaya " + choice.name + ": " + choice.prompt);
+    btn.addEventListener("click", function(){ applyPromptChoice(idx); });
+    row.appendChild(btn);
+  });
+  box.hidden = !hasSelectedPhoto() || !currentPromptChoices.length;
+}
+function markActiveChoice(){
+  var row = $("choiceRow");
+  if (!row) return;
+  for (var i = 0; i < row.children.length; i++) {
+    row.children[i].classList.toggle("active",
+      !!currentPromptChoices[i] &&
+      $("command").value === currentPromptChoices[i].prompt);
   }
-  return { prompt: prompt, traits: traits.slice(0, 3) };
+}
+function applyPromptText(prompt, statusText){
+  lastAutoPrompt = prompt;
+  autoPromptEdited = false;
+  $("command").value = prompt;
+  setAutoPromptStatus(statusText);
+  dispatchCommandEvents();
+  try { refreshEffects(); } catch (err) {}
+  markActiveChoice();
+  if (S.mode !== "photo") setMode("photo");
+  else drawFrame();
+}
+function applyPromptChoice(idx){
+  var choice = currentPromptChoices[idx];
+  if (!choice) return;
+  applyPromptText(choice.prompt,
+    "Gaya “" + choice.name + "” dipakai. Kamu bisa mengeditnya, atau ketuk gaya lain.");
 }
 function hasSelectedPhoto(){
   if (S.photo) return true;
@@ -1185,6 +1539,8 @@ function setAutoPromptStatus(text){
     : "");
   el.hidden = !hasPhoto || !el.textContent;
   btn.hidden = !hasPhoto;
+  var box = $("promptChoices");
+  if (box) box.hidden = !hasPhoto || !currentPromptChoices.length;
 }
 function dispatchCommandEvents(){
   var command = $("command");
@@ -1226,7 +1582,18 @@ function applyAutoPrompt(){
   var result = null;
   try {
     var stats = analyzePhotoWithFallbacks();
-    if (stats) result = autoPromptFromStats(stats);
+    if (stats) {
+      /* Setiap Buat Ulang menaikkan varian: kombinasi atmosfer, partikel,
+         cahaya, gaya, dan gerakan kamera berputar, jadi prompt untuk foto
+         yang sama tidak monoton. */
+      autoPromptVariant++;
+      result = autoPromptFromStats(stats, autoPromptVariant);
+      var guard = 0;
+      while (result.prompt === lastAutoPrompt && guard < 6) {
+        autoPromptVariant++; guard++;
+        result = autoPromptFromStats(stats, autoPromptVariant);
+      }
+    }
   } catch (err) {
     result = null;
   }
@@ -1244,8 +1611,10 @@ function applyAutoPrompt(){
       ". Kamu bisa mengeditnya."
     : "Prompt otomatis dibuat dari foto dengan prompt bawaan karena analisis " +
       "warna gagal. Kamu bisa mengeditnya.");
+  if (result && result.choices) renderPromptChoices(result.choices);
   dispatchCommandEvents();
   try { refreshEffects(); } catch (err) {}
+  markActiveChoice();
   try { drawFrame(); } catch (err) {}
   return true;
 }
@@ -1255,12 +1624,30 @@ function ensureAutoPromptForCurrentPhoto(){
     return false;
   }
   if (!$("command").value.trim()) return applyAutoPrompt();
+  if (!currentPromptChoices.length) {
+    try {
+      var stats = analyzePhotoWithFallbacks();
+      if (stats) {
+        renderPromptChoices(
+          autoPromptFromStats(stats, autoPromptVariant).choices);
+      }
+    } catch (err) {}
+  }
   setAutoPromptStatus("Prompt yang sudah ada tetap dipakai dan tidak ditimpa. " +
     "Ketuk Buat Ulang Prompt Otomatis bila ingin dibuatkan dari foto ini.");
   return true;
 }
 safe("prompt otomatis", function(){
   on($("btnAutoPrompt"), "click", function(){ applyAutoPrompt(); });
+  var examples = document.querySelectorAll("[data-example]");
+  for (var i = 0; i < examples.length; i++) {
+    (function(btn){
+      on(btn, "click", function(){
+        applyPromptText(btn.getAttribute("data-example"),
+          "Contoh perintah dipakai. Kamu bisa mengeditnya bebas.");
+      });
+    })(examples[i]);
+  }
 });
 
 /* ---------- Gambar mode foto ---------- */
@@ -1307,9 +1694,11 @@ function drawPhotoScene(c, w, h, t){
     var iw = S.photo.naturalWidth, ih = S.photo.naturalHeight;
     var cover = Math.max(w / iw, h / ih);
     var s = 0.5 - 0.5 * Math.cos(p * Math.PI * 2);
-    var zoomAmp = (fx.zoomIn || fx.zoomOut ? 0.16 : 0.05) * fx.amp;
+    var zoomAmp = (fx.dolly ? 0.27 : (fx.zoomIn || fx.zoomOut ? 0.16 : 0.05)) * fx.amp;
     var zoom = fx.zoomOut ? 1 + zoomAmp * (1 - s) : 1 + zoomAmp * s;
-    var scale = cover * 1.07 * zoom;
+    var coverPad = 1.07 + (fx.orbit ? 0.07 : 0) + (fx.shake ? 0.035 : 0) +
+      (fx.parallax ? 0.04 : 0) + (fx.kaleidoscope ? 0.03 : 0);
+    var scale = cover * coverPad * zoom;
     var dw = iw * scale, dh = ih * scale;
     var panAmp = minSide * 0.035 * fx.amp;
     var swing = Math.sin(p * Math.PI * 2);
@@ -1318,8 +1707,22 @@ function drawPhotoScene(c, w, h, t){
     if (fx.panRight) dx += swing * panAmp;
     if (fx.panUp) dy -= swing * panAmp;
     if (fx.panDown) dy += swing * panAmp;
-    if (!fx.panLeft && !fx.panRight && !fx.panUp && !fx.panDown) dx += swing * panAmp * 0.35;
+    if (fx.diagonal) { dx += swing * panAmp * 1.15; dy += swing * panAmp * 0.8; }
+    if (!fx.panLeft && !fx.panRight && !fx.panUp && !fx.panDown && !fx.diagonal)
+      dx += swing * panAmp * 0.35;
+    if (fx.parallax) { dx += swing * panAmp * 0.55; dy += Math.cos(p*Math.PI*2) * panAmp * 0.3; }
+    if (fx.shake) {
+      dx += Math.sin(t * 31.7) * minSide * 0.0045 * fx.amp +
+            Math.sin(t * 53.3) * minSide * 0.0025 * fx.amp;
+      dy += Math.cos(t * 41.9) * minSide * 0.004 * fx.amp;
+    }
     var glitchOn = fx.glitch && frac(t * 0.9) < 0.22;
+    if (fx.orbit) {
+      c.save();
+      c.translate(w/2, h/2);
+      c.rotate(Math.sin(p * Math.PI * 2) * 0.028 * fx.amp);
+      c.translate(-w/2, -h/2);
+    }
     if (!glitchOn) {
       c.drawImage(S.photo, dx, dy, dw, dh);
     } else {
@@ -1335,8 +1738,149 @@ function drawPhotoScene(c, w, h, t){
       c.fillStyle = "rgba(244,114,182,0.08)";
       c.fillRect(0, frac(t * 1.7) * h, w, h * 0.05);
     }
+    if (fx.orbit) c.restore();
+    /* Kaleidoskop: cermin simetris kiri-kanan & atas-bawah di atas foto. */
+    if (fx.kaleidoscope) {
+      c.save();
+      c.globalAlpha = 0.55;
+      c.beginPath(); c.rect(w/2, 0, w/2, h); c.clip();
+      c.translate(w, 0); c.scale(-1, 1);
+      c.drawImage(S.photo, dx, dy, dw, dh);
+      c.restore();
+      c.save();
+      c.globalAlpha = 0.35;
+      c.beginPath(); c.rect(0, h/2, w, h/2); c.clip();
+      c.translate(0, h); c.scale(1, -1);
+      c.drawImage(S.photo, dx, dy, dw, dh);
+      c.restore();
+      c.strokeStyle = "rgba(255,255,255,0.35)";
+      c.lineWidth = Math.max(1, minSide * 0.002);
+      c.beginPath();
+      c.moveTo(w/2, 0); c.lineTo(w/2, h);
+      c.moveTo(0, h/2); c.lineTo(w, h/2);
+      c.stroke();
+    }
+    /* Parallax kedalaman: lapisan foreground blur di bawah & atas yang
+       bergerak berlawanan arah kamera, memberi rasa kedalaman 2.5D. */
+    if (fx.parallax) {
+      var fgShift = Math.sin(p * Math.PI * 2) * minSide * 0.03 * fx.amp;
+      c.save();
+      try { c.filter = "blur(" + Math.round(minSide * 0.016) + "px)"; } catch (err) {}
+      c.globalAlpha = 0.5;
+      c.beginPath(); c.rect(0, h * 0.68, w, h * 0.32); c.clip();
+      c.drawImage(S.photo, dx - fgShift - dw * 0.06, dy - dh * 0.05, dw * 1.12, dh * 1.12);
+      c.restore();
+      c.save();
+      try { c.filter = "blur(" + Math.round(minSide * 0.012) + "px)"; } catch (err) {}
+      c.globalAlpha = 0.38;
+      c.beginPath(); c.rect(0, 0, w, h * 0.2); c.clip();
+      c.drawImage(S.photo, dx + fgShift - dw * 0.05, dy - dh * 0.04, dw * 1.1, dh * 1.1);
+      c.restore();
+      var fgFade = c.createLinearGradient(0, h * 0.6, 0, h);
+      fgFade.addColorStop(0, "rgba(0,0,0,0)");
+      fgFade.addColorStop(1, "rgba(0,0,0,0.18)");
+      c.fillStyle = fgFade; c.fillRect(0, h * 0.6, w, h * 0.4);
+    }
+    /* Fokus blur berubah: lapisan blur memudar masuk-keluar berkala. */
+    if (fx.focusBlur) {
+      var focusA = 0.18 + 0.3 * (0.5 + 0.5 * Math.sin(p * Math.PI * 4));
+      c.save();
+      try { c.filter = "blur(" + Math.round(minSide * 0.014) + "px)"; } catch (err) {}
+      c.globalAlpha = focusA;
+      c.drawImage(S.photo, dx - dw * 0.02, dy - dh * 0.02, dw * 1.04, dh * 1.04);
+      c.restore();
+    }
   }
   var i, it, x, y, a;
+  /* Color grading: hangat / dingin / senja / malam / emas / retro. */
+  if (fx.grade) {
+    var gradeCols = {
+      warm:["rgba(255,150,60,0.20)","rgba(255,90,40,0.10)"],
+      cool:["rgba(70,150,255,0.20)","rgba(40,90,200,0.12)"],
+      sunset:["rgba(255,120,60,0.26)","rgba(190,60,140,0.18)"],
+      night:["rgba(30,60,160,0.30)","rgba(5,10,40,0.34)"],
+      gold:["rgba(255,190,60,0.22)","rgba(160,100,20,0.12)"],
+      retro:["rgba(214,164,96,0.26)","rgba(120,80,50,0.16)"]
+    }[fx.grade];
+    var grd = c.createLinearGradient(0, 0, w * 0.4, h);
+    grd.addColorStop(0, gradeCols[0]); grd.addColorStop(1, gradeCols[1]);
+    c.save();
+    try { c.globalCompositeOperation = "soft-light"; } catch (err) {}
+    c.fillStyle = grd; c.fillRect(0, 0, w, h);
+    c.restore();
+    c.fillStyle = gradeCols[1]; c.fillRect(0, 0, w, h);
+    if (fx.grade === "night") {
+      c.fillStyle = "rgba(4,8,28,0.22)"; c.fillRect(0, 0, w, h);
+    }
+  }
+  /* Aurora bergelombang di bagian atas. */
+  if (fx.aurora) for (var ab = 0; ab < 3; ab++) {
+    var auroraCols = ["rgba(52,255,170,", "rgba(45,212,255,", "rgba(167,139,250,"];
+    c.beginPath();
+    for (x = 0; x <= w; x += Math.max(4, w / 70)) {
+      y = h * (0.08 + ab * 0.07) +
+        Math.sin(x / w * Math.PI * 3 + p * Math.PI * 4 + ab * 1.4) * minSide * 0.045;
+      if (x === 0) c.moveTo(x, y); else c.lineTo(x, y);
+    }
+    for (x = w; x >= 0; x -= Math.max(4, w / 70)) {
+      y = h * (0.2 + ab * 0.07) +
+        Math.sin(x / w * Math.PI * 3 + p * Math.PI * 4 + ab * 1.4) * minSide * 0.045;
+      c.lineTo(x, y);
+    }
+    c.closePath();
+    var ag = c.createLinearGradient(0, 0, 0, h * 0.42);
+    ag.addColorStop(0, auroraCols[ab] + "0.34)");
+    ag.addColorStop(1, auroraCols[ab] + "0)");
+    c.fillStyle = ag; c.fill();
+  }
+  /* Sinar cahaya (light rays) menyebar dari atas, berputar perlahan. */
+  if (fx.rays) {
+    var rayX = w * 0.76, rayY = -h * 0.06;
+    var rayBase = Math.PI * 0.62 + Math.sin(p * Math.PI * 2) * 0.08;
+    c.save();
+    try { c.globalCompositeOperation = "screen"; } catch (err) {}
+    for (var rb = 0; rb < 7; rb++) {
+      var ang = rayBase + (rb - 3) * 0.11;
+      var rayLen = Math.max(w, h) * 1.25;
+      var rayGrad = c.createLinearGradient(rayX, rayY,
+        rayX + Math.cos(ang) * rayLen, rayY + Math.sin(ang) * rayLen);
+      rayGrad.addColorStop(0, "rgba(255,240,200,0.30)");
+      rayGrad.addColorStop(1, "rgba(255,240,200,0)");
+      c.fillStyle = rayGrad;
+      c.beginPath();
+      c.moveTo(rayX, rayY);
+      c.lineTo(rayX + Math.cos(ang - 0.028) * rayLen,
+               rayY + Math.sin(ang - 0.028) * rayLen);
+      c.lineTo(rayX + Math.cos(ang + 0.028) * rayLen,
+               rayY + Math.sin(ang + 0.028) * rayLen);
+      c.closePath(); c.fill();
+    }
+    c.restore();
+  }
+  /* Petir/kilat sesekali: kilatan cahaya + garis petir bercabang. */
+  if (fx.lightning) {
+    var strike = Math.floor(t * 0.45);
+    var strikeP = frac(t * 0.45);
+    var flash = strikeP < 0.05 ? 0.5 : (strikeP > 0.09 && strikeP < 0.14 ? 0.32 : 0);
+    if (flash > 0) {
+      c.fillStyle = "rgba(220,232,255," + flash + ")";
+      c.fillRect(0, 0, w, h);
+      var boltRand = mulberry32(strike * 104729 + 7);
+      var bx = w * (0.2 + boltRand() * 0.6), by = 0;
+      c.strokeStyle = "rgba(255,255,255,0.95)";
+      c.lineWidth = Math.max(2, minSide * 0.006);
+      c.beginPath(); c.moveTo(bx, by);
+      while (by < h * 0.55) {
+        bx += (boltRand() - 0.5) * minSide * 0.09;
+        by += h * (0.05 + boltRand() * 0.06);
+        c.lineTo(bx, by);
+      }
+      c.stroke();
+      c.strokeStyle = "rgba(165,200,255,0.5)";
+      c.lineWidth = Math.max(4, minSide * 0.014);
+      c.stroke();
+    }
+  }
   if (fx.stars) for (i = 0; i < F.stars.length; i++) {
     it = F.stars[i];
     a = 0.25 + 0.75 * Math.abs(Math.sin(p*Math.PI*6 + it.ph));
@@ -1382,9 +1926,10 @@ function drawPhotoScene(c, w, h, t){
     }
     c.stroke();
   }
-  if (fx.fog) for (i = 0; i < 5; i++) {
-    x = (frac(i*0.27 + p*0.12*fx.speed*(i%2?1:-1) + 1)*1.4 - 0.2) * w;
-    softBlob(c, x, h*(0.72+i*0.06), w*0.42, h*0.07, "rgba(226,238,252,0.16)");
+  if (fx.fog) for (i = 0; i < 9; i++) {
+    x = (frac(i*0.19 + p*(0.06+i*0.015)*fx.speed*(i%2?1:-1) + 1)*1.4 - 0.2) * w;
+    softBlob(c, x, h*(0.3+i*0.085), w*(0.34+(i%3)*0.1), h*0.06,
+      "rgba(226,238,252," + (0.09+(i%3)*0.045).toFixed(3) + ")");
   }
   if (fx.smoke) for (i = 0; i < F.smoke.length; i++) {
     it = F.smoke[i];
@@ -1403,7 +1948,7 @@ function drawPhotoScene(c, w, h, t){
       it = F.rain[i];
       x = it.x*w;
       y = frac(it.y + p*2.4*fx.speed*it.s)*(h+len)-len;
-      c.moveTo(x, y); c.lineTo(x-len*0.18, y+len);
+      c.moveTo(x, y); c.lineTo(x-len*(fx.shake ? 0.45 : 0.18), y+len);
     }
     c.stroke();
   }
@@ -1432,7 +1977,7 @@ function drawPhotoScene(c, w, h, t){
     a = (1-up)*(0.5+0.5*Math.sin(t*18+it.ph*7));
     c.fillStyle = "rgba(255," + Math.round(150+it.r*80) + ",60," +
       Math.max(0,a).toFixed(3) + ")";
-    c.beginPath(); c.arc(x, y, (1+it.r*2.2)*minSide/540, 0, Math.PI*2); c.fill();
+    c.beginPath(); c.arc(x, y, (1+it.r*2.2)*(fx.dramatic ? 1.7 : 1)*minSide/540, 0, Math.PI*2); c.fill();
   }
   if (fx.leaves) for (i = 0; i < F.leaves.length; i++) {
     it = F.leaves[i];
@@ -1444,9 +1989,147 @@ function drawPhotoScene(c, w, h, t){
     c.beginPath(); c.ellipse(0, 0, ls, ls*0.45, 0, 0, Math.PI*2); c.fill();
     c.restore();
   }
+  /* Bokeh & debu cahaya: lingkaran lembut besar melayang. */
+  if (fx.bokeh) for (i = 0; i < F.bokeh.length; i++) {
+    it = F.bokeh[i];
+    x = it.x*w + Math.sin(p*Math.PI*2 + it.ph)*minSide*0.04;
+    y = frac(it.y - p*0.1*fx.speed*it.s + 1)*h;
+    var br = minSide*(0.02 + it.r*0.055);
+    a = 0.1 + 0.22*Math.abs(Math.sin(p*Math.PI*3 + it.ph));
+    var bg2 = c.createRadialGradient(x, y, 0, x, y, br);
+    bg2.addColorStop(0, "rgba(255,238,200," + a.toFixed(3) + ")");
+    bg2.addColorStop(0.75, "rgba(255,238,200," + (a*0.45).toFixed(3) + ")");
+    bg2.addColorStop(1, "rgba(255,238,200,0)");
+    c.fillStyle = bg2;
+    c.beginPath(); c.arc(x, y, br, 0, Math.PI*2); c.fill();
+    c.strokeStyle = "rgba(255,244,214," + (a*0.7).toFixed(3) + ")";
+    c.lineWidth = Math.max(1, minSide*0.0018);
+    c.beginPath(); c.arc(x, y, br*0.92, 0, Math.PI*2); c.stroke();
+  }
+  /* Kelopak bunga beterbangan. */
+  if (fx.petals) for (i = 0; i < F.petals.length; i++) {
+    it = F.petals[i];
+    x = it.x*w + Math.sin(p*Math.PI*4 + it.ph)*minSide*0.06 +
+        Math.sin(p*Math.PI*2)*minSide*0.02;
+    y = frac(it.y + p*0.26*fx.speed*it.s)*(h*1.12) - h*0.06;
+    var ps = minSide*(0.013 + it.r*0.017);
+    c.save(); c.translate(x, y); c.rotate(p*Math.PI*5 + it.ph);
+    c.fillStyle = it.r > 0.66 ? "rgba(255,182,213,0.92)" :
+      (it.r > 0.33 ? "rgba(249,168,212,0.88)" : "rgba(255,228,236,0.92)");
+    c.beginPath();
+    c.moveTo(0, -ps);
+    c.quadraticCurveTo(ps*0.95, -ps*0.25, 0, ps);
+    c.quadraticCurveTo(-ps*0.95, -ps*0.25, 0, -ps);
+    c.fill(); c.restore();
+  }
+  /* Gelembung naik. */
+  if (fx.bubbles) for (i = 0; i < F.bubbles.length; i++) {
+    it = F.bubbles[i];
+    var riseB = frac(it.y + p*0.4*fx.speed*it.s);
+    x = it.x*w + Math.sin(riseB*14 + it.ph)*minSide*0.016;
+    y = h*(1.04 - riseB*1.12);
+    var bubR = minSide*(0.008 + it.r*0.026);
+    c.strokeStyle = "rgba(190,230,255,0.75)";
+    c.lineWidth = Math.max(1, minSide*0.0022);
+    c.beginPath(); c.arc(x, y, bubR, 0, Math.PI*2); c.stroke();
+    c.fillStyle = "rgba(190,230,255,0.14)";
+    c.beginPath(); c.arc(x, y, bubR, 0, Math.PI*2); c.fill();
+    c.fillStyle = "rgba(255,255,255,0.85)";
+    c.beginPath(); c.arc(x-bubR*0.35, y-bubR*0.35, bubR*0.2, 0, Math.PI*2); c.fill();
+  }
+  /* Konfeti berjatuhan. */
+  if (fx.confetti) {
+    var confCols = ["#facc15","#22d3ee","#f472b6","#34d399","#a78bfa","#fb923c"];
+    for (i = 0; i < F.confetti.length; i++) {
+      it = F.confetti[i];
+      x = it.x*w + Math.sin(p*Math.PI*4 + it.ph)*minSide*0.035;
+      y = frac(it.y + p*0.45*fx.speed*it.s)*(h*1.12) - h*0.06;
+      var cs = minSide*(0.01 + it.r*0.014);
+      c.save(); c.translate(x, y); c.rotate(p*Math.PI*6 + it.ph);
+      c.fillStyle = confCols[i % confCols.length];
+      c.globalAlpha = 0.92;
+      c.fillRect(-cs/2, -cs*0.32, cs, cs*0.64);
+      c.restore();
+    }
+  }
+  /* Kunang-kunang berkelana dengan cahaya berdenyut. */
+  if (fx.fireflies) for (i = 0; i < F.fireflies.length; i++) {
+    it = F.fireflies[i];
+    x = it.x*w + Math.sin(p*Math.PI*2*it.s + it.ph)*minSide*0.07;
+    y = it.y*h + Math.cos(p*Math.PI*2*it.s*0.8 + it.ph*1.7)*minSide*0.055;
+    a = Math.pow(0.5 + 0.5*Math.sin(p*Math.PI*6 + it.ph*3), 2);
+    softBlob(c, x, y, minSide*0.035, minSide*0.035,
+      "rgba(190,242,100," + (a*0.5).toFixed(3) + ")");
+    c.fillStyle = "rgba(236,252,180," + (0.25 + a*0.75).toFixed(3) + ")";
+    c.beginPath();
+    c.arc(x, y, (1.1 + it.r*1.6)*minSide/540, 0, Math.PI*2); c.fill();
+  }
+  /* Kilau sparkle: bintang empat sudut berkelip. */
+  if (fx.sparkle) for (i = 0; i < F.sparkles.length; i++) {
+    it = F.sparkles[i];
+    a = Math.pow(Math.abs(Math.sin(p*Math.PI*5 + it.ph)), 3);
+    if (a < 0.08) continue;
+    x = it.x*w; y = it.y*h;
+    var ss = minSide*(0.012 + it.r*0.02)*(0.5 + a);
+    c.save(); c.translate(x, y); c.rotate(it.ph + p*Math.PI*0.5);
+    c.fillStyle = fx.grade === "gold" || fx.grade === "sunset"
+      ? "rgba(255,214,100," + (a*0.95).toFixed(3) + ")"
+      : "rgba(255,255,240," + (a*0.95).toFixed(3) + ")";
+    c.beginPath();
+    c.moveTo(0, -ss); c.quadraticCurveTo(0, 0, ss, 0);
+    c.quadraticCurveTo(0, 0, 0, ss); c.quadraticCurveTo(0, 0, -ss, 0);
+    c.quadraticCurveTo(0, 0, 0, -ss);
+    c.fill(); c.restore();
+  }
+  /* Hujan meteor: garis cahaya meluncur diagonal sesekali. */
+  if (fx.meteors) for (i = 0; i < F.meteors.length; i++) {
+    it = F.meteors[i];
+    var mq = frac(p*2 + it.x*1.7);
+    if (mq > 0.32) continue;
+    var mProg = mq / 0.32;
+    x = w*(0.15 + it.y*0.75) + mProg*w*0.34;
+    y = h*(0.04 + it.r*0.22) + mProg*h*0.3;
+    var mLen = minSide*(0.14 + it.r*0.12);
+    var mg = c.createLinearGradient(x, y, x - mLen*0.75, y - mLen*0.66);
+    mg.addColorStop(0, "rgba(255,255,255," + (0.95*(1-mProg*0.5)).toFixed(3) + ")");
+    mg.addColorStop(1, "rgba(165,200,255,0)");
+    c.strokeStyle = mg;
+    c.lineWidth = Math.max(1.5, minSide*0.004);
+    c.lineCap = "round";
+    c.beginPath(); c.moveTo(x, y);
+    c.lineTo(x - mLen*0.75, y - mLen*0.66); c.stroke();
+  }
+  /* Ripple/gelombang air: cincin membesar di bagian bawah. */
+  if (fx.ripple) for (var rp = 0; rp < 6; rp++) {
+    var rq = frac(p*1.6 + rp/6);
+    var rcx = w*(0.22 + (rp%3)*0.28), rcy = h*(0.8 + Math.floor(rp/3)*0.1);
+    c.strokeStyle = "rgba(165,225,255," + (0.55*(1-rq)).toFixed(3) + ")";
+    c.lineWidth = Math.max(1.2, minSide*0.003);
+    c.beginPath();
+    c.ellipse(rcx, rcy, minSide*(0.04 + rq*0.3), minSide*(0.012 + rq*0.09),
+      0, 0, Math.PI*2);
+    c.stroke();
+  }
+  /* Grain film retro + kedipan halus. */
+  if (fx.grain) {
+    var grainRand = mulberry32(Math.floor(t*10) * 31337 + 5);
+    var grainN = Math.round(minSide * 0.9);
+    for (i = 0; i < grainN; i++) {
+      c.fillStyle = grainRand() > 0.5 ? "rgba(255,255,255,0.13)"
+                                      : "rgba(0,0,0,0.16)";
+      c.fillRect(grainRand()*w, grainRand()*h,
+        Math.max(1, minSide*0.0022), Math.max(1, minSide*0.0022));
+    }
+    c.fillStyle = "rgba(255,240,210," +
+      (0.03 + 0.03*Math.abs(Math.sin(t*7.3))).toFixed(3) + ")";
+    c.fillRect(0, 0, w, h);
+  }
+  var vgPulse = fx.vignettePulse
+    ? 0.14*Math.sin(p*Math.PI*6) : 0;
   var vg = c.createRadialGradient(w/2, h/2, minSide*0.42, w/2, h/2, Math.max(w,h)*0.78);
   vg.addColorStop(0, "rgba(0,0,0,0)");
-  vg.addColorStop(1, "rgba(0,0,0," + (fx.dramatic ? 0.52 : 0.3) + ")");
+  vg.addColorStop(1, "rgba(0,0,0," +
+    clamp((fx.dramatic ? 0.52 : 0.3) + vgPulse, 0.12, 0.72).toFixed(3) + ")");
   c.fillStyle = vg; c.fillRect(0, 0, w, h);
 }
 
