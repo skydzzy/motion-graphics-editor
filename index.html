@@ -89,6 +89,11 @@
   #command::placeholder{color:#6b7a99}
   #effectStatus{color:var(--muted);font-size:.86rem;line-height:1.5;margin:.45rem 0 0}
   #effectStatus b{color:var(--accent)}
+  .auto-prompt-row{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;margin-top:.5rem}
+  #autoPromptStatus{color:var(--ok);font-size:.84rem;line-height:1.45;margin:0;flex:1 1 220px;min-width:0}
+  #btnAutoPrompt{min-height:38px;padding:.3rem .75rem;border-radius:999px;flex:none;
+    border:1px solid var(--line);background:var(--panel2);font-size:.82rem;font-weight:700}
+  #btnAutoPrompt:hover{border-color:var(--accent)}
 
   /* Preview dominan */
   .stage{margin-top:.85rem;display:flex;justify-content:center;padding:12px;
@@ -310,6 +315,10 @@
       <label class="step-label" for="command"><span class="num">5</span>Perintah Animasi</label>
       <textarea id="command" rows="2"
         placeholder="Contoh: awan bergerak perlahan, bintang berkelip, cahaya bulan berdenyut, zoom pelan, loop mulus."></textarea>
+      <div class="auto-prompt-row">
+        <p id="autoPromptStatus" aria-live="polite" hidden></p>
+        <button id="btnAutoPrompt" type="button" hidden>Buat Ulang Prompt Otomatis</button>
+      </div>
       <p id="effectStatus" aria-live="polite"></p>
     </div>
 
@@ -1012,6 +1021,149 @@ function refreshEffects(){
   }
 }
 
+/* ---------- Prompt otomatis dari foto (analisis lokal) ----------
+   Menganalisis warna & suasana foto di browser (tanpa server/API):
+   kecerahan, kontras, saturasi, proporsi biru/hijau/hangat/putih/gelap,
+   biru di atas (langit) vs di bawah (air), kepadatan tepi/detail, orientasi.
+   Hasilnya prompt Bahasa Indonesia yang dikenali parser di atas.
+   Ini bukan pengenalan objek — hanya berdasarkan warna dan suasana foto. */
+var lastAutoPrompt = "";
+var autoPromptEdited = false;
+function analyzePhoto(img){
+  var maxSide = 96;
+  var scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+  var w = Math.max(2, Math.round(img.naturalWidth * scale));
+  var h = Math.max(2, Math.round(img.naturalHeight * scale));
+  var c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  var cx = c.getContext("2d", { willReadFrequently: true });
+  cx.drawImage(img, 0, 0, w, h);
+  var data = cx.getImageData(0, 0, w, h).data;
+  var n = w * h;
+  var lumSum = 0, lumSq = 0, satSum = 0;
+  var blue = 0, green = 0, warm = 0, vividWarm = 0, white = 0, dark = 0;
+  var topBlue = 0, topN = 0, bottomBlue = 0, bottomN = 0, edges = 0, edgeN = 0;
+  var lums = new Float32Array(n);
+  for (var i = 0; i < n; i++) {
+    var r = data[i * 4], g = data[i * 4 + 1], b = data[i * 4 + 2];
+    var lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+    lums[i] = lum;
+    lumSum += lum; lumSq += lum * lum;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    var sat = mx === 0 ? 0 : (mx - mn) / mx;
+    satSum += sat;
+    var isBlue = b > r + 18 && b > g - 10 && b > 55;
+    if (isBlue) blue++;
+    if (g > r + 12 && g > b + 8) green++;
+    if (r > b + 30 && r >= g) warm++;
+    if (r > g + 40 && r > b + 60 && sat > 0.5 && r > 110) vividWarm++;
+    if (lum > 0.82 && sat < 0.28) white++;
+    if (lum < 0.22) dark++;
+    var y = Math.floor(i / w);
+    if (y < h / 3) { topN++; if (isBlue) topBlue++; }
+    if (y >= h * 2 / 3) { bottomN++; if (isBlue) bottomBlue++; }
+    if (i % w < w - 1) edgeN++;
+  }
+  for (var j = 0; j < n; j++) {
+    if (j % w < w - 1 && Math.abs(lums[j] - lums[j + 1]) > 0.11) edges++;
+  }
+  var mean = lumSum / n;
+  return {
+    lum: mean,
+    contrast: Math.sqrt(Math.max(0, lumSq / n - mean * mean)),
+    sat: satSum / n,
+    blue: blue / n, green: green / n, warm: warm / n,
+    vividWarm: vividWarm / n, white: white / n, dark: dark / n,
+    topBlue: topN ? topBlue / topN : 0,
+    bottomBlue: bottomN ? bottomBlue / bottomN : 0,
+    edge: edgeN ? edges / edgeN : 0,
+    portrait: img.naturalHeight > img.naturalWidth * 1.15,
+    landscape: img.naturalWidth > img.naturalHeight * 1.15
+  };
+}
+function autoPromptFromStats(s){
+  var traits = [];
+  if (s.lum <= 0.34 || s.dark >= 0.5) traits.push("suasana gelap");
+  else if (s.lum >= 0.68) traits.push("suasana terang");
+  if (s.white >= 0.4) traits.push("banyak area putih");
+  else if (s.blue >= 0.22 && s.blue >= s.green && s.blue >= s.warm) traits.push("dominan biru");
+  else if (s.green >= 0.22 && s.green >= s.warm) traits.push("dominan hijau");
+  else if (s.warm >= 0.22) traits.push("dominan warna hangat");
+  if (s.contrast >= 0.24) traits.push("kontras tinggi");
+  if (s.edge >= 0.3) traits.push("detail ramai");
+  if (s.portrait) traits.push("foto tegak");
+  else if (s.landscape) traits.push("foto mendatar");
+
+  var prompt;
+  if (s.white >= 0.42 && s.lum >= 0.66) {
+    prompt = "salju turun pelan-pelan, kabut tipis, cahaya lembut, zoom pelan, loop mulus";
+  } else if (s.vividWarm >= 0.16) {
+    prompt = "percikan api halus beterbangan, cahaya berdenyut, asap tipis naik, zoom dramatis, loop mulus";
+  } else if (s.lum <= 0.34 || s.dark >= 0.5) {
+    if (s.blue >= 0.14) {
+      prompt = "awan bergerak perlahan, bintang berkelip, cahaya berdenyut, zoom pelan, loop mulus";
+    } else if (s.warm >= 0.2) {
+      prompt = "cahaya hangat berdenyut, partikel halus melayang, asap tipis naik, zoom pelan, loop mulus";
+    } else {
+      prompt = "bintang berkelip, cahaya berdenyut, partikel halus melayang, zoom pelan, loop mulus";
+    }
+  } else if (s.green >= 0.26) {
+    prompt = "daun bergerak tertiup angin, cahaya lembut, partikel halus melayang, zoom pelan, loop mulus";
+  } else if (s.blue >= 0.28) {
+    prompt = s.bottomBlue >= 0.3
+      ? "gelombang bergerak perlahan, cahaya berkilau, awan bergerak perlahan, zoom pelan, loop mulus"
+      : "awan bergerak perlahan, cahaya lembut berkilau, partikel halus melayang, zoom pelan, loop mulus";
+  } else if (s.edge >= 0.3 && s.contrast >= 0.22 && s.sat >= 0.32) {
+    prompt = "partikel neon melayang, glitch halus, cahaya neon berdenyut, zoom dramatis, loop mulus";
+  } else if (s.sat <= 0.16 && s.lum < 0.55) {
+    prompt = "hujan gerimis turun pelan, kabut tipis, cahaya lembut, zoom pelan, loop mulus";
+  } else if (s.warm >= 0.24 && s.lum >= 0.5) {
+    prompt = "cahaya hangat berdenyut lembut, partikel halus melayang, zoom pelan, loop mulus";
+  } else if (s.blue >= 0.16) {
+    prompt = "awan bergerak perlahan, cahaya lembut, partikel halus melayang, zoom pelan, loop mulus";
+  } else if (s.green >= 0.15) {
+    prompt = "daun bergerak tertiup angin, cahaya lembut, zoom pelan, loop mulus";
+  } else {
+    prompt = "cahaya lembut, partikel halus melayang, zoom pelan, loop mulus";
+  }
+  return { prompt: prompt, traits: traits.slice(0, 3) };
+}
+function setAutoPromptStatus(text){
+  var el = $("autoPromptStatus");
+  el.textContent = text;
+  el.hidden = !text;
+  $("btnAutoPrompt").hidden = !S.photo;
+}
+function applyAutoPrompt(){
+  if (!S.photo) return;
+  var result = null;
+  try {
+    result = autoPromptFromStats(analyzePhoto(S.photo));
+  } catch (err) {
+    result = null;
+  }
+  if (result) {
+    $("command").value = result.prompt;
+    lastAutoPrompt = result.prompt;
+    autoPromptEdited = false;
+    setAutoPromptStatus("Prompt otomatis dibuat dari foto berdasarkan warna dan " +
+      "suasana foto" +
+      (result.traits.length ? " (" + result.traits.join(", ") + ")" : "") +
+      ". Kamu bisa mengeditnya.");
+  } else {
+    $("command").value = "cahaya lembut, partikel halus melayang, zoom pelan, loop mulus";
+    lastAutoPrompt = $("command").value;
+    autoPromptEdited = false;
+    setAutoPromptStatus("Foto tidak bisa dianalisis otomatis, memakai prompt " +
+      "bawaan. Kamu bisa mengeditnya.");
+  }
+  refreshEffects();
+  drawFrame();
+}
+safe("prompt otomatis", function(){
+  on($("btnAutoPrompt"), "click", function(){ applyAutoPrompt(); });
+});
+
 /* ---------- Gambar mode foto ---------- */
 function softBlob(c, x, y, rx, ry, color){
   var g = c.createRadialGradient(x, y, 0, x, y, rx);
@@ -1673,7 +1825,7 @@ safe("navigasi", function(){
 });
 
 /* ---------- Foto / gambar ---------- */
-function setPhotoFromDataUrl(dataUrl, name){
+function setPhotoFromDataUrl(dataUrl, name, opts){
   var img = new Image();
   img.onload = function(){
     S.photo = img;
@@ -1687,7 +1839,17 @@ function setPhotoFromDataUrl(dataUrl, name){
     $("imageStatus").textContent = "Gambar terpilih dan tampil di pratinjau. " +
       "Atur ukuran/posisi di Template Editor.";
     $("imageStatus").className = "status ok";
-    drawFrame();
+    if (opts && opts.autoPrompt === false) {
+      /* Foto dari proyek tersimpan: prompt tersimpan tidak ditimpa. */
+      lastAutoPrompt = "";
+      autoPromptEdited = false;
+      setAutoPromptStatus("Prompt dari proyek tersimpan tetap dipakai. " +
+        "Ketuk Buat Ulang Prompt Otomatis bila ingin dibuatkan dari foto ini.");
+      drawFrame();
+    } else {
+      /* Foto baru dipilih: prompt otomatis langsung dibuat dari foto ini. */
+      applyAutoPrompt();
+    }
   };
   img.onerror = function(){
     $("photoName").textContent = "Foto tidak bisa dibuka. Coba JPG, PNG, atau WebP.";
@@ -1723,6 +1885,9 @@ safe("unggah foto", function(){
     $("photoName").textContent = "Ketuk untuk memilih foto dari HP atau komputer";
     $("imageStatus").textContent = "Gambar dihapus. Animasi teks tetap bisa dibuat.";
     $("imageStatus").className = "status";
+    lastAutoPrompt = "";
+    autoPromptEdited = false;
+    setAutoPromptStatus("");
     drawFrame();
   });
   [$("btnPhoto"), stage].forEach(function(el){
@@ -1765,6 +1930,14 @@ safe("kontrol utama", function(){
     if (S.mode === "paste") requestPasteRender(S.time, false);
   });
   on($("command"), "input", function(){
+    /* Edit manual tidak ditimpa: prompt otomatis hanya dibuat ulang saat
+       ganti foto atau tombol Buat Ulang Prompt Otomatis diketuk. */
+    if (lastAutoPrompt && !autoPromptEdited &&
+        $("command").value !== lastAutoPrompt) {
+      autoPromptEdited = true;
+      setAutoPromptStatus("Prompt kamu edit sendiri — tidak akan ditimpa, " +
+        "kecuali kamu ganti foto atau menekan Buat Ulang Prompt Otomatis.");
+    }
     refreshEffects();
     if (S.mode !== "photo") setMode("photo");
     else drawFrame();
@@ -2499,7 +2672,9 @@ function applyProject(data){
   syncDuration(data.duration || 8);
   refreshEffects();
   refreshPrompt();
-  if (data.photoDataUrl) setPhotoFromDataUrl(data.photoDataUrl, data.photoName);
+  if (data.photoDataUrl) {
+    setPhotoFromDataUrl(data.photoDataUrl, data.photoName, { autoPrompt: false });
+  }
   var mode = ["photo","template","micro","paste"].indexOf(data.mode) >= 0
     ? data.mode : "photo";
   if (mode === "paste" && $("pasteCode").value.trim()) applyPasteCode();
