@@ -1029,15 +1029,25 @@ function refreshEffects(){
    Ini bukan pengenalan objek — hanya berdasarkan warna dan suasana foto. */
 var lastAutoPrompt = "";
 var autoPromptEdited = false;
-function analyzePhoto(img){
+var applyingAutoPrompt = false;
+function analyzeDrawable(source, sourceWidth, sourceHeight){
+  var sw = Math.round(Number(sourceWidth) || 0);
+  var sh = Math.round(Number(sourceHeight) || 0);
+  if (!source || sw < 2 || sh < 2) {
+    throw new Error("Sumber gambar untuk analisis tidak tersedia.");
+  }
   var maxSide = 96;
-  var scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
-  var w = Math.max(2, Math.round(img.naturalWidth * scale));
-  var h = Math.max(2, Math.round(img.naturalHeight * scale));
+  var scale = Math.min(1, maxSide / Math.max(sw, sh));
+  var w = Math.max(2, Math.round(sw * scale));
+  var h = Math.max(2, Math.round(sh * scale));
   var c = document.createElement("canvas");
   c.width = w; c.height = h;
   var cx = c.getContext("2d", { willReadFrequently: true });
-  cx.drawImage(img, 0, 0, w, h);
+  if (!cx) throw new Error("Canvas analisis tidak tersedia.");
+  /* Latar putih agar area transparan tidak terbaca sebagai hitam. */
+  cx.fillStyle = "#ffffff";
+  cx.fillRect(0, 0, w, h);
+  cx.drawImage(source, 0, 0, w, h);
   var data = cx.getImageData(0, 0, w, h).data;
   var n = w * h;
   var lumSum = 0, lumSq = 0, satSum = 0;
@@ -1077,9 +1087,41 @@ function analyzePhoto(img){
     topBlue: topN ? topBlue / topN : 0,
     bottomBlue: bottomN ? bottomBlue / bottomN : 0,
     edge: edgeN ? edges / edgeN : 0,
-    portrait: img.naturalHeight > img.naturalWidth * 1.15,
-    landscape: img.naturalWidth > img.naturalHeight * 1.15
+    portrait: sh > sw * 1.15,
+    landscape: sw > sh * 1.15
   };
+}
+function analyzePhoto(img){
+  if (!img) throw new Error("Foto belum tersedia.");
+  return analyzeDrawable(img, img.naturalWidth || img.width,
+    img.naturalHeight || img.height);
+}
+function analyzePhotoWithFallbacks(){
+  var attempts = [
+    function(){ return analyzePhoto(S.photo); },
+    function(){
+      var thumb = $("photoThumb");
+      if (!thumb || !thumb.getAttribute("src") || !thumb.complete ||
+          !thumb.naturalWidth) {
+        throw new Error("Thumbnail foto belum tersedia.");
+      }
+      return analyzePhoto(thumb);
+    },
+    function(){
+      if (S.mode !== "photo" || !canvas.width || !canvas.height) {
+        throw new Error("Preview foto belum tersedia.");
+      }
+      drawFrame();
+      return analyzeDrawable(canvas, canvas.width, canvas.height);
+    }
+  ];
+  for (var i = 0; i < attempts.length; i++) {
+    try {
+      var stats = attempts[i]();
+      if (stats) return stats;
+    } catch (err) { /* coba sumber berikutnya */ }
+  }
+  return null;
 }
 function autoPromptFromStats(s){
   var traits = [];
@@ -1128,37 +1170,94 @@ function autoPromptFromStats(s){
   }
   return { prompt: prompt, traits: traits.slice(0, 3) };
 }
+function hasSelectedPhoto(){
+  if (S.photo) return true;
+  var thumb = $("photoThumb");
+  return !!(thumb && thumb.getAttribute("src"));
+}
 function setAutoPromptStatus(text){
   var el = $("autoPromptStatus");
-  el.textContent = text;
-  el.hidden = !text;
-  $("btnAutoPrompt").hidden = !S.photo;
+  var btn = $("btnAutoPrompt");
+  if (!el || !btn) return;
+  var hasPhoto = hasSelectedPhoto();
+  el.textContent = text || (hasPhoto
+    ? "Prompt otomatis dibuat dari foto. Kamu bisa mengeditnya."
+    : "");
+  el.hidden = !hasPhoto || !el.textContent;
+  btn.hidden = !hasPhoto;
+}
+function dispatchCommandEvents(){
+  var command = $("command");
+  applyingAutoPrompt = true;
+  try {
+    command.dispatchEvent(new Event("input", { bubbles: true }));
+    command.dispatchEvent(new Event("change", { bubbles: true }));
+  } catch (err) {
+    /* Browser lama: nilai textarea tetap terisi walau event gagal dibuat. */
+    try {
+      var inputEvent = document.createEvent("Event");
+      inputEvent.initEvent("input", true, false);
+      command.dispatchEvent(inputEvent);
+      var changeEvent = document.createEvent("Event");
+      changeEvent.initEvent("change", true, false);
+      command.dispatchEvent(changeEvent);
+    } catch (ignored) {}
+  } finally {
+    applyingAutoPrompt = false;
+  }
 }
 function applyAutoPrompt(){
-  if (!S.photo) return;
+  if (!S.photo) {
+    var thumb = $("photoThumb");
+    var thumbSrc = thumb && thumb.getAttribute("src");
+    if (thumbSrc) {
+      setAutoPromptStatus("Membuat prompt otomatis dari foto…");
+      setPhotoFromDataUrl(thumbSrc, S.photoName || "foto");
+      return true;
+    }
+    setAutoPromptStatus("");
+    return false;
+  }
+
+  /* Status dan tombol tampil duluan, sebelum analisis apa pun berjalan.
+     Jadi keduanya tetap terlihat walau analisis foto gagal total. */
+  setAutoPromptStatus("Membuat prompt otomatis dari foto…");
+
   var result = null;
   try {
-    result = autoPromptFromStats(analyzePhoto(S.photo));
+    var stats = analyzePhotoWithFallbacks();
+    if (stats) result = autoPromptFromStats(stats);
   } catch (err) {
     result = null;
   }
-  if (result) {
-    $("command").value = result.prompt;
-    lastAutoPrompt = result.prompt;
-    autoPromptEdited = false;
-    setAutoPromptStatus("Prompt otomatis dibuat dari foto berdasarkan warna dan " +
-      "suasana foto" +
+
+  var prompt = result && result.prompt
+    ? result.prompt
+    : "cahaya lembut, partikel halus melayang, zoom pelan, loop mulus";
+  var command = $("command");
+  lastAutoPrompt = prompt;
+  autoPromptEdited = false;
+  command.value = prompt;
+  setAutoPromptStatus(result
+    ? "Prompt otomatis dibuat dari foto berdasarkan warna dan suasana foto" +
       (result.traits.length ? " (" + result.traits.join(", ") + ")" : "") +
-      ". Kamu bisa mengeditnya.");
-  } else {
-    $("command").value = "cahaya lembut, partikel halus melayang, zoom pelan, loop mulus";
-    lastAutoPrompt = $("command").value;
-    autoPromptEdited = false;
-    setAutoPromptStatus("Foto tidak bisa dianalisis otomatis, memakai prompt " +
-      "bawaan. Kamu bisa mengeditnya.");
+      ". Kamu bisa mengeditnya."
+    : "Prompt otomatis dibuat dari foto dengan prompt bawaan karena analisis " +
+      "warna gagal. Kamu bisa mengeditnya.");
+  dispatchCommandEvents();
+  try { refreshEffects(); } catch (err) {}
+  try { drawFrame(); } catch (err) {}
+  return true;
+}
+function ensureAutoPromptForCurrentPhoto(){
+  if (!hasSelectedPhoto()) {
+    setAutoPromptStatus("");
+    return false;
   }
-  refreshEffects();
-  drawFrame();
+  if (!$("command").value.trim()) return applyAutoPrompt();
+  setAutoPromptStatus("Prompt yang sudah ada tetap dipakai dan tidak ditimpa. " +
+    "Ketuk Buat Ulang Prompt Otomatis bila ingin dibuatkan dari foto ini.");
+  return true;
 }
 safe("prompt otomatis", function(){
   on($("btnAutoPrompt"), "click", function(){ applyAutoPrompt(); });
@@ -1826,33 +1925,59 @@ safe("navigasi", function(){
 
 /* ---------- Foto / gambar ---------- */
 function setPhotoFromDataUrl(dataUrl, name, opts){
+  opts = opts || {};
   var img = new Image();
   img.onload = function(){
+    var previousPhotoUrl = S.photoUrl;
     S.photo = img;
-    S.photoDataUrl = dataUrl.length < 2600000 ? dataUrl : "";
+    S.photoUrl = opts.objectUrl || null;
+    S.photoDataUrl = opts.storeDataUrl !== undefined
+      ? opts.storeDataUrl
+      : (String(dataUrl).indexOf("data:") === 0 && dataUrl.length < 2600000
+          ? dataUrl : "");
     S.photoName = name || "foto";
-    $("photoThumb").src = dataUrl;
-    $("btnPhoto").classList.add("has-photo");
-    $("photoBtnTitle").textContent = "Ganti Foto";
-    $("photoName").textContent = S.photoName + " • " +
-      img.naturalWidth + "×" + img.naturalHeight + " • ketuk untuk mengganti";
-    $("imageStatus").textContent = "Gambar terpilih dan tampil di pratinjau. " +
-      "Atur ukuran/posisi di Template Editor.";
-    $("imageStatus").className = "status ok";
-    if (opts && opts.autoPrompt === false) {
-      /* Foto dari proyek tersimpan: prompt tersimpan tidak ditimpa. */
+
+    /* Tampilkan status + tombol buat ulang segera setelah foto tersedia,
+       sebelum pembaruan UI lain dan sebelum analisis warna berjalan. */
+    setAutoPromptStatus(opts.autoPrompt === false && $("command").value.trim()
+      ? "Prompt yang sudah ada tetap dipakai dan tidak ditimpa. " +
+        "Ketuk Buat Ulang Prompt Otomatis bila ingin dibuatkan dari foto ini."
+      : "Membuat prompt otomatis dari foto…");
+
+    try {
+      $("photoThumb").src = dataUrl;
+      $("btnPhoto").classList.add("has-photo");
+      $("photoBtnTitle").textContent = "Ganti Foto";
+      $("photoName").textContent = S.photoName + " • " +
+        img.naturalWidth + "×" + img.naturalHeight + " • ketuk untuk mengganti";
+      $("imageStatus").textContent = "Gambar terpilih dan tampil di pratinjau. " +
+        "Atur ukuran/posisi di Template Editor.";
+      $("imageStatus").className = "status ok";
+    } catch (err) { /* prompt otomatis di bawah tetap harus jalan */ }
+
+    if (previousPhotoUrl && previousPhotoUrl !== S.photoUrl &&
+        window.URL && URL.revokeObjectURL) {
+      try { URL.revokeObjectURL(previousPhotoUrl); } catch (err) {}
+    }
+
+    if (opts.autoPrompt === false) {
+      /* Foto dari proyek tersimpan: prompt yang ada tidak ditimpa, tetapi
+         prompt kosong (mis. proyek lama) langsung dibuatkan otomatis. */
       lastAutoPrompt = "";
       autoPromptEdited = false;
-      setAutoPromptStatus("Prompt dari proyek tersimpan tetap dipakai. " +
-        "Ketuk Buat Ulang Prompt Otomatis bila ingin dibuatkan dari foto ini.");
-      drawFrame();
+      ensureAutoPromptForCurrentPhoto();
+      try { drawFrame(); } catch (err) {}
     } else {
-      /* Foto baru dipilih: prompt otomatis langsung dibuat dari foto ini. */
+      /* Foto baru dipilih: prompt otomatis langsung dibuat dari foto ini,
+         menggantikan prompt foto sebelumnya maupun edit manual lama. */
       applyAutoPrompt();
     }
   };
   img.onerror = function(){
     $("photoName").textContent = "Foto tidak bisa dibuka. Coba JPG, PNG, atau WebP.";
+    /* Bila foto sebelumnya masih tampil, status/tombolnya jangan hilang dan
+       prompt kosong tetap dibuatkan dari foto yang masih tersedia. */
+    if (hasSelectedPhoto()) ensureAutoPromptForCurrentPhoto();
   };
   img.src = dataUrl;
 }
@@ -1862,23 +1987,67 @@ function setPhotoFile(file){
     $("photoName").textContent = "File itu bukan gambar. Pilih foto JPG, PNG, atau WebP.";
     return;
   }
-  var reader = new FileReader();
-  reader.onload = function(){ setPhotoFromDataUrl(String(reader.result), file.name); };
-  reader.onerror = function(){
-    $("photoName").textContent = "Foto gagal dibaca. Coba file lain.";
-  };
-  reader.readAsDataURL(file);
+  var fallbackStarted = false;
+  function useObjectUrl(){
+    if (fallbackStarted) return;
+    fallbackStarted = true;
+    try {
+      if (!window.URL || !URL.createObjectURL) throw new Error("Object URL tidak tersedia.");
+      var objectUrl = URL.createObjectURL(file);
+      setPhotoFromDataUrl(objectUrl, file.name, {
+        objectUrl: objectUrl,
+        storeDataUrl: ""
+      });
+    } catch (err) {
+      $("photoName").textContent = "Foto gagal dibaca. Coba file lain.";
+      if (hasSelectedPhoto()) ensureAutoPromptForCurrentPhoto();
+    }
+  }
+  try {
+    var reader = new FileReader();
+    reader.onload = function(){
+      var result = String(reader.result || "");
+      if (result.indexOf("data:image/") === 0) {
+        setPhotoFromDataUrl(result, file.name);
+      } else {
+        useObjectUrl();
+      }
+    };
+    reader.onerror = useObjectUrl;
+    reader.onabort = useObjectUrl;
+    reader.readAsDataURL(file);
+  } catch (err) {
+    useObjectUrl();
+  }
 }
 safe("unggah foto", function(){
   var input = $("photoInput");
+  var lastPhotoKey = "";
+  var lastPhotoAt = 0;
+  function handlePhotoInput(){
+    var file = input.files && input.files[0];
+    if (file) {
+      /* Sebagian webview memicu input lalu change untuk pilihan yang sama;
+         proses sekali saja agar prompt tidak dibuat ulang dua kali. */
+      var key = [file.name || "", file.size || 0, file.lastModified || 0].join("|");
+      var now = Date.now();
+      if (key !== lastPhotoKey || now - lastPhotoAt > 1500) {
+        lastPhotoKey = key;
+        lastPhotoAt = now;
+        setPhotoFile(file);
+      }
+    }
+    input.value = "";
+  }
   on($("btnPhoto"), "click", function(){ input.click(); });
   on($("btnChangeImage"), "click", function(){ input.click(); });
-  on(input, "change", function(){
-    if (input.files && input.files[0]) setPhotoFile(input.files[0]);
-    input.value = "";
-  });
+  on(input, "input", handlePhotoInput);
+  on(input, "change", handlePhotoInput);
   on($("btnRemoveImage"), "click", function(){
-    S.photo = null; S.photoDataUrl = ""; S.photoName = "";
+    if (S.photoUrl && window.URL && URL.revokeObjectURL) {
+      try { URL.revokeObjectURL(S.photoUrl); } catch (err) {}
+    }
+    S.photo = null; S.photoUrl = null; S.photoDataUrl = ""; S.photoName = "";
     $("photoThumb").removeAttribute("src");
     $("btnPhoto").classList.remove("has-photo");
     $("photoBtnTitle").textContent = "Pilih Foto";
@@ -1930,10 +2099,15 @@ safe("kontrol utama", function(){
     if (S.mode === "paste") requestPasteRender(S.time, false);
   });
   on($("command"), "input", function(){
+    /* Event dari applyAutoPrompt bukan edit manual dan tidak boleh
+       memindahkan pengguna dari mode template/microstock/paste. */
+    if (applyingAutoPrompt) {
+      refreshEffects();
+      return;
+    }
     /* Edit manual tidak ditimpa: prompt otomatis hanya dibuat ulang saat
        ganti foto atau tombol Buat Ulang Prompt Otomatis diketuk. */
-    if (lastAutoPrompt && !autoPromptEdited &&
-        $("command").value !== lastAutoPrompt) {
+    if (hasSelectedPhoto() && $("command").value !== lastAutoPrompt) {
       autoPromptEdited = true;
       setAutoPromptStatus("Prompt kamu edit sendiri — tidak akan ditimpa, " +
         "kecuali kamu ganti foto atau menekan Buat Ulang Prompt Otomatis.");
@@ -2681,6 +2855,11 @@ function applyProject(data){
   else if (mode === "template") setMode("template", TEMPLATE_NAMES[S.template]);
   else if (mode === "micro") setMode("micro", MICRO_META[S.micro].name);
   else setMode("photo");
+  /* Foto yang sudah ada di sesi ini tidak boleh tertinggal dengan kolom
+     kosong. Bila proyek membawa foto sendiri, pemeriksaan menunggu foto
+     itu selesai dimuat agar statusnya berasal dari foto proyek tersebut,
+     bukan foto lama di sesi ini. */
+  if (!data.photoDataUrl) ensureAutoPromptForCurrentPhoto();
   drawFrame();
 }
 safe("proyek", function(){
