@@ -1175,7 +1175,9 @@ if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").m
   S.playing = false;
 }
 
-var canvas = $("scene"), ctx = canvas.getContext("2d", { alpha:false, desynchronized:true });
+/* Tanpa desynchronized: di Chrome Android mode itu bisa menampilkan
+   frame setengah ter-update berbentuk kotak-kotak tile (glitch preview). */
+var canvas = $("scene"), ctx = canvas.getContext("2d", { alpha:false });
 var stage = $("stage"), pasteFrame = $("pasteFrame");
 
 /* ---------- Ukuran & format file ---------- */
@@ -2173,10 +2175,94 @@ function drawOverlay(c, w, h, t){
   c.restore();
 }
 
+/* Salinan foto yang sudah diburamkan sekali saja (downscale bertahap),
+   dipakai ulang tiap frame. Menggantikan c.filter="blur(...)" per frame:
+   filter canvas di Chrome Android lambat dan bisa meninggalkan artefak
+   persegi panjang bertepi keras pada pratinjau. */
+function blurredPhotoSource(){
+  var img = S.photo;
+  if (!img || !img.naturalWidth) return null;
+  var cache = blurredPhotoSource._cache;
+  if (cache && cache.src === img && cache.w === img.naturalWidth &&
+      cache.h === img.naturalHeight) return cache.canvas;
+  try {
+    var iw = img.naturalWidth, ih = img.naturalHeight;
+    function scaled(src, sw, sh, maxDim){
+      var k = Math.min(1, maxDim / Math.max(sw, sh));
+      var cv = document.createElement("canvas");
+      cv.width = Math.max(2, Math.round(sw * k));
+      cv.height = Math.max(2, Math.round(sh * k));
+      var cx = cv.getContext("2d");
+      cx.imageSmoothingEnabled = true;
+      cx.imageSmoothingQuality = "high";
+      cx.drawImage(src, 0, 0, cv.width, cv.height);
+      return cv;
+    }
+    var step1 = scaled(img, iw, ih, 480);
+    var step2 = scaled(step1, step1.width, step1.height, 120);
+    var out = scaled(step2, step2.width, step2.height, 480);
+    /* Perbesar kembali ke ukuran step1 agar lembut saat digambar besar. */
+    var finalCv = document.createElement("canvas");
+    finalCv.width = step1.width; finalCv.height = step1.height;
+    var fx2 = finalCv.getContext("2d");
+    fx2.imageSmoothingEnabled = true;
+    fx2.imageSmoothingQuality = "high";
+    fx2.drawImage(out, 0, 0, finalCv.width, finalCv.height);
+    blurredPhotoSource._cache = { src: img, w: iw, h: ih, canvas: finalCv };
+    return finalCv;
+  } catch (err) {
+    return img;
+  }
+}
+/* Menggambar lapisan foto (src pada rect dx,dy,dw,dh) hanya pada pita
+   vertikal yTop..yBottom (fraksi tinggi canvas) dengan alpha yang memudar
+   halus di tepi atas/bawah pita (feather), memakai strip-strip tipis.
+   Tanpa clip persegi panjang bertepi keras. */
+function drawFeatherBand(c, src, dx, dy, dw, dh, w, h,
+                         yTop, yBottom, maxAlpha, fadeTop, fadeBottom){
+  if (!src || maxAlpha <= 0) return;
+  var srcW = src.naturalWidth || src.width;
+  var srcH = src.naturalHeight || src.height;
+  if (!srcW || !srcH) return;
+  var strips = 30;
+  var topPx = yTop * h, botPx = yBottom * h;
+  c.save();
+  c.imageSmoothingEnabled = true;
+  for (var i = 0; i < strips; i++) {
+    var y0 = topPx + (botPx - topPx) * i / strips;
+    var y1 = topPx + (botPx - topPx) * (i + 1) / strips;
+    var mid = (y0 + y1) / 2 / h;
+    var a = maxAlpha;
+    if (fadeTop > 0) {
+      var ft = clamp((mid - yTop) / fadeTop, 0, 1);
+      a *= ft * ft * (3 - 2 * ft);
+    }
+    if (fadeBottom > 0) {
+      var fb = clamp((yBottom - mid) / fadeBottom, 0, 1);
+      a *= fb * fb * (3 - 2 * fb);
+    }
+    if (a < 0.004) continue;
+    /* Irisan strip dengan rect lapisan, dipetakan ke koordinat sumber. */
+    var iy0 = Math.max(y0, dy), iy1 = Math.min(y1, dy + dh);
+    if (iy1 <= iy0) continue;
+    var sy = (iy0 - dy) / dh * srcH;
+    var sh = (iy1 - iy0) / dh * srcH;
+    c.globalAlpha = a;
+    c.drawImage(src, 0, sy, srcW, sh, dx, iy0, dw, (iy1 - iy0) + 1);
+  }
+  c.restore();
+}
 function drawPhotoScene(c, w, h, t){
   var fx = effects;
   var p = frac(t / S.duration);
   var minSide = Math.min(w, h);
+  /* Reset state gambar tiap frame: cegah transform/clip/alpha/filter
+     bocor dari frame atau efek sebelumnya. */
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.globalAlpha = 1;
+  c.globalCompositeOperation = "source-over";
+  c.shadowBlur = 0; c.shadowOffsetX = 0; c.shadowOffsetY = 0;
+  try { c.filter = "none"; } catch (err) {}
   c.fillStyle = "#000"; c.fillRect(0, 0, w, h);
   if (!S.photo) {
     drawPlaceholder(c, w, h, p);
@@ -2195,11 +2281,12 @@ function drawPhotoScene(c, w, h, t){
       /* Latar blur dari foto yang sama, foto utama selalu tampil utuh. */
       var bgScale = cover * 1.12;
       c.save();
-      try { c.filter = "blur(" + Math.round(minSide * 0.035) + "px) brightness(0.72)"; } catch (err) {}
-      c.drawImage(S.photo, (w - iw * bgScale) / 2, (h - ih * bgScale) / 2,
+      c.imageSmoothingEnabled = true;
+      c.drawImage(blurredPhotoSource() || S.photo,
+        (w - iw * bgScale) / 2, (h - ih * bgScale) / 2,
         iw * bgScale, ih * bgScale);
       c.restore();
-      c.fillStyle = "rgba(0,0,0,0.18)"; c.fillRect(0, 0, w, h);
+      c.fillStyle = "rgba(0,0,0,0.34)"; c.fillRect(0, 0, w, h);
       scale = contain * (0.94 + 0.045 * (fx.zoomOut ? 1 - s : s));
       dw = iw * scale; dh = ih * scale;
     } else {
@@ -2247,55 +2334,73 @@ function drawPhotoScene(c, w, h, t){
       c.fillRect(0, frac(t * 1.7) * h, w, h * 0.05);
     }
     if (fx.orbit) c.restore();
-    /* Kaleidoskop: cermin simetris kiri-kanan & atas-bawah di atas foto. */
+    /* Kaleidoskop: cermin simetris kiri-kanan & atas-bawah di atas foto,
+       dengan feather gradasi di garis cermin agar tidak ada tepi keras. */
     if (fx.kaleidoscope) {
+      var featherX = w * 0.16, featherY = h * 0.16, kStrips = 10, ki, ka;
+      /* Cermin kanan: alpha naik halus dari tengah ke kanan. */
+      for (ki = 0; ki < kStrips; ki++) {
+        var kx0 = w/2 + featherX * ki / kStrips;
+        var kx1 = w/2 + featherX * (ki + 1) / kStrips;
+        ka = (ki + 0.5) / kStrips;
+        c.save();
+        c.globalAlpha = 0.55 * ka * ka * (3 - 2 * ka);
+        c.beginPath(); c.rect(kx0, 0, kx1 - kx0 + 1, h); c.clip();
+        c.translate(w, 0); c.scale(-1, 1);
+        c.drawImage(S.photo, dx, dy, dw, dh);
+        c.restore();
+      }
       c.save();
       c.globalAlpha = 0.55;
-      c.beginPath(); c.rect(w/2, 0, w/2, h); c.clip();
+      c.beginPath(); c.rect(w/2 + featherX, 0, w/2 - featherX, h); c.clip();
       c.translate(w, 0); c.scale(-1, 1);
       c.drawImage(S.photo, dx, dy, dw, dh);
       c.restore();
+      /* Cermin bawah: alpha naik halus dari tengah ke bawah. */
+      for (ki = 0; ki < kStrips; ki++) {
+        var ky0 = h/2 + featherY * ki / kStrips;
+        var ky1 = h/2 + featherY * (ki + 1) / kStrips;
+        ka = (ki + 0.5) / kStrips;
+        c.save();
+        c.globalAlpha = 0.35 * ka * ka * (3 - 2 * ka);
+        c.beginPath(); c.rect(0, ky0, w, ky1 - ky0 + 1); c.clip();
+        c.translate(0, h); c.scale(1, -1);
+        c.drawImage(S.photo, dx, dy, dw, dh);
+        c.restore();
+      }
       c.save();
       c.globalAlpha = 0.35;
-      c.beginPath(); c.rect(0, h/2, w, h/2); c.clip();
+      c.beginPath(); c.rect(0, h/2 + featherY, w, h/2 - featherY); c.clip();
       c.translate(0, h); c.scale(1, -1);
       c.drawImage(S.photo, dx, dy, dw, dh);
       c.restore();
-      c.strokeStyle = "rgba(255,255,255,0.35)";
-      c.lineWidth = Math.max(1, minSide * 0.002);
-      c.beginPath();
-      c.moveTo(w/2, 0); c.lineTo(w/2, h);
-      c.moveTo(0, h/2); c.lineTo(w, h/2);
-      c.stroke();
     }
     /* Parallax kedalaman: lapisan foreground blur di bawah & atas yang
        bergerak berlawanan arah kamera, memberi rasa kedalaman 2.5D. */
     if (fx.parallax) {
       var fgShift = Math.sin(p * Math.PI * 2) * minSide * 0.03 * fx.amp;
-      c.save();
-      try { c.filter = "blur(" + Math.round(minSide * 0.016) + "px)"; } catch (err) {}
-      c.globalAlpha = 0.5;
-      c.beginPath(); c.rect(0, h * 0.68, w, h * 0.32); c.clip();
-      c.drawImage(S.photo, dx - fgShift - dw * 0.06, dy - dh * 0.05, dw * 1.12, dh * 1.12);
-      c.restore();
-      c.save();
-      try { c.filter = "blur(" + Math.round(minSide * 0.012) + "px)"; } catch (err) {}
-      c.globalAlpha = 0.38;
-      c.beginPath(); c.rect(0, 0, w, h * 0.2); c.clip();
-      c.drawImage(S.photo, dx + fgShift - dw * 0.05, dy - dh * 0.04, dw * 1.1, dh * 1.1);
-      c.restore();
+      var blurSrc = blurredPhotoSource() || S.photo;
+      /* Foreground bawah: memudar masuk halus dari 58% tinggi ke bawah. */
+      drawFeatherBand(c, blurSrc,
+        dx - fgShift - dw * 0.06, dy - dh * 0.05, dw * 1.12, dh * 1.12,
+        w, h, 0.58, 1, 0.5, 0.24, 0);
+      /* Foreground atas: kuat di tepi atas, memudar hilang di 32% tinggi. */
+      drawFeatherBand(c, blurSrc,
+        dx + fgShift - dw * 0.05, dy - dh * 0.04, dw * 1.1, dh * 1.1,
+        w, h, 0, 0.32, 0.38, 0, 0.22);
       var fgFade = c.createLinearGradient(0, h * 0.6, 0, h);
       fgFade.addColorStop(0, "rgba(0,0,0,0)");
       fgFade.addColorStop(1, "rgba(0,0,0,0.18)");
       c.fillStyle = fgFade; c.fillRect(0, h * 0.6, w, h * 0.4);
     }
-    /* Fokus blur berubah: lapisan blur memudar masuk-keluar berkala. */
+    /* Fokus blur berubah: lapisan blur (pra-render) memudar masuk-keluar. */
     if (fx.focusBlur) {
       var focusA = 0.18 + 0.3 * (0.5 + 0.5 * Math.sin(p * Math.PI * 4));
       c.save();
-      try { c.filter = "blur(" + Math.round(minSide * 0.014) + "px)"; } catch (err) {}
+      c.imageSmoothingEnabled = true;
       c.globalAlpha = focusA;
-      c.drawImage(S.photo, dx - dw * 0.02, dy - dh * 0.02, dw * 1.04, dh * 1.04);
+      c.drawImage(blurredPhotoSource() || S.photo,
+        dx - dw * 0.02, dy - dh * 0.02, dw * 1.04, dh * 1.04);
       c.restore();
     }
   }
@@ -4414,7 +4519,8 @@ function buildGeneratedHtml(){
     }).join("\n");
   var configJson = JSON.stringify(config, null, 2).replace(/</g, "\\u003c");
   var engine = [frac, clamp, mulberry32, makeField, parseCommand,
-    wrapLines, roundRect, softBlob, drawPlaceholder, drawOverlay, drawPhotoScene]
+    wrapLines, roundRect, softBlob, drawPlaceholder, drawOverlay,
+    blurredPhotoSource, drawFeatherBand, drawPhotoScene]
     .map(function(fn){ return fn.toString(); }).join("\n\n");
   var musicEngine = "var MUSIC_TRACKS = " +
     JSON.stringify(MUSIC_TRACKS).replace(/</g, "\\u003c") + ";\n" +
@@ -4918,7 +5024,7 @@ async function exportVideo(){
   var transparent = $("chkTransparent").checked && S.mode !== "photo";
   var expCanvas = document.createElement("canvas");
   expCanvas.width = size.w; expCanvas.height = size.h;
-  var ectx = expCanvas.getContext("2d", { alpha: transparent, desynchronized:true });
+  var ectx = expCanvas.getContext("2d", { alpha: transparent });
   if (!ectx || !expCanvas.captureStream) {
     setExportStatus("Browser ini belum mendukung perekaman canvas. Coba Chrome, Edge, Firefox, atau Safari terbaru.", "err");
     $("btnRetryExport").hidden = false;
