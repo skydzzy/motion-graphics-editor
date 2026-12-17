@@ -1793,7 +1793,7 @@
   .chat-mode-status.is-ai .chat-mode-dot{background:#2dff8f;
     box-shadow:0 0 9px rgba(45,255,143,.9)}
   .chat-mode-status button{
-    min-height:36px;padding:.3rem .7rem;border-radius:999px;
+    min-height:44px;padding:.3rem .85rem;border-radius:999px;
     border:1px solid rgba(255,46,136,.65);color:#ffe3f0;font-weight:800;
     background:linear-gradient(120deg,rgba(255,46,136,.2),rgba(139,0,255,.2));
     -webkit-tap-highlight-color:transparent;touch-action:manipulation;
@@ -1847,6 +1847,16 @@
   .chat-setup-row button:disabled{opacity:.55}
   .chat-setup-status{font-size:.88rem;font-weight:700;color:#ffe9a8;
     margin-top:.55rem;overflow-wrap:anywhere}
+  .chat-setup-status.is-error{color:#ffb3c8}
+  .chat-setup-active{font-size:.9rem;font-weight:700;color:#bffcff;
+    margin:.5rem 0 .2rem;overflow-wrap:anywhere}
+  .chat-setup-row button.danger{
+    border-color:rgba(255,56,96,.7);color:#ffd7e2;
+    background:rgba(255,56,96,.1);
+  }
+  .chat-api-setup-wrap{margin-top:.2rem}
+  .chat-api-setup-wrap[hidden]{display:none}
+  .chat-api-setup-wrap .chat-setup{margin-top:.8rem}
   @media (max-width:560px){
     .chat-bubble{max-width:94%;padding:.72rem .82rem;font-size:.98rem}
     .chat-avatar{width:30px;height:30px;font-size:.66rem}
@@ -1998,8 +2008,16 @@
           <button class="chat-chip" type="button" data-chat-chip="Buatkan caption video senja di pantai">Caption video senja</button>
           <button class="chat-chip" type="button" data-chat-chip="Bagaimana cara pakai aplikasi ini?">Cara pakai aplikasi</button>
         </div>
-        <div class="chat-mode-status" id="chatModeStatus" aria-live="polite"></div>
+        <div class="chat-mode-status" id="chatModeStatus">
+          <span class="chat-mode-dot" aria-hidden="true"></span>
+          <span id="chatModeText" aria-live="polite">Mode lokal terbatas — hubungkan kunci AI gratis untuk bercakap bebas</span>
+          <button id="btnApiKeyHome" type="button"
+            aria-haspopup="true" aria-expanded="false"
+            aria-controls="chatApiSetup"
+            aria-label="Hubungkan AI gratis — masukkan kunci API AI">Hubungkan AI gratis</button>
+        </div>
       </div>
+      <div class="chat-api-setup-wrap" id="chatApiSetup" hidden></div>
     </div>
   </section>
 
@@ -3046,7 +3064,7 @@
         <p>Setiap tool punya skill lokal yang bisa diterapkan sekali ketuk: Foto Motion menganalisis suasana, warna, area terang/gelap, dan kualitas foto lalu menyarankan format/skala/durasi; Story Motion membedakan prompt dan naskah jadi, membuat cerita lokal dari prompt, lalu memeriksa struktur hook–konflik–twist–penutup, durasi narasi, latar/efek, dan caption; Template Editor mengatur gaya dari tujuanmu; Paste Kode HTML memeriksa renderAtTime, referensi eksternal, dan keamanan kode; Microstock menyarankan tema aman dan metadata relevan; Konverter mendeteksi vektor/raster, teks belum outline, dan filter/mask; Generator Kode HTML punya mode Ringkas/Lengkap; Musik/Teks/Logo menyesuaikan suasana dan kontras; Ekspor punya preset TikTok/Reels/Shorts, YouTube, microstock, dan hemat HP. Skill pintar berjalan lokal di perangkat; API AI Story Motion bersifat opsional dengan kunci milikmu sendiri, dan saran selalu bisa kamu ubah lagi.</p>
         <h3>Pertanyaan umum</h3>
         <details><summary>Bagaimana cara membuat video cerita Story Motion?</summary><p>Ketuk Cerita di toolbar kiri, lalu tempel salah satu dari tiga hal ke satu kolom yang tersedia: <b>prompt/perintah</b> (misalnya “Buatkan video cerita horor tentang penjaga kos, durasi 60 detik, narasi dan subtitle, plot twist…”), <b>naskah cerita jadi</b> dari AI lain, atau <b>JSON storyboard</b> dari AI lain. Aplikasi mendeteksinya otomatis: prompt dibuatkan cerita (judul, hook, konflik, twist, penutup, adegan visual animasi dengan latar spesifik, tokoh/subjek bergerak, objek penting, kamera, efek, kata kunci, subtitle, musik, caption) dan prompt-nya tidak dibacakan; naskah jadi langsung dibuat adegan visual; JSON storyboard divalidasi lalu dirender lokal mengikuti subjek, aksi, atribut, latar, waktu/cuaca, pendukung, dan larangannya. Setelah Generate, aplikasi <b>langsung merender file video MP4/WebM</b> dengan progres dan tombol batal, lalu menampilkan pemutar hasil dan tombol Unduh Video — tidak berhenti di naskah/pratinjau. Pilihan audio: Video + Musik, Video + Audio Narasi Unggahan, atau Pratinjau Suara Perangkat (TTS hanya pratinjau, tidak masuk file). Naskah hasil generate tampil dan bisa diedit lalu dirender ulang. Secara bawaan generator cerita dari prompt berbasis templat dan kata kunci lokal. Bila kamu sendiri mengaktifkan API AI Sendiri, prompt dikirim ke penyedia pilihanmu untuk dibuatkan storyboard JSON, lalu renderer lokal tetap menggambar motion graphics 2D-nya; naskah jadi dan JSON manual selalu diproses lokal tanpa API. Subjek utama yang kamu sebut (misalnya pelangi, ayam, kucing, mobil merah) menjadi fokus visual dan naskah di semua adegan — genre hanya mengatur suasana, dan larangan seperti “tanpa manusia” atau “tanpa ayam” dipatuhi. Ringkasan deteksi subjek, aksi, jumlah, latar, waktu, cuaca, suasana, dan objek pendukung tampil sebelum render. Waktu dan cuaca eksplisit dipatuhi di semua adegan: siang terik berarti langit biru, matahari, dan awan putih tanpa bulan/bintang; malam berarti langit gelap dan bulan/bintang tanpa matahari; hujan/mendung membuat awan abu dan matahari tertutup. Garis sinar cahaya vertikal tidak muncul sebagai bawaan — hanya bila prompt eksplisit meminta “sinar cahaya”, “berkas cahaya”, “light rays”, atau “cahaya menembus”. Dekorasi lengkung/titik cahaya, kilau, fairy lights, dan senter juga tidak muncul sebagai templat bawaan; hanya bila diminta eksplisit. Tiang lampu hanya ada di latar yang memang membutuhkannya (kota, kos, jalan), bukan di alam/taman. Subtitle dibungkus dengan margin aman agar tidak terpotong, kereta digambar utuh sebagai lokomotif + gerbong di atas rel/peron, hewan bermain dengan kaki menapak tanah, waktu malam konsisten di semua adegan, dan pelangi setelah hujan dimulai dari hujan reda singkat lalu langit cerah dominan. Bahasa Indonesia yang dipahami luas: sinonim dan kata tidak baku (bikin, tampilkan, vidio), subjek umum (hewan, kendaraan, tempat, alam, profesi, benda, makanan, tumbuhan, bangunan), kata sifat/warna/ukuran, kata kerja (bermain, berlari, terbang, berenang, memasak, menunggu, tiba, berangkat), jumlah (satu, dua, tiga, banyak, sekelompok), gaya (kartun, sinematik, lucu, horor, romantis, fantasi, realistis sederhana), negasi (tanpa, jangan, tidak ada, bukan), dan kalimat bebas seperti “seekor kucing oranye bermain di taman bunga pada pagi hari”. Kata yang belum dikenal tetap dipakai apa adanya sebagai subjek, bukan diganti templat acak. Durasi yang kamu tulis dipatuhi apa adanya — 5, 10, 15, 30, atau 60 detik (angka maupun kata seperti “sepuluh detik”) — dengan jumlah adegan yang menyesuaikan. Frasa profesi seperti “penjaga kos”, “guru sekolah”, dan “dokter rumah sakit” menjadi tokoh manusia dengan latar terkait, dan “pelangi muncul setelah hujan” dimulai dari hujan yang mereda lalu langit cerah. Pemahaman kalimatnya mengikuti urutan subjek–kata kerja–objek: subjek sebelum kata kerja menjadi tokoh utama besar, sedangkan objek sesudah kata kerja menjadi pendukung. Contohnya nelayan tua menjala ikan di dermaga dengan perahu kayu saat fajar berkabut; robot kecil menyiram bunga di kebun sekolah; bus kuning melintasi jembatan saat gerimis tipis; kupu-kupu bersayap ungu hinggap di bunga oranye; dokter memeriksa pasien di rumah sakit; capybara berenang dekat pohon kelapa; anak kecil bermain layang-layang merah yang terbang tinggi di lapangan rumput; dan kincir angin berputar di ladang gandum kuning saat senja mendung. Atribut seperti tua, kayu, kecil, kuning, ungu pada sayap, oranye, dan merah menempel pada pemiliknya. Fajar berkabut tampil redup berkabut, gerimis tipis tidak menjadi hujan deras, pagi tidak berubah menjadi matahari tenggelam, dan senja mendung tetap redup. Balon, pinus, kapal, tas, burung, pohon besar, awan berlebihan, dan garis cahaya putih dekoratif tidak ditambahkan sebagai objek stok; hanya objek dari prompt/latar wajar kecil yang digambar.</p></details>
-        <details><summary>Bagaimana cara memakai API AI Sendiri di Story Motion?</summary><p>Buka panel <b>API AI Sendiri (Opsional)</b> di Story Motion. Kamu bisa mengisi satu kunci milikmu sendiri untuk Gemini, Groq, OpenRouter, OpenAI/GPT, Claude/Anthropic, dan/atau endpoint kompatibel OpenAI kustom, memilih model teks, menggeser urutan prioritas dengan tombol naik/turun, mengetes koneksi, dan menghapus kunci. Aktifkan sakelar utama <b>Gunakan API AI Sendiri</b> bila ingin prompt dikirim ke penyedia aktif untuk dibuatkan storyboard JSON terstruktur dan pesan chat asisten Beranda dijawab penyedia yang sama. Bila penyedia pertama kuota habis/429, error, timeout, atau modelnya gagal, aplikasi otomatis mencoba penyedia berikutnya sesuai urutan; bila semua gagal atau belum diisi, kamus lokal dipakai. Ini fallback antar-penyedia yang sah, bukan rotasi banyak akun/kunci untuk mengakali limit: satu kunci per penyedia. Kunci hanya disimpan lokal di browser/perangkat ini, tidak ditampilkan penuh setelah disimpan, tidak dimasukkan ke proyek/riwayat/checkpoint/ekspor/HTML, dan hanya dikirim ke penyedia terkait. Gemini/Groq/OpenRouter mungkin mempunyai kuota gratis terbatas; OpenAI dan Claude umumnya berbayar, dan biaya/kuota adalah tanggung jawabmu ke penyedia. Tanpa kunci, ketuk <b>Salin Prompt Storyboard untuk AI Gratis</b>, tempel ke AI pilihanmu, lalu tempel hasil JSON storyboard-nya kembali ke kolom Story Motion yang sama. Renderer mengikuti JSON persis: subjek utama besar, aksi, atribut, latar, waktu/cuaca, pendukung, larangan, durasi tepat, tanpa objek stok/garis cahaya tak diminta.</p></details>
+        <details><summary>Bagaimana cara memakai API AI Sendiri di Story Motion?</summary><p>Buka panel <b>API AI Sendiri (Opsional)</b> di Story Motion. Kamu bisa mengisi satu kunci milikmu sendiri untuk Gemini, Groq, OpenRouter, OpenAI/GPT, Claude/Anthropic, dan/atau endpoint kompatibel OpenAI kustom, memilih model teks, menggeser urutan prioritas dengan tombol naik/turun, mengetes koneksi, dan menghapus kunci. Di Beranda, tombol <b>Hubungkan AI gratis / Ganti API Key</b> selalu tampil dalam semua keadaan (belum ada kunci, tes error, kunci tersimpan, AI terhubung, mode lokal, setelah reload/percakapan baru); ketuk tombol itu untuk memasukkan ulang kunci kapan saja. Bila Tes &amp; Simpan gagal, kartu setup tetap terbuka, kunci baru tidak disimpan, kunci lama yang valid tetap utuh, dan kamu bisa langsung menempel ulang di kolom yang sama. Aktifkan sakelar utama <b>Gunakan API AI Sendiri</b> bila ingin prompt dikirim ke penyedia aktif untuk dibuatkan storyboard JSON terstruktur dan pesan chat asisten Beranda dijawab penyedia yang sama. Bila penyedia pertama kuota habis/429, error, timeout, atau modelnya gagal, aplikasi otomatis mencoba penyedia berikutnya sesuai urutan; bila semua gagal atau belum diisi, kamus lokal dipakai. Ini fallback antar-penyedia yang sah, bukan rotasi banyak akun/kunci untuk mengakali limit: satu kunci per penyedia. Kunci hanya disimpan lokal di browser/perangkat ini, tidak ditampilkan penuh setelah disimpan, tidak dimasukkan ke proyek/riwayat/checkpoint/ekspor/HTML, dan hanya dikirim ke penyedia terkait. Gemini/Groq/OpenRouter mungkin mempunyai kuota gratis terbatas; OpenAI dan Claude umumnya berbayar, dan biaya/kuota adalah tanggung jawabmu ke penyedia. Tanpa kunci, ketuk <b>Salin Prompt Storyboard untuk AI Gratis</b>, tempel ke AI pilihanmu, lalu tempel hasil JSON storyboard-nya kembali ke kolom Story Motion yang sama. Renderer mengikuti JSON persis: subjek utama besar, aksi, atribut, latar, waktu/cuaca, pendukung, larangan, durasi tepat, tanpa objek stok/garis cahaya tak diminta.</p></details>
         <details><summary>Apakah suara narasi ikut terekspor?</summary><p>Suara perangkat (text-to-speech) hanya untuk pratinjau dan di kebanyakan browser tidak bisa direkam ke file video. Unggah audio narasi rekamanmu agar ikut terekspor bersama musik latar, atau timpa audio narasi ke hasil ekspor di editor video lain. Subtitle .srt juga bisa diunduh terpisah.</p></details>
         <details><summary>Mengapa hasil saya WebM, bukan MP4?</summary><p>Format bergantung pada dukungan browser. Aplikasi memilih MP4 bila tersedia; bila tidak, WebM dipakai agar ekspor tetap berhasil. Coba Chrome atau Edge terbaru untuk peluang MP4 lebih besar.</p></details>
         <details><summary>Mengapa render bisa crash atau aplikasi tertutup?</summary><p>Resolusi/FPS/bitrate besar membuat file dan frame menumpuk di memori HP, terutama cerita panjang di 1080p/1440p/4K atau 60 fps. Story Motion sekarang memakai Mode Aman HP sebagai default (720×1280, 24 fps, bitrate moderat, efek diringankan), menyimpan checkpoint prompt/naskah sebelum render, dan otomatis menurunkan kualitas bila perangkat terdeteksi lemah/memori rendah. Bila render gagal, ketuk <b>Coba Mode Aman 720p</b>.</p></details>
@@ -5583,7 +5601,9 @@ safe("asisten beranda", function(){
       topBar = $("chatTop"), chipsBox = $("chatChips"),
       btnClear = $("btnHomeSearchClear"), btnSend = $("btnHomeSearchSend"),
       btnNew = $("btnChatNew"), btnDelete = $("btnChatDelete"),
-      modeStatus = $("chatModeStatus"), topStatus = $("chatTopStatus");
+      modeStatus = $("chatModeStatus"), topStatus = $("chatTopStatus"),
+      btnApiKey = $("btnApiKeyHome"), modeText = $("chatModeText"),
+      apiSetupWrap = $("chatApiSetup");
   if (!input || !form || !thread) return;
 
   var SEND_ICON = '<svg viewBox="0 0 24 24" fill="none" ' +
@@ -5603,6 +5623,7 @@ safe("asisten beranda", function(){
   var apiNoteShown = false;
   var CHAT_STORAGE_KEY = "emg-chat-v1";
   var setupCardShown = false;
+  var persistentSetup = null; /* kartu setup inline persisten Beranda */
 
   /* ---------- util teks ---------- */
   function norm(raw){
@@ -5972,6 +5993,7 @@ safe("asisten beranda", function(){
     if (chipsBox) chipsBox.hidden = false;
     document.body.classList.remove("chat-active");
     clearSearch();
+    updateModeStatus(); /* tombol API selalu tampil, juga setelah ini */
     window.scrollTo({ top:0, behavior:"auto" });
     input.focus();
   }
@@ -5988,6 +6010,29 @@ safe("asisten beranda", function(){
         (first.cfg.model ? " · " + first.cfg.model : "");
     } catch (err) { return ""; }
   }
+  function savedApiProviders(){
+    try {
+      if (typeof storyApiConfig === "undefined" ||
+          typeof storyApiActiveProviders !== "function") return [];
+      return storyApiActiveProviders();
+    } catch (err) { return []; }
+  }
+  function anySavedKey(){
+    try {
+      if (typeof storyApiConfig === "undefined" ||
+          !storyApiConfig.providers) return false;
+      return Object.keys(storyApiConfig.providers).some(function(id){
+        return !!(storyApiConfig.providers[id] &&
+          storyApiConfig.providers[id].key);
+      });
+    } catch (err) { return false; }
+  }
+  /* Tombol API di Beranda bersifat PERMANEN: elemennya ada di HTML
+     dan fungsi ini hanya memperbarui teks/statusnya — tidak pernah
+     menghapusnya. Berlaku di semua keadaan: belum ada kunci, tes
+     gagal/error, kunci tersimpan, AI terhubung, mode lokal, setelah
+     reload, dan setelah percakapan baru. Bila elemennya somehow
+     hilang, dibuat ulang di sini lengkap dengan handler klik. */
   function updateModeStatus(){
     var label = activeApiLabel();
     var ready = false;
@@ -5995,65 +6040,138 @@ safe("asisten beranda", function(){
       ready = !!(typeof storyApiConfig !== "undefined" &&
         storyApiConfig.master && label);
     } catch (err) {}
+    var hasKey = anySavedKey();
     var text = ready
       ? "AI terhubung: " + label + " (kunci milikmu, tersimpan lokal)"
       : label
         ? "Mode lokal terbatas — kunci tersimpan tetapi API belum aktif"
-        : "Mode lokal terbatas — hubungkan kunci AI gratis untuk bercakap bebas";
+        : hasKey
+          ? "Mode lokal terbatas — kunci tersimpan, ketuk Ganti API " +
+            "Key untuk mengaktifkan atau memasukkan ulang"
+          : "Mode lokal terbatas — hubungkan kunci AI gratis untuk bercakap bebas";
     if (topStatus) topStatus.textContent = ready ? label : "Mode lokal terbatas";
     if (modeStatus) {
       modeStatus.className = "chat-mode-status" + (ready ? " is-ai" : "");
-      modeStatus.innerHTML = "";
-      var dot = document.createElement("span");
-      dot.className = "chat-mode-dot";
-      dot.setAttribute("aria-hidden", "true");
-      var span = document.createElement("span");
+      if (!modeStatus.querySelector(".chat-mode-dot")) {
+        var dot = document.createElement("span");
+        dot.className = "chat-mode-dot";
+        dot.setAttribute("aria-hidden", "true");
+        modeStatus.insertBefore(dot, modeStatus.firstChild);
+      }
+      var span = $("chatModeText") || modeText;
+      if (!span) {
+        span = document.createElement("span");
+        span.id = "chatModeText";
+        span.setAttribute("aria-live", "polite");
+        modeStatus.appendChild(span);
+      }
+      modeText = span;
       span.textContent = text;
-      modeStatus.appendChild(dot);
-      modeStatus.appendChild(span);
-      if (!ready) {
-        var btn = document.createElement("button");
+      var btn = $("btnApiKeyHome") || btnApiKey;
+      if (!btn || !modeStatus.contains(btn)) {
+        btn = document.createElement("button");
+        btn.id = "btnApiKeyHome";
         btn.type = "button";
-        btn.textContent = label ? "Aktifkan AI" : "Hubungkan AI gratis";
-        btn.addEventListener("click", function(){
-          activateChat();
-          addAssistant(
-            "Untuk bercakap bebas seperti chat AI sungguhan — " +
-            "memahami konteks, mengingat nama/topik, menjawab " +
-            "pertanyaan apa pun — hubungkan satu kunci AI gratis " +
-            "milikmu sendiri di kartu ini. Kuncinya hanya tersimpan " +
-            "lokal di perangkat ini, tidak dikirim lewat chat, dan " +
-            "kuotanya tidak bentrok antar-pengguna.",
-            { setupCard:true, foot:"Mode lokal terbatas sampai AI terhubung." });
-          scrollChat();
-        });
+        btn.setAttribute("aria-haspopup", "true");
+        btn.setAttribute("aria-controls", "chatApiSetup");
+        btn.addEventListener("click", openApiSetup);
         modeStatus.appendChild(btn);
       }
+      btnApiKey = btn;
+      btn.hidden = false;
+      btn.disabled = false;
+      btn.textContent = hasKey ? "Ganti API Key" : "Hubungkan AI gratis";
+      btn.setAttribute("aria-label", hasKey
+        ? "Ganti API Key — masukkan ulang kunci API AI"
+        : "Hubungkan AI gratis — masukkan kunci API AI");
+      btn.setAttribute("aria-expanded",
+        apiSetupWrap && !apiSetupWrap.hidden ? "true" : "false");
     }
   }
-  /* Kartu setup: pilih penyedia gratis, tempel kunci langsung di
-     aplikasi (bukan lewat chat), tes, lalu simpan lokal. Kunci tidak
-     pernah ditampilkan/diecho; input dikosongkan setelah proses. */
+  /* Klik tombol API selalu membuka kartu setup inline yang sama
+     (persisten di luar thread, jadi tidak hilang saat percakapan
+     baru / thread dibersihkan). */
+  function openApiSetup(){
+    if (!apiSetupWrap) {
+      activateChat();
+      addAssistant(
+        "Hubungkan atau ganti kunci AI milikmu di kartu ini. " +
+        "Kuncinya hanya tersimpan lokal di perangkat ini.",
+        { setupCard:true });
+      scrollChat();
+      return;
+    }
+    var wasHidden = apiSetupWrap.hidden;
+    if (!persistentSetup) {
+      persistentSetup = buildSetupCard();
+      apiSetupWrap.appendChild(persistentSetup);
+    }
+    apiSetupWrap.hidden = false;
+    if (persistentSetup._apiRefs) {
+      persistentSetup._apiRefs.refresh(wasHidden);
+      /* Status lama non-error dibersihkan saat kartu dibuka lagi
+         lewat tombol; pesan Tes gagal tetap dipertahankan. */
+      var st = persistentSetup._apiRefs.statusLine;
+      if (!wasHidden && st &&
+          st.textContent.indexOf("Tes gagal") < 0) {
+        st.textContent = "";
+        st.classList.remove("is-error");
+      }
+    }
+    updateModeStatus();
+    try {
+      apiSetupWrap.scrollIntoView({ behavior:"smooth", block:"center" });
+    } catch (err) {}
+    if (persistentSetup._apiRefs && persistentSetup._apiRefs.keyInput) {
+      var keyInput = persistentSetup._apiRefs.keyInput;
+      setTimeout(function(){ try { keyInput.focus(); } catch (err) {} }, 80);
+    }
+  }
+  function closeApiSetup(){
+    if (apiSetupWrap) apiSetupWrap.hidden = true;
+    updateModeStatus();
+    if (btnApiKey) { try { btnApiKey.focus(); } catch (err) {} }
+  }
+  /* Kartu setup: pilih penyedia, tempel kunci baru langsung di
+     aplikasi (bukan lewat chat), Tes & Simpan, Hapus kunci, status
+     penyedia aktif tanpa kunci penuh. Kunci yang gagal tes TIDAK
+     disimpan; kunci lama yang valid tidak diganti sebelum kunci
+     baru lolos tes, kecuali pengguna menekan Hapus kunci. Saat tes
+     gagal kartu tetap terbuka dan kolom tetap bisa diedit/ditempel
+     ulang. Satu kunci yang sama tersinkron dengan panel Story
+     Motion -> API AI Sendiri. */
   function buildSetupCard(){
     setupCardShown = true;
     var card = document.createElement("div");
     card.className = "chat-setup";
+    card.setAttribute("data-api-setup-card", "true");
     var title = document.createElement("strong");
-    title.textContent = "Hubungkan AI gratis milikmu";
+    title.textContent = "API AI milikmu — hubungkan / ganti kunci";
     card.appendChild(title);
     var intro = document.createElement("p");
     intro.textContent = "Pilih penyedia, tempel kunci API milikmu " +
       "langsung di kolom ini (jangan kirim lewat chat), lalu Tes & " +
       "Simpan. Mulai dari satu kunci Gemini gratis saja sudah cukup. " +
-      "Kunci hanya disimpan lokal di perangkat ini.";
+      "Kamu bisa memasukkan ulang kapan saja: tombol Hubungkan AI " +
+      "gratis / Ganti API Key di Beranda selalu tampil. Kunci lama " +
+      "yang masih valid tidak diganti sebelum kunci baru lolos tes. " +
+      "Kunci hanya disimpan lokal di perangkat ini; endpoint kustom " +
+      "diatur di Cerita → API AI Sendiri.";
     card.appendChild(intro);
+    var activeLine = document.createElement("p");
+    activeLine.className = "chat-setup-active";
+    activeLine.setAttribute("aria-live", "polite");
+    card.appendChild(activeLine);
     var provLabel = document.createElement("label");
     provLabel.textContent = "Penyedia AI";
     var select = document.createElement("select");
     select.setAttribute("aria-label", "Pilih penyedia AI");
     [["gemini", "Gemini (gratis, disarankan)"],
      ["groq", "Groq (gratis terbatas)"],
-     ["openrouter", "OpenRouter (model gratis)"]].forEach(function(opt){
+     ["openrouter", "OpenRouter (model gratis)"],
+     ["openai", "OpenAI / GPT (umumnya berbayar)"],
+     ["claude", "Claude / Anthropic (umumnya berbayar)"]
+    ].forEach(function(opt){
       var o = document.createElement("option");
       o.value = opt[0]; o.textContent = opt[1];
       select.appendChild(o);
@@ -6061,32 +6179,117 @@ safe("asisten beranda", function(){
     card.appendChild(provLabel);
     card.appendChild(select);
     var keyLabel = document.createElement("label");
-    keyLabel.textContent = "Kunci API milikmu";
+    keyLabel.textContent = "Kunci API baru milikmu";
     var keyInput = document.createElement("input");
     keyInput.type = "password";
+    keyInput.value = "";
     keyInput.autocomplete = "new-password";
     keyInput.spellcheck = false;
     keyInput.placeholder = "Tempel kunci di sini";
-    keyInput.setAttribute("aria-label", "Kunci API milikmu");
+    keyInput.setAttribute("aria-label", "Kunci API baru milikmu");
     card.appendChild(keyLabel);
     card.appendChild(keyInput);
-    var statusLine = document.createElement("p");
-    statusLine.className = "chat-setup-status";
-    statusLine.setAttribute("aria-live", "polite");
     var row = document.createElement("div");
     row.className = "chat-setup-row";
     var testBtn = document.createElement("button");
     testBtn.type = "button";
     testBtn.className = "primary";
     testBtn.textContent = "Tes & Simpan";
-    var saveBtn = document.createElement("button");
-    saveBtn.type = "button";
-    saveBtn.textContent = "Simpan saja";
+    var activateBtn = document.createElement("button");
+    activateBtn.type = "button";
+    activateBtn.textContent = "Aktifkan AI tersimpan";
+    activateBtn.hidden = true;
+    var deleteBtn = document.createElement("button");
+    deleteBtn.type = "button";
+    deleteBtn.className = "danger";
+    deleteBtn.textContent = "Hapus kunci";
+    var closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.textContent = "Tutup";
     row.appendChild(testBtn);
-    row.appendChild(saveBtn);
+    row.appendChild(activateBtn);
+    row.appendChild(deleteBtn);
+    row.appendChild(closeBtn);
     card.appendChild(row);
+    var statusLine = document.createElement("p");
+    statusLine.className = "chat-setup-status";
+    statusLine.setAttribute("aria-live", "polite");
     card.appendChild(statusLine);
+
+    function snapshotConfig(){
+      return JSON.stringify(storyApiConfig);
+    }
+    function restoreConfig(snap){
+      try {
+        var data = JSON.parse(snap);
+        storyApiConfig.master = data.master;
+        storyApiConfig.order = data.order;
+        /* Pulihkan in-place: panel Story Motion memegang referensi
+           objek cfg per penyedia, jadi identitasnya jangan diganti. */
+        Object.keys(data.providers).forEach(function(pid){
+          if (storyApiConfig.providers[pid]) {
+            Object.assign(storyApiConfig.providers[pid],
+              data.providers[pid]);
+          } else {
+            storyApiConfig.providers[pid] = data.providers[pid];
+          }
+        });
+      } catch (err) {}
+    }
+    function persistOrRollback(snap){
+      if (storyApiSaveConfig()) return true;
+      restoreConfig(snap);
+      return false;
+    }
+    function syncPanels(){
+      if (typeof renderStoryApiPanel === "function") renderStoryApiPanel();
+      updateModeStatus();
+      refresh(false);
+    }
+    function refresh(clearKey){
+      var id = select.value;
+      var prov = storyApiProvider(id);
+      var cfg = storyApiConfig.providers[id] || {};
+      var active = savedApiProviders();
+      var first = active[0];
+      if (first) {
+        activeLine.textContent = "Penyedia aktif: " +
+          first.provider.name +
+          (first.cfg.model ? " · " + first.cfg.model : "") +
+          " (kunci " + (first.cfg.hint || "••••") + ")" +
+          (storyApiConfig.master
+            ? " — AI terhubung."
+            : " — tersimpan tetapi API belum aktif.");
+      } else if (cfg.key) {
+        activeLine.textContent = "Kunci " + prov.name +
+          " tersimpan (" + (cfg.hint || "••••") +
+          ") tetapi belum aktif. Tempel kunci baru lalu Tes & " +
+          "Simpan untuk mengaktifkan, atau Hapus kunci.";
+      } else {
+        activeLine.textContent = "Belum ada kunci tersimpan — " +
+          "Mode lokal terbatas.";
+      }
+      keyInput.placeholder = cfg.key
+        ? "Tersimpan " + (cfg.hint || "••••") +
+          " — tempel kunci baru untuk mengganti"
+        : "Tempel kunci " + prov.name + " di sini";
+      if (clearKey) {
+        keyInput.value = "";
+        statusLine.textContent = "";
+        statusLine.classList.remove("is-error");
+      }
+      select.disabled = false;
+      keyInput.disabled = false;
+      testBtn.disabled = false;
+      activateBtn.disabled = false;
+      activateBtn.hidden = !(first && !storyApiConfig.master);
+      deleteBtn.disabled = !cfg.key;
+      deleteBtn.setAttribute("aria-label",
+        "Hapus kunci " + prov.name + " dari perangkat ini");
+      closeBtn.disabled = false;
+    }
     function saveKey(id, key){
+      var snap = snapshotConfig();
       var cfg = storyApiConfig.providers[id];
       cfg.key = key;
       cfg.hint = storyApiMaskHint(key);
@@ -6095,65 +6298,141 @@ safe("asisten beranda", function(){
       storyApiConfig.master = true;
       storyApiConfig.order = [id].concat(
         storyApiConfig.order.filter(function(x){ return x !== id; }));
-      var ok = storyApiSaveConfig();
-      if (typeof renderStoryApiPanel === "function") renderStoryApiPanel();
-      updateModeStatus();
+      var ok = persistOrRollback(snap);
+      syncPanels();
+      return ok;
+    }
+    function deleteKey(id){
+      var snap = snapshotConfig();
+      var cfg = storyApiConfig.providers[id];
+      cfg.key = "";
+      cfg.hint = "";
+      cfg.enabled = false;
+      if (!savedApiProviders().length) storyApiConfig.master = false;
+      var ok = persistOrRollback(snap);
+      syncPanels();
       return ok;
     }
     function finishOk(id){
       var name = storyApiProvider(id).name;
-      statusLine.textContent = "Terhubung ke " + name +
-        ". Sekarang kita bisa bercakap bebas.";
+      if (!document.body.classList.contains("chat-active")) return;
       addAssistant("Siap, AI **" + name + "** sudah terhubung " +
         "memakai kunci milikmu. Sekarang tanya atau ceritakan apa " +
         "saja — aku mengingat konteks percakapan ini. Minta video, " +
-        "naskah, atau caption juga tetap bisa langsung dari sini.",
+        "naskah, atau caption juga tetap bisa langsung dari sini. " +
+        "Bila nanti ingin memasukkan ulang kunci, tombol **Ganti " +
+        "API Key** di Beranda selalu tampil.",
         { foot:"AI terhubung: " + activeApiLabel() });
       pushHistory("assistant", "AI " + name + " terhubung. " +
         "Sekarang kita bisa bercakap bebas dengan konteks.");
     }
+    select.addEventListener("change", function(){
+      keyInput.value = "";
+      statusLine.textContent = "";
+      statusLine.classList.remove("is-error");
+      refresh(false);
+    });
     testBtn.addEventListener("click", async function(){
       var id = select.value;
       var key = keyInput.value.trim();
       if (key.length < 8) {
-        statusLine.textContent = "Tempel kunci API dulu (minimal 8 karakter).";
+        statusLine.classList.add("is-error");
+        statusLine.textContent = "Tempel kunci API dulu " +
+          "(minimal 8 karakter) di kolom di atas, lalu Tes & Simpan.";
         keyInput.focus();
         return;
       }
-      testBtn.disabled = true; saveBtn.disabled = true;
+      testBtn.disabled = true;
+      activateBtn.disabled = true;
+      deleteBtn.disabled = true;
+      closeBtn.disabled = true;
+      statusLine.classList.remove("is-error");
       statusLine.textContent = "Mengetes koneksi " +
-        storyApiProvider(id).name + "…";
+        storyApiProvider(id).name + "… kartu tetap terbuka dan " +
+        "kunci lama tidak diubah sebelum tes lolos.";
       try {
+        /* Tes dulu TANPA menyimpan: kunci gagal tidak pernah
+           menjadi kunci aktif dan kunci lama tetap utuh. */
         await storyApiTestProvider(id, key);
-        keyInput.value = "";
-        if (saveKey(id, key)) finishOk(id);
-        else statusLine.textContent =
-          "Koneksi berhasil, tetapi penyimpanan lokal gagal (penuh/diblokir).";
+        if (saveKey(id, key)) {
+          keyInput.value = "";
+          statusLine.classList.remove("is-error");
+          statusLine.textContent = "Berhasil — AI " +
+            storyApiProvider(id).name + " terhubung memakai kunci " +
+            "barumu. Tombol Ganti API Key tetap tampil di Beranda " +
+            "bila ingin memasukkan ulang.";
+          finishOk(id);
+        } else {
+          statusLine.classList.add("is-error");
+          statusLine.textContent = "Koneksi berhasil, tetapi " +
+            "penyimpanan lokal gagal (penuh/diblokir). Kunci lama " +
+            "tetap utuh; coba Tes & Simpan lagi.";
+          keyInput.focus();
+        }
       } catch (err) {
-        keyInput.value = "";
         var msg = typeof storyApiSanitizeError === "function"
           ? storyApiSanitizeError(err && err.message, key)
           : "koneksi gagal";
+        refresh(false);
+        updateModeStatus();
+        statusLine.classList.add("is-error");
         statusLine.textContent = "Tes gagal: " + msg +
-          ". Kunci tidak disimpan. Periksa kunci/model, atau " +
-          "pakai Simpan saja bila yakin kuncinya benar.";
-      } finally {
-        testBtn.disabled = false; saveBtn.disabled = false;
-      }
-    });
-    saveBtn.addEventListener("click", function(){
-      var id = select.value;
-      var key = keyInput.value.trim();
-      if (key.length < 8) {
-        statusLine.textContent = "Tempel kunci API dulu (minimal 8 karakter).";
+          ". Kunci baru TIDAK disimpan dan kunci lama (bila ada) " +
+          "tetap utuh. Kartu ini tetap terbuka — periksa kuncinya, " +
+          "tempel ulang di kolom yang sama, lalu tekan Tes & " +
+          "Simpan lagi. Tombol API di Beranda tetap tampil.";
         keyInput.focus();
-        return;
+        try { keyInput.select(); } catch (e) {}
       }
-      keyInput.value = "";
-      if (saveKey(id, key)) finishOk(id);
-      else statusLine.textContent =
-        "Penyimpanan lokal gagal (penuh/diblokir), kunci tidak tersimpan.";
     });
+    activateBtn.addEventListener("click", function(){
+      var snap = snapshotConfig();
+      storyApiConfig.master = true;
+      var ok = persistOrRollback(snap);
+      syncPanels();
+      statusLine.classList.toggle("is-error", !ok);
+      statusLine.textContent = ok
+        ? "AI tersimpan diaktifkan: " + activeApiLabel() +
+          ". Tombol Ganti API Key tetap tampil bila ingin " +
+          "memasukkan ulang."
+        : "Penyimpanan lokal gagal (penuh/diblokir), AI belum aktif.";
+    });
+    deleteBtn.addEventListener("click", function(){
+      var id = select.value;
+      var name = storyApiProvider(id).name;
+      if (!storyApiConfig.providers[id].key) return;
+      keyInput.value = "";
+      if (deleteKey(id)) {
+        statusLine.classList.remove("is-error");
+        statusLine.textContent = "Kunci " + name + " dihapus dari " +
+          "perangkat ini." +
+          (anySavedKey()
+            ? " Penyedia lain yang tersimpan tetap ada."
+            : " Mode lokal terbatas aktif; ketuk Hubungkan AI " +
+              "gratis kapan saja untuk memasukkan kunci baru.");
+      } else {
+        statusLine.classList.add("is-error");
+        statusLine.textContent = "Penyimpanan lokal gagal " +
+          "(penuh/diblokir), kunci " + name + " belum terhapus.";
+      }
+      updateModeStatus();
+    });
+    closeBtn.addEventListener("click", function(){
+      if (card === persistentSetup) closeApiSetup();
+      else { card.hidden = true; updateModeStatus(); }
+    });
+    var activeNow = savedApiProviders();
+    if (activeNow.length &&
+        ["gemini","groq","openrouter","openai","claude"]
+          .indexOf(activeNow[0].provider.id) >= 0) {
+      select.value = activeNow[0].provider.id;
+    }
+    card._apiRefs = {
+      select:select, keyInput:keyInput, statusLine:statusLine,
+      activeLine:activeLine, testBtn:testBtn, deleteBtn:deleteBtn,
+      activateBtn:activateBtn, refresh:refresh
+    };
+    refresh(true);
     return card;
   }
 
@@ -6524,7 +6803,12 @@ safe("asisten beranda", function(){
           "aplikasi publik. Penyedia lain juga bisa: Groq, " +
           "OpenRouter, OpenAI/GPT, Claude, atau endpoint kustom — " +
           "bila satu kuota habis/error, aplikasi mencoba berikutnya, " +
-          "lalu kamus lokal.",
+          "lalu kamus lokal.\n\nTombol **Hubungkan AI gratis / " +
+          "Ganti API Key** di Beranda selalu tampil — bila tes " +
+          "kunci gagal, kartu setup tetap terbuka, kunci baru " +
+          "tidak disimpan, dan kamu bisa langsung menempel ulang " +
+          "di kolom yang sama.",
+        setupCard:true,
         actions:[
           openToolAction("Buka panel API AI Sendiri", "story",
             { primary:true, openId:"storyApiDetails" })
@@ -7878,6 +8162,7 @@ safe("asisten beranda", function(){
   });
   on(btnNew, "click", newChat);
   on(btnDelete, "click", newChat);
+  on(btnApiKey, "click", openApiSetup);
   if (chipsBox) {
     chipsBox.querySelectorAll("[data-chat-chip]").forEach(function(chip){
       on(chip, "click", function(){
@@ -7923,7 +8208,9 @@ safe("asisten beranda", function(){
     mode:function(){
       return { apiReady:apiReady(), label:activeApiLabel() };
     },
-    refreshStatus:updateModeStatus
+    refreshStatus:updateModeStatus,
+    openApiSetup:openApiSetup,
+    closeApiSetup:closeApiSetup
   };
   syncComposer();
 });
@@ -22729,41 +23016,68 @@ function renderStoryApiPanel(){
     testBtn.textContent = "Tes Koneksi";
     testBtn.addEventListener("click", async function(){
       var typedKey = keyInput.value.trim();
+      if (typedKey && typedKey.length < 4) {
+        storyApiSetStatus("Kunci yang diketik terlalu pendek.", true);
+        keyInput.focus();
+        return;
+      }
+      /* Snapshot agar kunci/model/endpoint lama pulih bila tes
+         kunci baru gagal: kunci gagal tidak disimpan sebagai
+         kunci aktif dan kunci lama tidak terhapus. */
+      var snap = JSON.stringify(storyApiConfig);
       cfg.model = model.value.trim();
       if (provider.custom) {
         var endpointInput = card.querySelector(
           "input[type='text']");
         if (endpointInput) cfg.endpoint = endpointInput.value.trim();
       }
-      if (typedKey) {
-        if (typedKey.length < 4) {
-          storyApiSetStatus("Kunci yang diketik terlalu pendek.", true);
-          return;
-        }
-        cfg.key = typedKey;
-        cfg.hint = storyApiMaskHint(typedKey);
-        cfg.enabled = true;
-        keyInput.value = "";
-        storyApiSaveConfig();
-        renderStoryApiPanel();
-      } else {
-        storyApiSaveConfig();
-      }
       testBtn.disabled = true;
       testBtn.textContent = "Menghubungi…";
       storyApiSetStatus("Mengetes koneksi " + provider.name +
         " dengan model " + (cfg.model || "(kosong)") + "…");
       try {
-        await storyApiTestProvider(id, "");
+        await storyApiTestProvider(id, typedKey);
+        if (typedKey) {
+          cfg.key = typedKey;
+          cfg.hint = storyApiMaskHint(typedKey);
+          cfg.enabled = true;
+          keyInput.value = "";
+        }
+        storyApiSaveConfig();
         storyApiSetStatus("Tes koneksi " + provider.name +
-          " berhasil. Model menjawab JSON valid.");
+          " berhasil. Model menjawab JSON valid." +
+          (typedKey ? " Kunci baru tersimpan lokal " + cfg.hint + "." : ""));
+        renderStoryApiPanel();
       } catch (err) {
+        try {
+          var data = JSON.parse(snap);
+          storyApiConfig.master = data.master;
+          storyApiConfig.order = data.order;
+          /* In-place agar referensi cfg kartu panel ini tetap valid
+             untuk tes berikutnya. */
+          Object.keys(data.providers).forEach(function(pid){
+            if (storyApiConfig.providers[pid]) {
+              Object.assign(storyApiConfig.providers[pid],
+                data.providers[pid]);
+            } else {
+              storyApiConfig.providers[pid] = data.providers[pid];
+            }
+          });
+        } catch (e) {}
         storyApiSetStatus("Tes koneksi " + provider.name +
-          " gagal: " + storyApiSanitizeError(err.message, cfg.key),
+          " gagal: " +
+          storyApiSanitizeError(err.message, typedKey || cfg.key) +
+          ". Kunci baru tidak disimpan dan kunci lama (bila ada) " +
+          "tetap utuh — periksa lalu tempel ulang di kolom yang sama.",
           true);
+        keyInput.focus();
+        try { keyInput.select(); } catch (e) {}
       } finally {
         testBtn.disabled = false;
         testBtn.textContent = "Tes Koneksi";
+        if (window.GerakChat && window.GerakChat.refreshStatus) {
+          window.GerakChat.refreshStatus();
+        }
       }
     });
     var deleteBtn = document.createElement("button");
@@ -22788,6 +23102,12 @@ function renderStoryApiPanel(){
     card.appendChild(actions);
     list.appendChild(card);
   });
+  /* Satu kunci yang sama: tombol API Beranda ikut tersinkron. */
+  try {
+    if (window.GerakChat && window.GerakChat.refreshStatus) {
+      window.GerakChat.refreshStatus();
+    }
+  } catch (err) {}
 }
 function initStoryApiPanel(){
   if (!$("storyApiList")) return;
