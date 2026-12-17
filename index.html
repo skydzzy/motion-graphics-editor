@@ -310,8 +310,19 @@
   .story-simple label{display:block;font-size:.84rem;font-weight:800;margin:0 0 .35rem;color:var(--muted)}
   .story-simple select{min-height:50px;font-weight:700;font-size:.9rem;padding:.45rem .4rem}
   #btnStoryGenerate{width:100%;min-height:62px;margin-top:.75rem;font-size:1.08rem;border-radius:14px}
-  .story-secondary{display:grid;grid-template-columns:1fr auto;gap:.55rem;margin-top:.55rem}
+  .story-secondary{display:grid;grid-template-columns:1fr 1fr auto;gap:.55rem;margin-top:.55rem}
   .story-secondary .btn{min-height:48px;font-size:.92rem}
+  .story-detect{min-height:1.45em;color:var(--accent);font-weight:700;
+    font-size:.88rem;line-height:1.45;margin:.45rem 0 0}
+  .story-kind-badge{border:1px solid rgba(34,211,238,.55);border-radius:10px;
+    background:rgba(34,211,238,.12);color:#e0f7ff;font-weight:800;
+    font-size:.95rem;line-height:1.45;padding:.6rem .75rem;margin:.65rem 0 .35rem}
+  .story-kind-badge[data-kind="prompt"]{border-color:rgba(167,139,250,.65);
+    background:rgba(124,58,237,.18)}
+  #storyGeneratedScript{min-height:150px;font-size:.98rem;background:var(--panel)}
+  .story-gen-actions{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin-top:.55rem}
+  .story-gen-actions .btn{min-height:50px;font-size:.92rem}
+  #btnStoryVariant{grid-column:1/-1}
   .story-result{margin-top:.85rem;border-top:1px solid var(--line);padding-top:.75rem}
   .story-result h3{font-size:1rem;margin:0 0 .25rem}
   .story-result-actions{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin-top:.65rem}
@@ -329,6 +340,9 @@
     .story-simple{grid-template-columns:1fr 1fr}
     .story-simple .field:first-child{grid-column:1/-1}
     #storyScript{min-height:170px}
+    .story-secondary{grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem}
+    .story-secondary .btn{font-size:.85rem;padding:.35rem .3rem}
+    .story-gen-actions{grid-template-columns:1fr}
   }
   @media (max-width:560px){
     .mode-switch{grid-template-columns:1fr 1fr;gap:.45rem}
@@ -486,7 +500,7 @@
     <ol>
       <li><b>Pilih foto</b> atau coba salah satu contoh.</li>
       <li><b>Pilih gaya animasi</b> yang dibuat otomatis, lalu edit bila mau.</li>
-      <li><b>Ketuk Buat &amp; Unduh Video.</b> Foto dan musikmu tetap diproses di perangkat ini. Mau video cerita? Ketuk mode <b>Story Motion</b>, tempel naskah, lalu tekan Generate.</li>
+      <li><b>Ketuk Buat &amp; Unduh Video.</b> Foto dan musikmu tetap diproses di perangkat ini. Mau video cerita? Ketuk mode <b>Story Motion</b>, tempel prompt atau naskah, lalu tekan Generate.</li>
     </ol>
   </section>
 
@@ -494,7 +508,7 @@
   <section class="card" aria-label="Buat video dari foto atau cerita">
     <div class="mode-switch" role="group" aria-label="Pilih mode pembuatan video">
       <button class="mode-switch-btn active" type="button" data-app-mode="photo" aria-pressed="true">Foto Motion<small>Foto + perintah animasi</small></button>
-      <button class="mode-switch-btn" type="button" data-app-mode="story" aria-pressed="false">Story Motion<small>Tempel naskah, langsung generate video cerita</small></button>
+      <button class="mode-switch-btn" type="button" data-app-mode="story" aria-pressed="false">Story Motion<small>Tempel prompt atau naskah, langsung generate video cerita</small></button>
     </div>
     <p class="step-label" id="photoStepLabel"><span class="num">1</span>Pilih Foto</p>
     <button id="btnPhoto" type="button" aria-label="Pilih foto yang akan dijadikan video">
@@ -555,9 +569,10 @@
     <!-- ===== Story Motion: satu kolom generate ===== -->
     <section class="story-panel" id="storyPanel" aria-label="Story Motion" hidden>
       <h2>Story Motion — Video Cerita</h2>
-      <p class="hint">Tempel naskah dari AI lain atau tulisanmu sendiri, lalu tekan <b>Generate</b>. Judul, adegan, durasi, kata kunci, latar, efek, subtitle, musik, transisi, dan caption dibuat otomatis — kamu tinggal menunggu hasilnya. Visualnya motion graphics 2D, bukan video AI generatif.</p>
-      <label class="story-paste-label" for="storyScript">Tempel naskah cerita di sini</label>
-      <textarea id="storyScript" rows="9" placeholder="Tempel naskah ceritamu di sini…&#10;&#10;Baris pertama boleh jadi judul, contoh:&#10;Ketukan dari Kamar Kosong&#10;&#10;Malam itu hujan turun deras. Rani mendengar ketukan dari kamar yang sudah kosong bertahun-tahun…&#10;&#10;Format Adegan 1 / Narasi / Kata kunci / Latar / Efek juga diterima."></textarea>
+      <p class="hint">Tempel <b>prompt/perintah</b> atau <b>naskah cerita jadi</b> dari AI lain, lalu tekan <b>Generate</b>. Prompt akan dibuatkan cerita otomatis (judul, hook, konflik, twist, adegan, subtitle, musik, caption); naskah jadi langsung dibuat video. Kamu tinggal menunggu hasilnya. Visualnya motion graphics 2D, bukan video AI generatif.</p>
+      <label class="story-paste-label" for="storyScript">Tempel prompt atau naskah cerita di sini</label>
+      <textarea id="storyScript" rows="9" placeholder="Tempel prompt ATAU naskah cerita di sini…&#10;&#10;Contoh prompt:&#10;Buatkan video cerita horor tentang penjaga kos, durasi 60 detik, narasi dan subtitle, plot twist di akhir.&#10;&#10;Contoh naskah jadi:&#10;Ketukan dari Kamar Kosong&#10;&#10;Malam itu hujan turun deras. Rani mendengar ketukan dari kamar yang sudah kosong bertahun-tahun…"></textarea>
+      <p class="story-detect" id="storyDetectHint" aria-live="polite"></p>
       <div class="story-simple">
         <div class="field">
           <label for="storyStyle">Gaya visual</label>
@@ -592,7 +607,8 @@
       </div>
       <button class="btn primary" id="btnStoryGenerate" type="button">Generate Video Cerita</button>
       <div class="story-secondary">
-        <button class="btn" id="btnStoryExample" type="button">Pakai Contoh Siap Generate</button>
+        <button class="btn" id="btnStoryExample" type="button">Contoh Naskah</button>
+        <button class="btn" id="btnStoryExamplePrompt" type="button">Contoh Prompt</button>
         <button class="btn" id="btnStoryClear" type="button">Kosongkan</button>
       </div>
       <p class="status" id="storyStatus" aria-live="polite"></p>
@@ -600,7 +616,19 @@
       <div class="story-result" id="storyResult" hidden>
         <h3>Hasil ceritamu siap</h3>
         <p class="story-summary" id="storySummary" aria-live="polite"></p>
+        <p class="story-kind-badge" id="storyKindBadge" aria-live="polite"></p>
+        <p class="hint" id="storyKindNote"></p>
         <p class="hint" id="storyResultNote"></p>
+        <div class="field" style="margin-top:.65rem">
+          <label for="storyGeneratedScript">Naskah hasil generate (bisa diedit)</label>
+          <textarea id="storyGeneratedScript" rows="8"></textarea>
+          <p class="hint" id="storyGenScriptHint">Inilah naskah yang dibacakan narasi dan ditampilkan sebagai subtitle. Edit bila mau, lalu ketuk Perbarui Video — atau langsung Unduh/Putar, perubahanmu diterapkan otomatis.</p>
+          <div class="story-gen-actions">
+            <button class="btn" id="btnStoryApplyScript" type="button">Perbarui Video dari Naskah Ini</button>
+            <button class="btn" id="btnStoryCopyScript" type="button">Salin Naskah</button>
+            <button class="btn" id="btnStoryVariant" type="button" hidden>Buat Versi Cerita Lain dari Prompt Ini</button>
+          </div>
+        </div>
         <div class="story-result-actions">
           <button class="btn primary" id="btnStoryDownload" type="button">Unduh Video</button>
           <button class="btn" id="btnStoryPlay" type="button">Putar Pratinjau</button>
@@ -1409,7 +1437,7 @@
       </button>
       <div class="acc-body help-copy" id="accHelp" hidden>
         <h3>Tentang aplikasi</h3>
-        <p>Editor Motion Graphics membantu membuat video animasi dari foto, video cerita Story Motion, template, kode HTML, dan aset microstock langsung dari browser. Versi aplikasi: 1.4.0.</p>
+        <p>Editor Motion Graphics membantu membuat video animasi dari foto, video cerita Story Motion, template, kode HTML, dan aset microstock langsung dari browser. Versi aplikasi: 1.4.1.</p>
         <h3>Privasi</h3>
         <p>Foto, logo, musik, naskah cerita, audio narasi, kode, dan file desain diproses lokal di perangkat ini. Aplikasi tidak mengunggah file tersebut ke server. Riwayat proyek disimpan di penyimpanan browser perangkat ini dan dapat dihapus dari menu Proyek.</p>
         <h3>Batas kemampuan</h3>
@@ -1425,9 +1453,9 @@
           <li>Periksa pratinjau, lalu buat dan unduh video.</li>
         </ol>
         <h3>Skill pintar tiap tool</h3>
-        <p>Setiap tool punya skill lokal yang bisa diterapkan sekali ketuk: Foto Motion menganalisis suasana, warna, area terang/gelap, dan kualitas foto lalu menyarankan format/skala/durasi; Story Motion memeriksa struktur hook–konflik–twist–penutup, durasi narasi, latar/efek, dan caption; Template Editor mengatur gaya dari tujuanmu; Paste Kode HTML memeriksa renderAtTime, referensi eksternal, dan keamanan kode; Microstock menyarankan tema aman dan metadata relevan; Konverter mendeteksi vektor/raster, teks belum outline, dan filter/mask; Generator Kode HTML punya mode Ringkas/Lengkap; Musik/Teks/Logo menyesuaikan suasana dan kontras; Ekspor punya preset TikTok/Reels/Shorts, YouTube, microstock, dan hemat HP. Semua berjalan di perangkat tanpa API berbayar, dan saran selalu bisa kamu ubah lagi.</p>
+        <p>Setiap tool punya skill lokal yang bisa diterapkan sekali ketuk: Foto Motion menganalisis suasana, warna, area terang/gelap, dan kualitas foto lalu menyarankan format/skala/durasi; Story Motion membedakan prompt dan naskah jadi, membuat cerita lokal dari prompt, lalu memeriksa struktur hook–konflik–twist–penutup, durasi narasi, latar/efek, dan caption; Template Editor mengatur gaya dari tujuanmu; Paste Kode HTML memeriksa renderAtTime, referensi eksternal, dan keamanan kode; Microstock menyarankan tema aman dan metadata relevan; Konverter mendeteksi vektor/raster, teks belum outline, dan filter/mask; Generator Kode HTML punya mode Ringkas/Lengkap; Musik/Teks/Logo menyesuaikan suasana dan kontras; Ekspor punya preset TikTok/Reels/Shorts, YouTube, microstock, dan hemat HP. Semua berjalan di perangkat tanpa API berbayar, dan saran selalu bisa kamu ubah lagi.</p>
         <h3>Pertanyaan umum</h3>
-        <details><summary>Bagaimana cara membuat video cerita Story Motion?</summary><p>Ketuk mode Story Motion, tempel naskah cerita (dari AI lain juga bisa) ke satu kolom yang tersedia, lalu tekan Generate Video Cerita. Judul, adegan, durasi, kata kunci, latar, efek, subtitle, musik, dan caption dibuat otomatis. Setelah itu tonton pratinjaunya dan ketuk Unduh Video, Unduh Subtitle .srt, atau Salin Caption. Pengaturan per adegan tetap ada di panel Edit Adegan (Opsional) bila ingin diubah.</p></details>
+        <details><summary>Bagaimana cara membuat video cerita Story Motion?</summary><p>Ketuk mode Story Motion, lalu tempel salah satu dari dua hal ke satu kolom yang tersedia: <b>prompt/perintah</b> (misalnya “Buatkan video cerita horor tentang penjaga kos, durasi 60 detik, narasi dan subtitle, plot twist…”) atau <b>naskah cerita jadi</b> dari AI lain. Aplikasi mendeteksinya otomatis: prompt dibuatkan cerita lokal (judul, hook, konflik, twist, penutup, adegan, kata kunci, latar, efek, subtitle, musik, caption) dan prompt-nya tidak dibacakan; naskah jadi langsung dibuat video. Naskah hasil generate tampil dan bisa diedit sebelum diunduh. Generator cerita dari prompt berbasis templat dan kata kunci lokal, bukan AI generatif eksternal, jadi detail ceritanya mengikuti unsur yang terbaca dari prompt-mu.</p></details>
         <details><summary>Apakah suara narasi ikut terekspor?</summary><p>Suara perangkat (text-to-speech) hanya untuk pratinjau dan di kebanyakan browser tidak bisa direkam ke file video. Unggah audio narasi rekamanmu agar ikut terekspor bersama musik latar, atau timpa audio narasi ke hasil ekspor di editor video lain. Subtitle .srt juga bisa diunduh terpisah.</p></details>
         <details><summary>Mengapa hasil saya WebM, bukan MP4?</summary><p>Format bergantung pada dukungan browser. Aplikasi memilih MP4 bila tersedia; bila tidak, WebM dipakai agar ekspor tetap berhasil. Coba Chrome atau Edge terbaru untuk peluang MP4 lebih besar.</p></details>
         <details><summary>Mengapa ekspor 4K atau 60 fps lama?</summary><p>Jumlah piksel dan frame sangat besar. Untuk HP, mulai dari 1080p dan 30 fps. Kualitas Rendah juga dapat mempercepat dan memperkecil file.</p></details>
@@ -1538,7 +1566,8 @@ var S = {
     musicVolume: 35, narrationVolume: 100, narrationName: "",
     style: "auto", detectedStyle: "", narrationMode: "device",
     musicMode: "auto", generated: false, captionOverride: "",
-    outputEdited: false
+    outputEdited: false, inputKind: "", generatedScript: "",
+    promptSummary: "", variant: 0
   }
 };
 if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -6282,6 +6311,754 @@ function parseStoryInput(rawInput, styleChoice){
   return finish(rawScenes,
     rawScenes.map(function(sc){ return sc.text; }).join(" "));
 }
+
+/* ---------- Deteksi prompt vs naskah + generator cerita lokal ----------
+   Kolom Story Motion menerima dua jenis masukan:
+   1. Prompt/perintah ("Buatkan video cerita horor tentang ...") ->
+      cerita dibuat otomatis secara lokal dari templat dan unsur-unsur
+      di dalam prompt: genre, tokoh, latar, tema, durasi. Prompt tidak
+      pernah menjadi
+      narasi/subtitle.
+   2. Naskah cerita jadi (paragraf bebas, format Adegan/Narasi, JSON,
+      .srt, tabel) -> naskah itu yang menjadi narasi.
+   Generator ini heuristik/templat lokal, bukan AI generatif eksternal. */
+var storyGenScriptDirty = false;
+function storyKindLabel(kind){
+  return kind === "prompt"
+    ? "Prompt terdeteksi — cerita dibuat otomatis"
+    : "Naskah terdeteksi — langsung dibuat video";
+}
+function storyGeneratedScriptText(title, scenes){
+  var body = (scenes || []).map(function(sc){ return sc.text; })
+    .filter(Boolean).join("\n\n");
+  return (title ? title + "\n\n" : "") + body;
+}
+function storyDetectInputKind(rawInput){
+  var raw = String(rawInput || "").replace(/\r\n?/g, "\n").trim();
+  if (!raw) return { kind:"", promptScore:0, narrativeScore:0 };
+  var lower = " " + raw.toLowerCase() + " ";
+  var words = storyWords(raw).length;
+  /* Format terstruktur dari AI lain selalu naskah jadi. */
+  if (/-->/.test(raw) && /\d{1,2}:\d{2}/.test(raw)) {
+    return { kind:"naskah", promptScore:0, narrativeScore:9 };
+  }
+  if (/^[\[{]/.test(raw) &&
+      /"(scenes|adegan|narasi|text|naskah)"/i.test(raw)) {
+    return { kind:"naskah", promptScore:0, narrativeScore:9 };
+  }
+  var sceneHeads = (raw.match(
+    /(^|\n)\s*(?:#{1,6}\s*)?\*{0,2}(adegan|scene|babak|shot)\s*(?:ke[-\s]?)?\d+/gi
+  ) || []).length;
+  var narasiLabels = (raw.match(
+    /(^|\n)\s*(?:[-*•]\s*)?\*{0,2}(narasi|teks narasi|voice ?over|subtitle)\*{0,2}\s*:/gi
+  ) || []).length;
+  if (sceneHeads >= 2 || narasiLabels >= 2 ||
+      (sceneHeads >= 1 && narasiLabels >= 1) ||
+      (/^\s*\|.*\|/m.test(raw) && /narasi/i.test(raw))) {
+    return { kind:"naskah", promptScore:0, narrativeScore:9 };
+  }
+  /* Prompt + naskah jadi yang ditempel setelahnya:
+     "Buatkan video dari cerita berikut:\n<cerita panjang>" */
+  var mixed = raw.match(
+    /^(?:tolong\s+)?(?:buatkan|buat|bikinkan|generate|create|make)[^\n]{0,180}?(?:cerita|naskah)\s+(?:berikut|ini)\s*:\s*\n([\s\S]+)$/i);
+  if (mixed && storyWords(mixed[1]).length >= 60 &&
+      !/buatkan|plot twist|target penonton|gaya visual/i.test(mixed[1])) {
+    return { kind:"naskah", promptScore:2, narrativeScore:8,
+      scriptText:mixed[1].trim() };
+  }
+  var specLabels = (raw.match(
+    /(^|\n)\s*(?:[-*•]\s*)?\*{0,2}(tema(?: cerita)?|tokoh(?: utama)?|latar|pesan(?: cerita)?|target penonton|gaya visual|durasi total|genre)\*{0,2}\s*:/gi
+  ) || []).length;
+  var promptScore = 0;
+  function add(re, pts){ if (re.test(lower)) promptScore += pts; }
+  var imperativeStart = /^\s*(?:tolong\s+)?(?:buatkan|buat|bikinkan|tuliskan|tulis|generate|ciptakan|karang|rancang|susun|hasilkan|create|make|write)\b/i
+    .test(raw);
+  if (imperativeStart) promptScore += 4;
+  add(/\b(buatkan|bikinkan|tolong buat|generate|create|make)\b[^.\n]{0,40}\b(video|cerita|naskah|story|motion)\b/, 4);
+  add(/\bmotion graphics?\b/, 3);
+  add(/\bvideo (cerita|vertikal|motion|pendek)\b/, 2);
+  add(/\bdurasi\b[^.\n]{0,24}\b(detik|menit|seconds?|minutes?)\b/, 2);
+  add(/\b\d+\s*(?:-|–|—|sampai)?\s*\d*\s*(detik|menit)\b/, 1);
+  add(/\b(9:16|1080\s*[x×]\s*1920|format vertikal|vertikal 9)/, 2);
+  if (/\bsubtitle\b/.test(lower) && /\bnarasi\b/.test(lower)) promptScore += 2;
+  add(/\bplot twist\b/, 2);
+  add(/\bhook\b/, 1);
+  add(/\bcaption\b/, 1);
+  add(/\bhashtag\b/, 1);
+  add(/\btarget penonton\b/, 2);
+  add(/\bgaya visual\b/, 2);
+  add(/\bpastikan\b/, 2);
+  add(/\b(sertakan|tambahkan|gunakan|berikan|akhiri dengan|jangan menambahkan)\b/, 1);
+  add(/\[isi\b|\[nama\b|\[tema\b|\[tokoh\b/, 3);
+  add(/\b(struktur cerita|pembagian adegan|hasil yang diharapkan|prompt gambar|prompt animasi)\b/, 3);
+  add(/\b(aku|saya)\s+(mau|ingin|pengen|minta)\b[^.\n]{0,50}\b(video|cerita)\b/, 3);
+  add(/^\s*prompt\s*:/, 3);
+  if (specLabels >= 2) promptScore += specLabels;
+  if (/\bcerita (horor|lucu|romantis|fantasi|sinematik|misteri|sedih|inspiratif)\b/.test(lower) &&
+      words <= 60) promptScore += 2;
+  if (/\btentang\b/.test(lower) && words <= 40 && imperativeStart) promptScore += 1;
+
+  var paragraphs = raw.split(/\n\s*\n/).filter(function(p){
+    return p.trim();
+  }).length;
+  var sentences = (raw.match(/[.!?…]+/g) || []).length;
+  var narrativeScore = 0;
+  if (paragraphs >= 3) narrativeScore += 2;
+  if (sentences >= 6) narrativeScore += 2;
+  if (words > 120) narrativeScore += 2;
+  if (words > 260) narrativeScore += 2;
+  if (/["“][^"”]{3,}["”]/.test(raw)) narrativeScore += 1;
+  var pastMarkers = (lower.match(
+    /\b(malam itu|suatu hari|suatu malam|dahulu|kemudian|lalu|akhirnya|ternyata|keesokan|pagi harinya|sejak hari itu)\b/g
+  ) || []).length;
+  narrativeScore += Math.min(3, pastMarkers);
+
+  var kind;
+  if (specLabels >= 3 && words <= 180 && sceneHeads === 0) kind = "prompt";
+  else if (promptScore >= 4 && promptScore >= narrativeScore) kind = "prompt";
+  else if (promptScore >= 3 && words <= 80) kind = "prompt";
+  else if (imperativeStart && words <= 120 && narrativeScore <= 5) kind = "prompt";
+  else if (words <= 14 && narrativeScore === 0 &&
+      !/[.!?…]["”']?\s*$/.test(raw) && promptScore >= 1) kind = "prompt";
+  else if (words <= 25 && narrativeScore === 0 &&
+      /\b(horor|lucu|romantis|fantasi|misteri|komedi)\b/.test(lower) &&
+      /\btentang\b/.test(lower)) kind = "prompt";
+  else kind = "naskah";
+  return { kind:kind, promptScore:promptScore,
+    narrativeScore:narrativeScore };
+}
+function storyHashCode(text){
+  var h = 2166136261;
+  var s = String(text || "");
+  for (var i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+function storySeededRandom(seed){
+  var a = seed >>> 0;
+  return function(){
+    a = (a + 0x6D2B79F5) >>> 0;
+    var t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function storyCapFirst(text){
+  var s = String(text || "").trim();
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+}
+function storyTitleCase(text){
+  return String(text || "").trim().split(/\s+/).map(function(w){
+    return /^(di|ke|dari|yang|dan|di|the)$/i.test(w) && w.length <= 4
+      ? w.toLowerCase() : storyCapFirst(w);
+  }).join(" ");
+}
+function storyCleanPhrase(text, maxWords){
+  var s = storyCleanText(String(text || "")
+    .replace(/\[[^\]]*\]/g, " ")
+    .replace(/\([^)]*\)/g, " "));
+  s = s.split(/\b(?:durasi|berdurasi|lengkap dengan|dengan narasi|dengan subtitle|narasi dan subtitle|plot twist|gaya visual|format|target penonton|caption|hashtag|motion graphics?|video vertikal)\b/i)[0];
+  s = s.replace(/[\s,;:.\-–—]+$/, "").trim();
+  var parts = s.split(/\s+/).filter(Boolean);
+  if (maxWords && parts.length > maxWords) {
+    s = parts.slice(0, maxWords).join(" ");
+  }
+  return s;
+}
+var STORY_PROMPT_ROLES = [
+  "penjaga mercusuar","penjaga kos","penjaga sekolah","penjaga malam",
+  "penjaga perpustakaan","penjaga toko bunga","tukang ojek","anak kos",
+  "satpam","nelayan","petani","guru","dokter","perawat","polisi","kurir",
+  "pedagang","barista","fotografer","penulis","musisi","penyanyi","atlet",
+  "mahasiswa","pelajar","anak kecil","gadis muda","pemuda","pemudi",
+  "ibu muda","nenek","kakek","kucing","anjing","robot","peri","putri",
+  "pangeran","raja","ratu","ksatria","penyihir","detektif","wartawan",
+  "sopir","masinis","pilot","koki","pelukis","penari","kakak","adik",
+  "sahabat","penjaga","pengamen","tukang parkir","penjahit","nelayan muda"
+];
+var STORY_PROMPT_PLACES = [
+  "rumah kosong","rumah tua","kamar kosong","kos-kosan","kosan","kos",
+  "kontrakan","apartemen","mercusuar","perpustakaan","rumah sakit",
+  "stasiun","terminal","bandara","pelabuhan","dermaga","jembatan tua",
+  "jembatan","kuburan","makam","hutan","gunung","danau","sungai","pantai",
+  "laut","pulau","desa","kota kecil","kota","sekolah","kampus","kantor",
+  "pasar","warung kopi","warung","kafe","taman","kereta","kapal","istana",
+  "kerajaan","kamar","lorong","ladang","sawah","kebun","hotel","villa",
+  "pondok","gubuk","gua","menara","kastel","toko bunga","toko"
+];
+function storyPromptExtract(rawInput, styleChoice){
+  var raw = String(rawInput || "").replace(/\r\n?/g, "\n").trim();
+  /* Buang baris daftar pilihan gaya agar genre tidak salah terbaca. */
+  var scan = raw.split("\n").filter(function(line){
+    return !/^\s*(?:[-*•]\s*)?\*{0,2}gaya visual\*{0,2}\s*:/i.test(line) &&
+      !/\[(?:sinematik|fantasi|horor|romantis|lucu)[^\]]*\]/i.test(line);
+  }).join("\n");
+  var lower = " " + scan.toLowerCase() + " ";
+  function fieldValue(labels){
+    var re = new RegExp("(?:^|\\n)\\s*(?:[-*•]\\s*)?\\*{0,2}(?:" +
+      labels + ")\\*{0,2}\\s*:\\s*([^\\n]+)", "i");
+    var m = raw.match(re);
+    return m ? storyCleanPhrase(m[1], 14) : "";
+  }
+  /* Genre */
+  var genre = styleChoice && styleChoice !== "auto" ? styleChoice : "";
+  if (!genre) {
+    var genreWords = {
+      horor:["horor","horror","seram","menakutkan","hantu","misteri",
+        "thriller","merinding","kuntilanak","pocong","arwah","scary","ghost"],
+      lucu:["lucu","kocak","komedi","ngakak","humor","jenaka","funny","comedy"],
+      romantis:["romantis","romance","percintaan","jatuh cinta","cinta"],
+      fantasi:["fantasi","fantasy","peri","ajaib","sihir","kerajaan","naga",
+        "magic","dunia lain"],
+      sinematik:["sinematik","inspiratif","motivasi","mengharukan","sedih",
+        "drama","perjuangan","cinematic"]
+    };
+    var best = "sinematik", bestScore = 0;
+    Object.keys(genreWords).forEach(function(key){
+      var score = 0;
+      genreWords[key].forEach(function(w){
+        if (lower.indexOf(w) >= 0) score += w.length > 5 ? 2 : 1;
+      });
+      if (score > bestScore) { bestScore = score; best = key; }
+    });
+    genre = best;
+  }
+  /* Durasi yang diminta */
+  var durationSec = 0;
+  var range = lower.match(
+    /(\d+)\s*(?:-|–|—|sampai|s\.?d\.?)\s*(\d+)\s*(detik|menit|seconds?|minutes?)\b/);
+  if (range) {
+    durationSec = (parseInt(range[1], 10) + parseInt(range[2], 10)) / 2;
+    if (/menit|minute/.test(range[3])) durationSec *= 60;
+  } else {
+    var durRe = /(\d+(?:[.,]\d+)?)\s*(detik|menit|seconds?|minutes?)\b/g;
+    var dm;
+    while ((dm = durRe.exec(lower)) !== null) {
+      var after = lower.slice(dm.index, dm.index + 40);
+      if (/detik pertama|seconds? pertama/.test(after)) continue;
+      durationSec = parseFloat(dm[1].replace(",", "."));
+      if (/menit|minute/.test(dm[2])) durationSec *= 60;
+      break;
+    }
+  }
+  durationSec = durationSec
+    ? clamp(Math.round(durationSec), 20, 180) : 60;
+  /* Tokoh: nama + peran */
+  var tokohField = fieldValue("tokoh utama|tokoh|karakter utama|karakter");
+  var name = "";
+  var nameMatch = raw.match(
+    /(?:bernama|namanya|nama tokoh(?: utama)?(?: adalah)?|tokoh utama(?: adalah)?)\s*:?\s*([A-Z][a-zA-Z]{2,20})\b/) ||
+    (tokohField ? tokohField.match(/^([A-Z][a-zA-Z]{2,20})\b/) : null) ||
+    raw.match(/\btentang\s+([A-Z][a-zA-Z]{2,20})(?:\s*,|\s+yang\b|\s+di\b)/);
+  if (nameMatch && !/^(Horor|Lucu|Romantis|Fantasi|Sinematik|Video|Cerita)$/
+      .test(nameMatch[1])) {
+    name = nameMatch[1];
+  }
+  var role = "";
+  var roleScan = (" " + (tokohField + " " + scan).toLowerCase() + " ");
+  STORY_PROMPT_ROLES.forEach(function(candidate){
+    if (roleScan.indexOf(candidate) >= 0 &&
+        candidate.length > role.length) role = candidate;
+  });
+  if (!role) {
+    var seorang = scan.match(
+      /\bseorang\s+([a-z][a-z\s]{2,28}?)(?:\s+bernama\b|,|\s+yang\b|\s+di\b|\s+dengan\b|$)/i);
+    if (seorang) role = storyCleanPhrase(seorang[1], 4).toLowerCase();
+  }
+  /* Latar */
+  var setting = fieldValue("latar(?: cerita)?|setting|lokasi");
+  if (setting) {
+    setting = setting.replace(/^(di|dalam|sebuah|seorang)\s+/i, "")
+      .split(/\s+(?:pada|saat|ketika)\s+/i)[0].toLowerCase();
+    if (/^(tempat|suasana)/.test(setting)) setting = "";
+  }
+  if (!setting) {
+    var placeScan = " " + scan.toLowerCase() + " ";
+    var foundPlace = "";
+    STORY_PROMPT_PLACES.forEach(function(place){
+      var re = new RegExp("\\b(?:di|dalam|ke)\\s+(?:sebuah\\s+)?" +
+        place.replace(/-/g, "\\-") + "\\b");
+      if (re.test(placeScan) && place.length > foundPlace.length) {
+        foundPlace = place;
+      }
+    });
+    if (foundPlace) {
+      var tail = placeScan.match(new RegExp(
+        "\\b(?:di|dalam|ke)\\s+(?:sebuah\\s+)?" +
+        foundPlace.replace(/-/g, "\\-") +
+        "\\b([^.,;\\n]{0,42})"));
+      var extra = tail ? storyCleanPhrase(tail[1], 6) : "";
+      extra = extra.split(/\b(?:durasi|dengan|narasi|subtitle|plot|yang berdurasi)\b/i)[0]
+        .replace(/[\s,;:.\-–—]+$/, "").trim();
+      setting = foundPlace + (extra && extra.length > 2 &&
+        !/^(yang|dan|dengan)$/.test(extra) ? " " + extra : "");
+      setting = storyCleanPhrase(setting, 8).toLowerCase();
+    }
+  }
+  /* Tema / topik */
+  var theme = fieldValue("tema(?: cerita)?|topik");
+  if (!theme) {
+    var about = scan.match(/\b(?:tentang|about)\s+([^.,;\n]{3,90})/i);
+    if (about) theme = storyCleanPhrase(about[1], 11);
+  }
+  theme = theme.replace(/^(sebuah|seorang)\s+/i, "").trim();
+  var themeClause = "", themeNoun = "";
+  if (theme) {
+    var yangAt = theme.toLowerCase().indexOf(" yang ");
+    if (yangAt > 0) {
+      themeClause = theme.slice(yangAt + 6).trim();
+      var hear = themeClause.match(
+        /^(?:mendengar|melihat|menemukan|mendapatkan)\s+(.+)$/i);
+      themeNoun = hear ? hear[1].trim() : "";
+    } else if (theme.toLowerCase() !== role &&
+        theme.toLowerCase() !== name.toLowerCase()) {
+      themeNoun = theme;
+    }
+    if (themeNoun) {
+      var themeLower = themeNoun.toLowerCase();
+      var startsWithRole = STORY_PROMPT_ROLES.some(function(candidate){
+        return themeLower.indexOf(candidate) === 0;
+      });
+      if (startsWithRole || themeLower.indexOf(" bernama ") >= 0 ||
+          (name && themeLower.indexOf(name.toLowerCase()) === 0)) {
+        themeNoun = "";
+      } else if (setting &&
+          themeLower.slice(-(setting.length + 4)) === " di " + setting) {
+        themeNoun = themeNoun.slice(0, themeNoun.length - setting.length - 4)
+          .trim();
+      }
+    }
+  }
+  /* Pesan + twist spesifik */
+  var message = fieldValue("pesan(?: cerita)?|amanat");
+  if (!message) {
+    var msgMatch = scan.match(
+      /\bpesan(?: moral)?(?:nya)?\s+(?:tentang|bahwa)\s+([^.,;\n]{4,80})/i);
+    if (msgMatch) message = storyCleanPhrase(msgMatch[1], 12);
+  }
+  message = message.replace(/\.$/, "").trim();
+  if (/^(cerita|pesan|isi|moral)$/i.test(message)) message = "";
+  if (message && storyWords(message).length <= 3 &&
+      !/\b(adalah|tidak|selalu|bisa|akan)\b/i.test(message)) {
+    message = message + " adalah hal yang paling berharga";
+  }
+  if (message && !/^[A-Z][a-z]+$/.test(message.split(" ")[0])) {
+    message = message.charAt(0).toLowerCase() + message.slice(1);
+  }
+  var twist = "";
+  var twistMatch = scan.match(
+    /\bplot twist(?:-nya|nya)?\s*(?:adalah|:)?\s*([^.,;\n]{4,90})/i);
+  if (twistMatch) {
+    twist = storyCleanPhrase(twistMatch[1], 12)
+      .replace(/^ternyata\s+/i, "").trim();
+    if (/^(yang\s+)?(tidak terduga|mengejutkan|tak terduga|seru|menarik)$/i
+        .test(twist) ||
+        /^(di|pada)\s+(akhir|penghujung)\b/i.test(twist) ||
+        /^(yang\s+)?(membuat|bikin)\s+penonton/i.test(twist)) twist = "";
+    if (/^saling\b/i.test(twist)) twist = "mereka " + twist;
+    if (twist) twist = twist.charAt(0).toLowerCase() + twist.slice(1);
+  }
+  return { genre:genre, durationSec:durationSec, name:name, role:role,
+    setting:setting, theme:theme, themeNoun:themeNoun,
+    themeClause:themeClause, message:message, twist:twist };
+}
+var STORY_GEN = {
+  horor: {
+    names:["Raka","Sari","Dimas","Nadia","Bima","Laras"],
+    role:"penjaga malam", setting:"rumah tua di ujung gang",
+    theme:"ketukan dari kamar yang sudah lama kosong",
+    clause:"mendengar ketukan dari kamar kosong",
+    message:"keberanian bukan berarti tidak takut, tetapi tetap melangkah meski takut",
+    titles:["Ketukan Terakhir di {Latar}","Rahasia {Latar}",
+      "Jangan Buka Pintu Itu, {nama}","Malam Terpanjang {nama}"],
+    question:"Menurutmu, apa yang sebenarnya ada di balik pintu itu?",
+    tags:["#CeritaHoror","#HororIndonesia","#CeritaMisteri"],
+    kw:{ hook:["TIGA KETUKAN","KAMAR KOSONG","JANGAN DIBUKA"],
+      intro:["PESAN WARGA","SENTER KECIL"], conflict:["LISTRIK PADAM","LANGKAH PELAN"],
+      escalation:["BISIKAN ITU","JEJAK BASAH"], clue:["CATATAN LAMA","PESAN TERSEMBUNYI"],
+      twist:["TERNYATA","BUKAN ANCAMAN","BUKAN REKAMAN"],
+      resolution:["PINTU TERBUKA","MALAM TENANG"], closing:["BERANI MELANGKAH","LAMPU KECIL"],
+      detail:["CERITA WARGA","BAU MELATI"], setback:["DARI DALAM KAMAR","LORONG TANPA UJUNG"],
+      decision:["KUNCI CADANGAN","BALASAN CEPAT"], aftermath:["KUNCI HILANG","SEMUA MENDENGAR"] },
+    beats:{
+      hook:["Tiga ketukan itu datang lagi tengah malam. {nama} tahu, kamar di ujung {latar} sudah kosong bertahun-tahun.",
+        "Semua bermula dari {tema}. Sejak malam itu, {nama} tidak berani lagi mematikan lampu.",
+        "Pukul dua belas malam, seseorang memanggil nama {nama} dari balik pintu. Padahal {nama} tinggal sendirian di {latar}."],
+      intro:["{tokohPhrase} sudah lama menjaga {latar}. Warga sekitar selalu berpesan: jangan jawab ketukan setelah tengah malam.",
+        "Setiap malam {nama} berkeliling {latar} dengan senter kecil. Ia hafal setiap suara, kecuali suara langkah yang mengikutinya."],
+      conflict:["Malam itu listrik padam. Dari lorong gelap terdengar langkah pelan, berhenti tepat di depan pintu {nama}.",
+        "Semuanya memburuk sejak {nama} {temaClause}."],
+      escalation:["Ketukan berubah menjadi bisikan. Suara itu meniru suara ibu {nama}, memintanya membuka pintu sekarang juga.",
+        "Di lantai, jejak kaki basah muncul satu per satu. Jejak itu berjalan menuju kamar yang terkunci."],
+      clue:["{nama} menemukan catatan lama di laci: penghuni kamar itu dulu menunggu seseorang yang tidak pernah pulang.",
+        "Di balik foto tua, tertulis pesan singkat: ia hanya ingin didengar, bukan ditakuti."],
+      twist:["Ternyata, {twist}. Semua petunjuk selama ini akhirnya masuk akal.",
+        "Ternyata ketukan itu bukan ancaman. Itu peringatan, karena malam ini ada sesuatu lain yang datang ke {latar}.",
+        "Ternyata suara itu adalah rekaman lama yang tersimpan di dinding. Tetapi ketukan terakhir barusan bukan rekaman."],
+      resolution:["Dengan tangan gemetar, {nama} membuka pintu dan menyalakan lampu. Lorong kosong, tetapi udara terasa jauh lebih ringan.",
+        "{nama} membacakan nama penghuni lama itu keras-keras. Ketukan berhenti, dan untuk pertama kali malam terasa tenang."],
+      closing:["Sejak malam itu, {nama} percaya satu hal: {pesan}.",
+        "Kamar itu kini selalu diterangi lampu kecil. Dan {nama} tidak lagi takut pada ketukan tengah malam."],
+      detail:["Warga lama bercerita, kamar itu dikosongkan mendadak. Tidak ada yang berani mengambil barang yang tertinggal di dalamnya.",
+        "Setiap Jumat malam, bau melati tercium dari lorong. Padahal tidak ada bunga di {latar}."],
+      setback:["{nama} mencoba mengabaikannya dan memakai penutup telinga. Tetapi ketukan kini datang dari dalam kamarnya sendiri.",
+        "Senter {nama} mati tepat saat bayangan hitam melintas. Ia berlari, tetapi lorong terasa tidak berujung."],
+      decision:["Menjelang subuh, {nama} mengambil kunci cadangan. Apa pun yang menunggu di balik pintu, ia harus tahu.",
+        "{nama} menulis namanya di kertas dan menyelipkannya di bawah pintu. Balasannya datang dalam hitungan detik."],
+      aftermath:["Pagi harinya, warga menemukan {nama} tertidur di lorong. Di tangannya ada kunci kamar yang selama ini hilang.",
+        "Tidak ada yang percaya cerita {nama}. Sampai malam berikutnya, ketukan itu terdengar oleh semua orang."]
+    }
+  },
+  lucu: {
+    names:["Bimo","Sinta","Galih","Tania","Rudi","Maya"],
+    role:"anak muda yang ceroboh", setting:"warung kopi dekat kos",
+    theme:"seekor kucing yang mencuri ikan goreng",
+    clause:"mencoba memperbaiki masalah dengan cara yang salah",
+    message:"tertawa bersama jauh lebih baik daripada malu sendirian",
+    titles:["Hari Paling Kacau {nama}","Kekacauan di {Latar}",
+      "Jangan Panik, {nama}","Apes yang Membawa Berkah"],
+    question:"Kamu pernah mengalami kekacauan sekocak ini?",
+    tags:["#CeritaLucu","#Komedi","#BikinNgakak"],
+    kw:{ hook:["SARAPAN HEBOH","SALAH KIRIM","TERKUNCI DI LUAR"],
+      intro:["SELALU APES","RENCANA RAPI"], conflict:["HARUS MENJELASKAN","MAKIN KACAU"],
+      escalation:["ANTREAN PANJANG","KEJAR KUCING"], clue:["KATA JUJUR","KATA MAAF"],
+      twist:["TERNYATA","PALING TERHIBUR","JADI PAHLAWAN"],
+      resolution:["TERTAWA KERAS","HIBURAN GRATIS"], closing:["TERTAWA BERSAMA","MASIH DICERITAKAN"],
+      detail:["JANGAN PANIK","POLA APES"], setback:["NADA DERING","SEMBUNYI GAGAL"],
+      decision:["MENGAKU JUJUR","BERCANDA DULUAN"], aftermath:["JADI TERKENAL","DITRAKTIR MAKAN"] },
+    beats:{
+      hook:["Pagi itu {nama} hanya ingin sarapan tenang. Tetapi {tema} membuat seluruh {latar} heboh.",
+        "Semua kekacauan bermula saat {nama} salah mengirim pesan. Pesan itu terbaca oleh orang yang paling tidak tepat.",
+        "{nama} berjanji hari ini tidak akan ceroboh. Lima menit kemudian, ia terkunci di luar {latar}."],
+      intro:["{tokohPhrase} dikenal baik hati, tetapi selalu apes. Di {latar}, namanya sudah seperti peringatan cuaca.",
+        "Setiap hari {nama} punya rencana rapi. Sayangnya, rencana itu selalu kalah oleh hal kecil yang tidak terduga."],
+      conflict:["Masalahnya membesar saat semua orang berkumpul. {nama} harus menjelaskan kekacauan itu di depan semua orang.",
+        "Semuanya makin kacau sejak {nama} {temaClause}."],
+      escalation:["Alih-alih beres, solusi {nama} membuat antrean makin panjang. Seseorang bahkan mulai merekam kejadian itu.",
+        "Seekor kucing melompat membawa barang bukti. {nama} mengejarnya melewati {latar} sambil berteriak minta maaf."],
+      clue:["Di tengah kekacauan, {nama} sadar kesalahannya sederhana. Ia hanya perlu berhenti panik dan berkata jujur.",
+        "Ternyata semua orang menunggu satu kata dari {nama}: maaf. Tetapi gengsinya lebih besar dari masalahnya."],
+      twist:["Ternyata, {twist}. Semua orang terdiam, lalu tertawa bersama.",
+        "Ternyata orang yang paling ditakuti {nama} justru yang paling terhibur. Ia bahkan meminta kejadian itu diulang.",
+        "Ternyata kekacauan itu menyelamatkan acara yang hampir batal. {nama} berubah dari biang masalah menjadi pahlawan."],
+      resolution:["{nama} akhirnya tertawa paling keras. Ia membereskan semuanya sambil dibantu orang-orang yang tadi menonton.",
+        "Dengan wajah merah, {nama} meminta maaf. Anehnya, semua orang justru berterima kasih atas hiburan gratis itu."],
+      closing:["Sejak hari itu, {nama} percaya satu hal: {pesan}.",
+        "Di {latar}, cerita itu masih diceritakan sampai sekarang. Dan {nama} selalu tertawa setiap mendengarnya."],
+      detail:["Padahal pagi itu {nama} sudah berlatih tampil rapi. Ia bahkan menulis pengingat besar: jangan panik.",
+        "Teman-temannya sudah hafal pola itu. Bila {nama} berkata tenang saja, semua orang langsung bersiap."],
+      setback:["Baru saja keadaan reda, ponsel {nama} berbunyi keras. Nada deringnya adalah rekaman teriakannya sendiri.",
+        "{nama} mencoba bersembunyi di balik tanaman. Sayangnya, tanamannya ikut tumbang bersama harga dirinya."],
+      decision:["Akhirnya {nama} menarik napas panjang. Ia maju ke depan dan mengakui semuanya tanpa alasan.",
+        "{nama} memilih cara paling berani: bercanda tentang kesalahannya sendiri sebelum orang lain melakukannya."],
+      aftermath:["Video kejadian itu menyebar di grup warga. {nama} terkenal, tetapi untungnya dengan cara yang baik.",
+        "Malamnya, {nama} ditraktir makan. Katanya, itu hadiah untuk hiburan terbaik minggu ini."]
+    }
+  },
+  romantis: {
+    names:["Nadia","Raka","Laras","Dimas","Sari","Bima"],
+    role:"penjaga toko bunga", setting:"kafe kecil dekat stasiun",
+    theme:"payung yang tertinggal saat hujan",
+    clause:"memberanikan diri menitipkan surat tanpa nama",
+    message:"cinta yang tulus selalu menemukan jalan pulang",
+    titles:["Senja untuk {nama}","Catatan Kecil di {Latar}",
+      "Payung yang Tertinggal","Sore yang Mengubah {nama}"],
+    question:"Menurutmu, siapa yang seharusnya menyapa duluan?",
+    tags:["#CeritaRomantis","#CeritaCinta","#Senja"],
+    kw:{ hook:["LIMA MENIT","DATANG LEBIH AWAL","KEYAKINAN RUNTUH"],
+      intro:["MENYIMPAN RASA","MENUNGGU DI SUDUT"], conflict:["TIDAK DATANG LAGI","SEMUANYA BERUBAH"],
+      escalation:["HUJAN DERAS","SATU SORE LAGI"], clue:["CATATAN KECIL","SALING BERTANYA"],
+      twist:["TERNYATA","SALING MENUNGGU","KEBERANIAN DATANG"],
+      resolution:["AKHIRNYA MENYAPA","PULANG BERSAMA"], closing:["JALAN PULANG","BERANI MULAI"],
+      detail:["HAFAL PESANAN","BUKU KECIL"], setback:["KATA HILANG","TETAP PERCAYA"],
+      decision:["SURAT PENDEK","SEKALI LAGI"], aftermath:["TIDAK SIA-SIA","HUJAN PERTAMA"] },
+    beats:{
+      hook:["Pertemuan itu seharusnya hanya lima menit. Tetapi senyum seseorang di {latar} membuat {nama} lupa pulang.",
+        "Semua bermula dari {tema}. Sejak hari itu, {nama} selalu datang lebih awal.",
+        "{nama} tidak percaya cinta pada pandangan pertama. Sampai sore itu, di {latar}, keyakinannya runtuh pelan-pelan."],
+      intro:["{tokohPhrase} terbiasa menyimpan perasaannya sendiri. Baginya, rindu lebih aman daripada penolakan.",
+        "Setiap sore {nama} duduk di sudut {latar}. Ia menunggu seseorang yang bahkan belum berani ia sapa."],
+      conflict:["Suatu hari, orang itu tidak datang lagi. {nama} baru sadar, ia bahkan belum tahu namanya.",
+        "Semuanya berubah sejak {nama} {temaClause}."],
+      escalation:["Hujan turun deras dan {latar} hampir tutup. {nama} tetap menunggu, berharap langkah itu terdengar lagi.",
+        "Teman-temannya menyuruh {nama} menyerah. Tetapi hatinya berkata, satu sore lagi saja."],
+      clue:["Di meja favoritnya, {nama} menemukan catatan kecil. Tulisan itu menjawab surat yang ia titipkan diam-diam.",
+        "Pemilik {latar} tersenyum dan berkata: orang yang kamu tunggu juga selalu bertanya tentangmu."],
+      twist:["Ternyata, {twist}. Hati {nama} berdegup lebih keras dari hujan di luar.",
+        "Ternyata selama ini mereka saling menunggu. Keduanya sama-sama takut menjadi yang pertama menyapa.",
+        "Ternyata catatan kecil itu sudah ditulis sejak lama. Hanya keberanian yang baru datang hari ini."],
+      resolution:["Sore itu {nama} akhirnya menyapa. Percakapan lima menit berubah menjadi janji untuk bertemu lagi besok.",
+        "Di bawah payung yang sama, mereka berjalan pulang. Tidak ada kata besar, hanya tawa yang terasa pulang."],
+      closing:["Sejak sore itu, {nama} percaya satu hal: {pesan}.",
+        "Kini sudut {latar} bukan lagi tempat menunggu. Itu tempat dua hati akhirnya berani mulai."],
+      detail:["Ia hafal pesanan favorit orang itu, jam datangnya, bahkan lagu yang membuatnya tersenyum.",
+        "Setiap pulang, {nama} menulis satu kalimat di buku kecilnya. Semua kalimat itu tentang orang yang sama."],
+      setback:["Pernah sekali {nama} hampir menyapa. Tetapi kata-katanya hilang, dan orang itu pergi bersama senja.",
+        "Suatu sore, {nama} melihatnya bersama orang lain. Dadanya sesak, tetapi ia memilih tetap percaya."],
+      decision:["Akhirnya {nama} menulis surat pendek. Bukan untuk memaksa, hanya agar perasaannya tidak lagi disembunyikan.",
+        "{nama} memutuskan datang sekali lagi. Bila sore ini kosong, ia akan belajar melepaskan."],
+      aftermath:["Teman-temannya tertawa bahagia mendengar kabar itu. Akhirnya, penantian {nama} tidak sia-sia.",
+        "Sejak itu, setiap hujan turun, mereka selalu teringat sore pertama yang mengubah segalanya."]
+    }
+  },
+  fantasi: {
+    names:["Luma","Arka","Nara","Elio","Sena","Mira"],
+    role:"penjaga lentera", setting:"hutan berkabut di tepi kerajaan",
+    theme:"lentera kecil yang bisa berbicara",
+    clause:"membuka pintu cahaya itu",
+    message:"cahaya kecil pun bisa mengalahkan gelap yang besar",
+    titles:["Pintu Cahaya di {Latar}","Lentera Terakhir {nama}",
+      "Kunci Emas {nama}","Penjaga Cahaya"],
+    question:"Kalau pintu cahaya itu muncul di depanmu, kamu berani masuk?",
+    tags:["#Fantasi","#CeritaFantasi","#DuniaLain"],
+    kw:{ hook:["PINTU CAHAYA","DUNIA BERUBAH","KUNCI EMAS"],
+      intro:["PENJAGA LENTERA","PANGGILAN LAIN"], conflict:["CAHAYA PADAM","SEMUANYA BERUBAH"],
+      escalation:["BAYANGAN BESAR","WAKTU MELAMBAT"], clue:["TULISAN KUNO","PETA KUNANG-KUNANG"],
+      twist:["TERNYATA","PENJAGA LAMA","CAHAYA DI HATI"],
+      resolution:["CAHAYA KEMBALI","MELEWATI PINTU"], closing:["CAHAYA KECIL","BINTANG JATUH"],
+      detail:["CERITA TUA","BATU HANGAT"], setback:["LENTERA HAMPIR PADAM","TERSESAT"],
+      decision:["TETAP MENJAGA","GELAP YANG TAKUT"], aftermath:["KUNCI BERDENYUT","PEMBAWA CAHAYA"] },
+    beats:{
+      hook:["Malam itu, pintu cahaya muncul di {latar}. Hanya {nama} yang bisa melihatnya.",
+        "Semua bermula dari {tema}. Sejak itu, dunia {nama} tidak pernah sama lagi.",
+        "Bintang jatuh tepat di depan {nama}. Di dalamnya ada kunci emas yang berdenyut seperti jantung."],
+      intro:["{tokohPhrase} menjaga {latar} setiap malam. Ia tahu, kegelapan selalu mengintai dari balik pepohonan.",
+        "{nama} bukan pahlawan. Ia hanya anak biasa yang kebetulan mendengar panggilan dari dunia lain."],
+      conflict:["Cahaya di {latar} mulai padam satu per satu. Bila lentera terakhir mati, jalan pulang akan hilang selamanya.",
+        "Semuanya berubah sejak {nama} {temaClause}."],
+      escalation:["Bayangan besar bergerak di antara pepohonan. Setiap langkahnya membuat kunang-kunang terbang ketakutan.",
+        "Waktu terasa melambat. Suara {nama} menggema, tetapi tidak ada yang menjawab dari dunia asalnya."],
+      clue:["Di batu tua, {nama} membaca tulisan kuno: cahaya tidak dijaga dengan kekuatan, melainkan dengan keberanian berbagi.",
+        "Seekor kunang-kunang hinggap di tangan {nama}. Sayapnya menunjukkan peta menuju lentera terakhir."],
+      twist:["Ternyata, {twist}. Cahaya di tangan {nama} menyala lebih terang dari sebelumnya.",
+        "Ternyata bayangan itu bukan musuh. Ia adalah penjaga lama yang menunggu pengganti yang berani.",
+        "Ternyata kunci emas itu membuka hati {nama} sendiri. Di sanalah cahaya terbesar selama ini tersimpan."],
+      resolution:["{nama} membagikan cahayanya ke setiap lentera yang padam. Satu per satu, {latar} kembali bersinar.",
+        "Dengan keberanian terakhir, {nama} melangkah melewati pintu cahaya. Dunia di belakangnya bersorak dalam diam."],
+      closing:["Sejak malam itu, {nama} percaya satu hal: {pesan}.",
+        "Kini setiap bintang jatuh, {nama} tersenyum. Ia tahu ada dunia lain yang menjaganya dari jauh."],
+      detail:["Orang-orang tua bercerita tentang penjaga lentera. Tidak ada yang percaya, kecuali {nama}.",
+        "Di saku {nama} ada batu kecil yang selalu hangat. Batu itu bergetar setiap kali bahaya mendekat."],
+      setback:["Lentera di tangan {nama} hampir padam tertiup angin. Ia melindungi apinya dengan tubuhnya sendiri.",
+        "Jalan pulang tertutup kabut tebal. Untuk pertama kali, {nama} benar-benar merasa tersesat."],
+      decision:["Akhirnya {nama} memilih tetap tinggal dan menjaga cahaya. Pulang bisa menunggu, dunia ini tidak.",
+        "{nama} mengangkat lenteranya tinggi-tinggi. Bila gelap ingin datang, biar gelap yang takut padanya."],
+      aftermath:["Pagi harinya, {nama} terbangun di {latar}. Di tangannya, kunci emas itu masih berdenyut pelan.",
+        "Sejak itu, kunang-kunang selalu mengikuti {nama}. Orang-orang menyebutnya anak pembawa cahaya."]
+    }
+  },
+  sinematik: {
+    names:["Raka","Sari","Dimas","Nadia","Bima","Laras"],
+    role:"anak muda biasa", setting:"dermaga kecil di tepi laut",
+    theme:"janji lama yang tidak pernah ia lupakan",
+    clause:"memutuskan bertahan saat semua orang menyerah",
+    message:"kebaikan yang dijaga dengan setia tidak pernah sia-sia",
+    titles:["Cahaya Terakhir {nama}","Janji di {Latar}",
+      "Orang yang Diremehkan","Tugas Terakhir {nama}"],
+    question:"Menurutmu, apa yang membuat seseorang tetap bertahan?",
+    tags:["#CeritaInspiratif","#CeritaPendek","#Motivasi"],
+    kw:{ hook:["DIANGGAP BIASA","JANJI LAMA","HARI TERAKHIR"],
+      intro:["SEDERHANA","DATANG PALING AWAL"], conflict:["MASALAH DATANG","SEMUANYA BERUBAH"],
+      escalation:["DIRAGUKAN","BADAI DATANG"], clue:["PESAN ORANG TUA","CATATAN TUA"],
+      twist:["TERNYATA","KELEMAHAN MENYELAMATKAN","ORANG PERTAMA"],
+      resolution:["PAGI TENANG","TERIMA KASIH"], closing:["TIDAK SIA-SIA","TIDAK PERNAH PADAM"],
+      detail:["PENDIAM","BUKU TUA"], setback:["INGIN MENYERAH","ALAT RUSAK"],
+      decision:["CARA LAMA","SEMALAM LAGI"], aftermath:["KENANGAN BERSAMA","TIDAK MENYERAH"] },
+    beats:{
+      hook:["Semua orang mengira {nama} biasa saja. Tidak ada yang tahu apa yang ia jaga setiap malam di {latar}.",
+        "Semua bermula dari {tema}. Sejak itu, hidup {nama} berubah pelan-pelan.",
+        "Di hari terakhirnya di {latar}, {nama} menerima kabar yang mengubah segalanya."],
+      intro:["{tokohPhrase} menjalani hari dengan sederhana. Ia jarang bicara, tetapi selalu ada saat orang lain membutuhkan.",
+        "Setiap pagi {nama} datang paling awal ke {latar}. Ia percaya, hal kecil yang dijaga setia akan berarti besar."],
+      conflict:["Suatu hari masalah datang tiba-tiba. Pilihan yang diambil {nama} bisa mengubah nasib banyak orang.",
+        "Semuanya berubah sejak {nama} {temaClause}."],
+      escalation:["Orang-orang mulai meragukan {nama}. Tetapi ia tetap bertahan, karena ia tahu apa yang sedang ia jaga.",
+        "Badai datang lebih cepat dari perkiraan. Dalam gelap, satu kesalahan kecil bisa berakibat fatal."],
+      clue:["{nama} teringat pesan orang tuanya dulu: pola lama yang diajarkan dengan sabar, untuk malam seperti ini.",
+        "Di laci tua, {nama} menemukan catatan yang selama ini ia cari. Jawabannya ternyata dekat sekali."],
+      twist:["Ternyata, {twist}. Semua orang akhirnya memahami alasan {nama} bertahan.",
+        "Ternyata hal yang dianggap kelemahan {nama} justru menyelamatkan semua orang malam itu.",
+        "Ternyata orang yang paling meremehkan {nama} adalah orang pertama yang ia selamatkan."],
+      resolution:["Ketika pagi datang, {latar} kembali tenang. {nama} tersenyum, tugasnya selesai dengan cara terbaik.",
+        "Satu per satu orang datang berterima kasih. {nama} hanya mengangguk, seperti biasa, tanpa banyak kata."],
+      closing:["Sejak hari itu, {nama} percaya satu hal: {pesan}.",
+        "Kini tidak ada lagi yang memandang rendah {nama}. Cahaya yang dijaga setia tidak pernah benar-benar padam."],
+      detail:["Warga sekitar mengenal {nama} sebagai orang pendiam. Ia menolak pergi meski tempat itu hampir ditutup.",
+        "Setiap malam {nama} mencatat hal kecil di buku tuanya. Catatan itu kelak menjadi penyelamat."],
+      setback:["Pernah {nama} ingin menyerah dan pulang. Tetapi suara orang-orang yang bergantung padanya membuatnya bertahan.",
+        "Alat yang ia andalkan rusak di saat terpenting. {nama} harus mengandalkan ingatan dan keberaniannya."],
+      decision:["Akhirnya {nama} mengambil keputusan berani. Ia memakai cara lama yang diajarkan orang tuanya.",
+        "{nama} memilih tetap tinggal semalam lagi. Bila ini malam terakhir, ia akan menjaganya sampai selesai."],
+      aftermath:["Tempat itu kini menjadi kenangan yang dijaga bersama. Nama {nama} tertulis kecil di pintunya.",
+        "Setiap orang yang lewat selalu berhenti sejenak. Mereka mengingat malam ketika {nama} tidak menyerah."]
+    }
+  }
+};
+function storyBeatSequence(count){
+  var core = ["hook","intro","conflict","escalation","clue","twist",
+    "resolution","closing"];
+  if (count <= 5) return ["hook","conflict","clue","twist","closing"];
+  if (count === 6) return ["hook","intro","conflict","clue","twist","closing"];
+  if (count === 7) return ["hook","intro","conflict","clue","twist",
+    "resolution","closing"];
+  var seq = core.slice();
+  var extras = [["detail",2],["setback",4],["decision",5],["aftermath",7]];
+  for (var i = 0; i < extras.length && seq.length < count; i++) {
+    seq.splice(extras[i][1] + i, 0, extras[i][0]);
+  }
+  return seq.slice(0, count);
+}
+function storyFitDurations(scenes, targetSec){
+  if (!scenes.length || !targetSec) return scenes;
+  var totalWords = 0;
+  scenes.forEach(function(sc){ totalWords += storyWords(sc.text).length; });
+  totalWords = Math.max(1, totalWords);
+  scenes.forEach(function(sc){
+    var dur = targetSec * storyWords(sc.text).length / totalWords;
+    sc.duration = Math.round(clamp(dur, 3, 16) * 2) / 2;
+  });
+  var total = 0;
+  scenes.forEach(function(sc){ total += sc.duration; });
+  var diff = Math.round((targetSec - total) * 2) / 2;
+  if (diff) {
+    var longest = scenes[0];
+    scenes.forEach(function(sc){
+      if (sc.duration > longest.duration) longest = sc;
+    });
+    longest.duration = clamp(longest.duration + diff, 3, 18);
+  }
+  return scenes;
+}
+function storyGenerateFromPrompt(rawInput, styleChoice, variant){
+  var info = storyPromptExtract(rawInput, styleChoice);
+  var cfg = STORY_GEN[info.genre] || STORY_GEN.sinematik;
+  var seed = storyHashCode(String(rawInput || "").toLowerCase().trim()) +
+    (Number(variant) || 0) * 7919;
+  var rng = storySeededRandom(seed);
+  function pick(list){
+    return list[Math.floor(rng() * list.length) % list.length];
+  }
+  var name = info.name || pick(cfg.names);
+  var role = info.role || (info.name ? "" : cfg.role);
+  var roleSettings = [
+    [/kos/, "kos tua di ujung gang"],
+    [/mercusuar/, "mercusuar tua di tepi laut"],
+    [/nelayan/, "dermaga kecil di tepi laut"],
+    [/guru|pelajar|mahasiswa/, "sekolah tua di pinggir kota"],
+    [/barista|pedagang/, "warung kopi di sudut jalan"],
+    [/petani/, "desa kecil di kaki gunung"],
+    [/satpam|penjaga malam/, "gedung tua yang sepi"],
+    [/peri|penyihir/, "hutan berkabut di tepi kerajaan"],
+    [/putri|pangeran|raja|ratu|ksatria/, "istana di atas bukit"],
+    [/kucing|anjing/, "warung kopi dekat kos"]
+  ];
+  var setting = info.setting || "";
+  if (!setting) {
+    for (var rs = 0; rs < roleSettings.length; rs++) {
+      if (roleSettings[rs][0].test(role)) {
+        setting = roleSettings[rs][1];
+        break;
+      }
+    }
+  }
+  if (!setting) setting = cfg.setting;
+  var classifier = /^(kucing|anjing)$/.test(role) ? "seekor" : "seorang";
+  var tokohPhrase = role
+    ? classifier + " " + role + " bernama " + name : name;
+  var fills = {
+    nama:name, tokoh:role || "anak muda", tokohPhrase:tokohPhrase,
+    latar:setting, Latar:storyTitleCase(setting),
+    tema:info.themeNoun || cfg.theme,
+    temaClause:info.themeClause || cfg.clause,
+    pesan:info.message || cfg.message,
+    twist:info.twist || ""
+  };
+  function fill(text){
+    var out = String(text || "");
+    Object.keys(fills).forEach(function(key){
+      out = out.split("{" + key + "}").join(fills[key]);
+    });
+    return storyCapFirst(out.replace(/\s+/g, " ")
+      .replace(/\s+([.,!?;:])/g, "$1").trim());
+  }
+  var count = clamp(Math.round(info.durationSec / 8), 5, 12);
+  var sequence = storyBeatSequence(count);
+  var rawScenes = sequence.map(function(beat, idx){
+    var variants = cfg.beats[beat].slice();
+    /* Unsur spesifik prompt wajib muncul di naskah hasil. */
+    if (beat === "hook" && info.themeNoun) {
+      var themed = variants.filter(function(v){
+        return v.indexOf("{tema}") >= 0;
+      });
+      if (themed.length) variants = themed;
+    }
+    if (beat === "conflict" && info.themeClause) {
+      var claused = variants.filter(function(v){
+        return v.indexOf("{temaClause}") >= 0;
+      });
+      if (claused.length) variants = claused;
+    }
+    if (beat === "twist") {
+      variants = info.twist
+        ? variants.filter(function(v){ return v.indexOf("{twist}") >= 0; })
+        : variants.filter(function(v){ return v.indexOf("{twist}") < 0; });
+    }
+    if (beat === "closing" && info.message) {
+      var messaged = variants.filter(function(v){
+        return v.indexOf("{pesan}") >= 0;
+      });
+      if (messaged.length) variants = messaged;
+    }
+    var chosen = pick(variants);
+    var kwList = cfg.kw[beat] || ["CERITA"];
+    var kwIndex = cfg.beats[beat].indexOf(chosen);
+    return {
+      text:fill(chosen),
+      keyword:kwList[clamp(kwIndex, 0, kwList.length - 1)],
+      bgText:(idx === 0 || idx === 2 || idx === sequence.length - 2)
+        ? setting : ""
+    };
+  });
+  var scenes = storyFitDurations(
+    storyFinalizeScenes(rawScenes, info.genre), info.durationSec);
+  var title = fill(pick(cfg.titles)).replace(/\.$/, "");
+  var hookSentence = (scenes[0].text.match(/^[^.!?…]+[.!?…]?/) ||
+    [scenes[0].text])[0];
+  var caption = title + "\n\n" + hookSentence + "\n\n" + cfg.question +
+    "\n\n" + ["#StoryMotion","#CeritaPendek","#MotionGraphics","#GerakFoto",
+      "#VideoCerita","#Shorts","#Reels","#TikTokIndonesia"]
+      .concat(cfg.tags).join(" ");
+  var summaryParts = ["genre " + (STORY_STYLE_LABELS[info.genre] || info.genre),
+    "target " + info.durationSec + " detik"];
+  if (role) summaryParts.push("tokoh " + role + " bernama " + name);
+  else summaryParts.push("tokoh " + name);
+  summaryParts.push("latar " + setting);
+  return {
+    title:title, scenes:scenes, caption:caption, style:info.genre,
+    transition:info.genre === "lucu" ? "zoom" : "fade",
+    musicTrack:storyMusicForStyle(info.genre, rawInput),
+    format:"prompt", kind:"prompt",
+    generatedScript:storyGeneratedScriptText(title, scenes),
+    promptSummary:summaryParts.join(" • "),
+    targetDuration:info.durationSec
+  };
+}
+function storyParseOrGenerate(rawInput, styleChoice, variant){
+  var detected = storyDetectInputKind(rawInput);
+  if (detected.kind === "prompt") {
+    return storyGenerateFromPrompt(rawInput, styleChoice, variant);
+  }
+  var parsed = parseStoryInput(detected.scriptText || rawInput, styleChoice);
+  parsed.kind = "naskah";
+  parsed.generatedScript = storyGeneratedScriptText(
+    parsed.title, parsed.scenes);
+  parsed.promptSummary = "";
+  return parsed;
+}
+
 function storyExampleScript(){
   return STORY_EXAMPLE.title + "\n\n" +
     STORY_EXAMPLE.scenes.map(function(cfg){ return cfg[0]; }).join("\n\n");
@@ -6302,6 +7079,70 @@ function storyNarrationNote(){
     (musicSelected() ? " + musik latar" : "") +
     ". Pilih Unggah Audio bila narasi harus masuk file.";
 }
+
+function updateStoryDetectHint(){
+  var el = $("storyDetectHint");
+  if (!el || !$("storyScript")) return;
+  var raw = $("storyScript").value;
+  if (!raw.trim()) {
+    el.textContent = "Bisa berupa prompt, misalnya “Buatkan cerita " +
+      "horor tentang…”, atau naskah jadi — terdeteksi otomatis.";
+    return;
+  }
+  var kind = storyDetectInputKind(raw).kind;
+  el.textContent = kind === "prompt"
+    ? "Prompt terdeteksi — cerita akan dibuat otomatis dari prompt ini. " +
+      "Prompt tidak akan dibacakan."
+    : "Naskah terdeteksi — naskah ini langsung dibuat video.";
+}
+function applyGeneratedScript(){
+  var box = $("storyGeneratedScript");
+  if (!box) return false;
+  var text = box.value.trim();
+  if (!text) {
+    setStoryStatus("Naskah hasil generate masih kosong. Tulis naskahnya, " +
+      "atau tekan Generate lagi dari kolom prompt/naskah di atas.", "err");
+    box.focus();
+    return false;
+  }
+  var parsed = parseStoryInput(text, S.story.style || "auto");
+  if (!parsed.scenes.length) {
+    setStoryStatus("Naskah hasil belum terbaca sebagai cerita. Tulis per " +
+      "paragraf, baris pertama boleh jadi judul.", "err");
+    box.focus();
+    return false;
+  }
+  stopStoryAudioPreview();
+  S.story.title = parsed.title || S.story.title || "Cerita Motion";
+  S.story.scenes = parsed.scenes;
+  S.story.detectedStyle = parsed.style;
+  S.story.generated = true;
+  if (!storyCaptionEdited) S.story.captionOverride = parsed.caption || "";
+  S.story.generatedScript = storyGeneratedScriptText(
+    S.story.title, parsed.scenes);
+  storyGenScriptDirty = false;
+  storyImages = {};
+  S.time = 0;
+  storyChanged(true);
+  setStoryStatus("Video diperbarui dari naskah hasil editmu: " +
+    parsed.scenes.length + " adegan, total " + fmtClock(storyTotal()) +
+    ". Narasi dan subtitle memakai naskah ini.", "ok");
+  if (typeof markProjectDirty === "function") markProjectDirty();
+  return true;
+}
+/* Pastikan yang diputar/diunduh adalah masukan terbaru: perubahan naskah
+   hasil diterapkan, prompt/naskah yang baru diubah digenerate ulang.
+   Mengembalikan true bila pemanggil boleh melanjutkan aksinya. */
+async function ensureStoryFresh(playAfter){
+  if (storyGenScriptDirty) return applyGeneratedScript();
+  var raw = $("storyScript") ? $("storyScript").value : "";
+  if (raw.trim() && raw.trim() !== String(S.story.script || "").trim()) {
+    var ok = await generateStoryFromInput({ play: !!playAfter });
+    return playAfter ? false : ok;
+  }
+  return true;
+}
+
 async function generateStoryFromInput(opts){
   opts = opts || {};
   if (storyGenerating || S.exporting) return false;
@@ -6310,27 +7151,38 @@ async function generateStoryFromInput(opts){
   if (!raw.trim()) {
     $("storyScript").value = storyExampleScript();
     S.story.script = $("storyScript").value;
-    setStoryStatus("Kolom naskah masih kosong. Contoh naskah siap generate " +
+    setStoryStatus("Kolom masih kosong. Contoh naskah siap generate " +
       "sudah diisi untukmu — tekan Generate Video Cerita untuk mencobanya, " +
-      "atau hapus dan tempel naskahmu sendiri.", "err");
+      "atau hapus lalu tempel prompt/naskahmu sendiri.", "err");
+    updateStoryDetectHint();
     if (btn) btn.focus();
     return false;
   }
   storyGenerating = true;
   if (btn) { btn.disabled = true; btn.textContent = "Sedang Generate…"; }
   try {
-    setStoryStatus("Membaca naskahmu…");
+    var detected = storyDetectInputKind(raw);
+    if (opts.newVariant && detected.kind === "prompt") {
+      S.story.variant = (Number(S.story.variant) || 0) + 1;
+    }
+    setStoryStatus(storyKindLabel(detected.kind) + "…" +
+      (detected.kind === "prompt"
+        ? " Menulis naskah cerita dari prompt-mu, prompt tidak dibacakan."
+        : " Membagi naskahmu menjadi adegan."));
     await sleep(60);
-    var parsed = parseStoryInput(raw, S.story.style || "auto");
+    var parsed = storyParseOrGenerate(raw, S.story.style || "auto",
+      S.story.variant || 0);
     if (!parsed.scenes.length) {
-      setStoryStatus("Naskah belum terbaca sebagai cerita. Tempel naskah " +
-        "bebas per paragraf, atau format Adegan 1 / Narasi / Kata kunci / " +
-        "Latar / Efek, lalu tekan Generate lagi.", "err");
+      setStoryStatus("Masukan belum terbaca. Tempel prompt seperti " +
+        "“Buatkan cerita horor tentang penjaga kos, durasi 60 detik”, " +
+        "atau naskah bebas per paragraf, lalu tekan Generate lagi.", "err");
       $("storyScript").focus();
       return false;
     }
-    setStoryStatus("Membagi menjadi " + parsed.scenes.length +
-      " adegan dan mengatur latar, efek, subtitle, dan musik…");
+    setStoryStatus((parsed.kind === "prompt"
+        ? "Naskah cerita selesai ditulis dari prompt-mu. "
+        : "") + "Mengatur " + parsed.scenes.length +
+      " adegan, latar, efek, subtitle, dan musik…");
     await sleep(60);
     if (!S.story.outputEdited) {
       $("selFormat").value = "9:16";
@@ -6355,6 +7207,11 @@ async function generateStoryFromInput(opts){
     S.story.detectedStyle = parsed.style;
     S.story.captionOverride = parsed.caption || "";
     S.story.generated = true;
+    S.story.inputKind = parsed.kind || "naskah";
+    S.story.generatedScript = parsed.generatedScript ||
+      storyGeneratedScriptText(S.story.title, parsed.scenes);
+    S.story.promptSummary = parsed.promptSummary || "";
+    storyGenScriptDirty = false;
     storyCaptionEdited = false;
     storyImages = {};
     if ((S.story.musicMode || "auto") === "auto") {
@@ -6371,13 +7228,18 @@ async function generateStoryFromInput(opts){
     S.time = 0;
     storyChanged(true);
     var total = storyTotal();
-    setStoryStatus("Selesai: “" + S.story.title + "” menjadi " +
+    setStoryStatus(storyKindLabel(parsed.kind) + ". Selesai: “" +
+      S.story.title + "” menjadi " +
       parsed.scenes.length + " adegan, total " + fmtClock(total) +
       ", gaya " + (STORY_STYLE_LABELS[parsed.style] || parsed.style) +
       (musicSelected()
         ? ", musik " + (S.music === "upload" ? S.musicName
             : MUSIC_TRACKS[S.music].name) : ", tanpa musik") +
-      ". Tonton pratinjaunya, lalu ketuk Unduh Video. " +
+      ". " + (parsed.kind === "prompt"
+        ? "Naskah hasil generate tampil di panel hasil dan bisa diedit; " +
+          "narasi serta subtitle hanya membaca naskah itu, bukan prompt-mu. "
+        : "Naskah hasil tampil di panel hasil dan bisa diedit. ") +
+      "Tonton pratinjaunya, lalu ketuk Unduh Video. " +
       storyNarrationNote(), "ok");
     if (typeof markProjectDirty === "function") markProjectDirty();
     stage.scrollIntoView({ behavior:"smooth", block:"center" });
@@ -6419,13 +7281,19 @@ function loadStoryExample(announce){
   S.story.script = "";
   S.story.generated = false;
   S.story.captionOverride = "";
+  S.story.inputKind = "";
+  S.story.generatedScript = storyGeneratedScriptText(
+    S.story.title, S.story.scenes);
+  S.story.promptSummary = "";
+  S.story.variant = 0;
+  storyGenScriptDirty = false;
   storyCaptionEdited = false;
   S.time = 0;
   syncStoryUI(true);
   drawFrame();
   if (announce) {
-    setStoryStatus("Contoh pratinjau siap. Tempel naskahmu lalu tekan " +
-      "Generate Video Cerita.", "ok");
+    setStoryStatus("Contoh pratinjau siap. Tempel prompt atau naskahmu " +
+      "lalu tekan Generate Video Cerita.", "ok");
   }
 }
 function setStoryStatus(msg, cls){
@@ -6530,6 +7398,41 @@ function syncStoryUI(renderScenes){
   if ($("storyResultNote")) {
     $("storyResultNote").textContent = storyNarrationNote();
   }
+  var showKind = !!(S.story.generated && sceneCount);
+  if ($("storyKindBadge")) {
+    $("storyKindBadge").hidden = !showKind;
+    $("storyKindBadge").textContent = showKind
+      ? storyKindLabel(S.story.inputKind || "naskah") : "";
+    $("storyKindBadge").setAttribute("data-kind",
+      S.story.inputKind || "naskah");
+  }
+  if ($("storyKindNote")) {
+    $("storyKindNote").textContent = !showKind ? ""
+      : S.story.inputKind === "prompt"
+        ? "Cerita dibuat lokal dari templat + unsur prompt-mu" +
+          (S.story.promptSummary ? " (" + S.story.promptSummary + ")" : "") +
+          ", bukan AI generatif eksternal. Prompt-mu tidak dibacakan — " +
+          "narasi dan subtitle hanya dari naskah hasil di bawah."
+        : "Narasi dan subtitle memakai naskahmu, dibagi otomatis " +
+          "menjadi adegan dengan latar, efek, dan musik.";
+  }
+  if ($("btnStoryVariant")) {
+    $("btnStoryVariant").hidden =
+      !(showKind && S.story.inputKind === "prompt");
+  }
+  if ($("storyGeneratedScript") && !storyGenScriptDirty &&
+      document.activeElement !== $("storyGeneratedScript")) {
+    S.story.generatedScript = storyGeneratedScriptText(
+      S.story.title, S.story.scenes);
+    $("storyGeneratedScript").value = S.story.generatedScript;
+    if ($("storyGenScriptHint")) {
+      $("storyGenScriptHint").textContent =
+        "Inilah naskah yang dibacakan narasi dan ditampilkan sebagai " +
+        "subtitle. Edit bila mau, lalu ketuk Perbarui Video — atau " +
+        "langsung Unduh/Putar, perubahanmu diterapkan otomatis.";
+    }
+  }
+  updateStoryDetectHint();
   if ($("mainScrubber") && S.mode === "story") {
     $("mainScrubber").max = Math.round(total * 100);
   }
@@ -6608,7 +7511,7 @@ function renderStoryEditor(){
     box.appendChild(card);
   });
   if (!(S.story.scenes || []).length) {
-    box.innerHTML = '<p class="status">Belum ada adegan. Tempel naskah di kolom atas lalu tekan Generate Video Cerita.</p>';
+    box.innerHTML = '<p class="status">Belum ada adegan. Tempel prompt atau naskah di kolom atas lalu tekan Generate Video Cerita.</p>';
   }
 }
 function findStoryScene(id){
@@ -6623,6 +7526,7 @@ function storyChanged(structural){
      menimpanya agar format tempelan pengguna tetap utuh. */
   if ((S.story.scenes || []).length) S.story.generated = true;
   storyCaptionEdited = false;
+  storyGenScriptDirty = false;
   syncStoryUI(!!structural);
   drawFrame();
   if (typeof markProjectDirty === "function") markProjectDirty();
@@ -7348,7 +8252,7 @@ function startStoryMusicPreview(){
 }
 function startStoryPreview(){
   if (!(S.story.scenes || []).length) {
-    setStoryStatus("Tempel naskah lalu tekan Generate Video Cerita dulu.", "err");
+    setStoryStatus("Tempel prompt atau naskah lalu tekan Generate Video Cerita dulu.", "err");
     return false;
   }
   stopStoryAudioPreview();
@@ -7376,7 +8280,7 @@ function startStoryPreview(){
 }
 function playStoryPreview(){
   if (!(S.story.scenes || []).length) {
-    setStoryStatus("Tempel naskah lalu tekan Generate Video Cerita dulu.", "err");
+    setStoryStatus("Tempel prompt atau naskah lalu tekan Generate Video Cerita dulu.", "err");
     return;
   }
   var isPlayingAudio = storyTtsActive ||
@@ -7764,6 +8668,7 @@ safe("story motion", function(){
   });
   on($("storyScript"), "input", function(){
     S.story.script = this.value;
+    updateStoryDetectHint();
     if (typeof markProjectDirty === "function") markProjectDirty();
   });
   on($("btnStoryGenerate"), "click", function(){
@@ -7772,6 +8677,18 @@ safe("story motion", function(){
   on($("btnStoryExample"), "click", function(){
     $("storyScript").value = storyExampleScript();
     S.story.script = $("storyScript").value;
+    S.story.variant = 0;
+    updateStoryDetectHint();
+    generateStoryFromInput();
+  });
+  on($("btnStoryExamplePrompt"), "click", function(){
+    $("storyScript").value =
+      "Buatkan video cerita horor tentang penjaga kos bernama Raka " +
+      "di kos tua, durasi 60 detik, narasi dan subtitle, plot twist " +
+      "di akhir, pesan tentang keberanian.";
+    S.story.script = $("storyScript").value;
+    S.story.variant = 0;
+    updateStoryDetectHint();
     generateStoryFromInput();
   });
   on($("btnStoryClear"), "click", function(){
@@ -7780,9 +8697,13 @@ safe("story motion", function(){
     S.story.script = "";
     S.story.generated = false;
     S.story.captionOverride = "";
+    S.story.inputKind = "";
+    S.story.promptSummary = "";
+    S.story.variant = 0;
+    storyGenScriptDirty = false;
     syncStoryUI(false);
-    setStoryStatus("Kolom naskah dikosongkan. Tempel naskah baru lalu " +
-      "tekan Generate Video Cerita, atau pakai contoh siap generate.");
+    setStoryStatus("Kolom dikosongkan. Tempel prompt atau naskah baru " +
+      "lalu tekan Generate Video Cerita, atau pakai contohnya.");
     $("storyScript").focus();
     if (typeof markProjectDirty === "function") markProjectDirty();
   });
@@ -7823,13 +8744,13 @@ safe("story motion", function(){
     syncStoryUI(false);
     if (typeof markProjectDirty === "function") markProjectDirty();
   });
-  on($("btnStoryDownload"), "click", function(){
+  on($("btnStoryDownload"), "click", async function(){
     if (!(S.story.scenes || []).length || !S.story.generated) {
       setStoryStatus("Generate video ceritanya dulu, lalu unduh hasilnya.", "err");
       return;
     }
     stopStoryAudioPreview();
-    exportVideo();
+    if (await ensureStoryFresh(false)) exportVideo();
   });
   /* Ukuran hasil di Edit Adegan (Opsional), tersinkron dengan kontrol utama */
   on($("storyScale"), "change", function(){
@@ -7874,7 +8795,9 @@ safe("story motion", function(){
     setStoryStatus("Adegan " + S.story.scenes.length +
       " ditambahkan di akhir. Edit narasi, kata kunci, durasi, latar, dan efeknya.", "ok");
   });
-  on($("btnStoryPlay"), "click", playStoryPreview);
+  on($("btnStoryPlay"), "click", async function(){
+    if (await ensureStoryFresh(true)) playStoryPreview();
+  });
   on($("storyTransition"), "change", function(){
     S.story.transition = this.value;
     drawFrame();
@@ -7914,7 +8837,8 @@ safe("story motion", function(){
     if (storyAudioEl) storyAudioEl.volume = S.story.narrationVolume / 100;
     if (typeof markProjectDirty === "function") markProjectDirty();
   });
-  on($("btnStoryTts"), "click", function(){
+  on($("btnStoryTts"), "click", async function(){
+    if (!(await ensureStoryFresh(false))) return;
     var info = storySceneAt(S.time);
     if (speakStoryFrom(info ? info.index : 0)) {
       startStoryMusicPreview();
@@ -7989,8 +8913,32 @@ safe("story motion", function(){
     syncStoryUI(false);
     if (typeof markProjectDirty === "function") markProjectDirty();
   });
+  on($("storyGeneratedScript"), "input", function(){
+    storyGenScriptDirty = true;
+    if ($("storyGenScriptHint")) {
+      $("storyGenScriptHint").textContent =
+        "Ada perubahan naskah. Ketuk Perbarui Video dari Naskah Ini, " +
+        "atau langsung Unduh/Putar — perubahan diterapkan otomatis " +
+        "sebelum video dibuat.";
+    }
+    if (typeof markProjectDirty === "function") markProjectDirty();
+  });
+  on($("btnStoryApplyScript"), "click", function(){
+    if (applyGeneratedScript()) {
+      stage.scrollIntoView({ behavior:"smooth", block:"center" });
+      startStoryPreview();
+    }
+  });
+  on($("btnStoryCopyScript"), "click", function(){
+    copyText($("storyGeneratedScript").value, $("storyStatus"),
+      "Naskah hasil generate tersalin.");
+  });
+  on($("btnStoryVariant"), "click", function(){
+    generateStoryFromInput({ newVariant:true });
+  });
   on($("storyCaption"), "input", function(){ storyCaptionEdited = true; });
-  on($("btnStorySrt"), "click", function(){
+  on($("btnStorySrt"), "click", async function(){
+    if (!(await ensureStoryFresh(false))) return;
     if (!(S.story.scenes || []).length) {
       setStoryStatus("Generate video ceritanya dulu sebelum mengunduh subtitle.", "err");
       return;
@@ -8000,7 +8948,8 @@ safe("story motion", function(){
     setStoryStatus("Subtitle .srt diunduh: " + storySlug() +
       ".srt, selaras dengan waktu tiap adegan.", "ok");
   });
-  on($("btnStoryCaption"), "click", function(){
+  on($("btnStoryCaption"), "click", async function(){
+    if (!(await ensureStoryFresh(false))) return;
     copyText($("storyCaption").value, $("storyStatus"),
       "Caption + hashtag tersalin. Tempel di TikTok/Reels/Shorts saat posting.");
   });
@@ -8393,7 +9342,7 @@ function refreshStorySkill(){
   var a = skillStoryAnalysis();
   if (!a.scenes.length) {
     skillNote("storySkillNote",
-      "Tempel naskah di kolom Story Motion lalu tekan <b>Generate</b>, " +
+      "Tempel prompt atau naskah di kolom Story Motion lalu tekan <b>Generate</b>, " +
       "atau mulai dari <b>Kerangka hook–twist</b> bila belum ada ide.");
     return;
   }
@@ -9013,6 +9962,10 @@ safe("skill pintar", function(){
     S.story.scenes = parsedSkeleton.scenes;
     S.story.detectedStyle = parsedSkeleton.style;
     S.story.generated = true;
+    S.story.inputKind = "naskah";
+    S.story.generatedScript = storyGeneratedScriptText(
+      S.story.title, parsedSkeleton.scenes);
+    S.story.promptSummary = "";
     S.time = 0;
     storyChanged(true);
     skillSig.story = skillStorySig();
@@ -9026,10 +9979,11 @@ safe("skill pintar", function(){
   on($("btnSkillStoryFix"), "click", function(){
     var pasted = $("storyScript").value;
     if (pasted.trim() && (!S.story.generated || pasted !== S.story.script)) {
-      var parsedFix = parseStoryInput(pasted, S.story.style || "auto");
+      var parsedFix = storyParseOrGenerate(pasted,
+        S.story.style || "auto", S.story.variant || 0);
       if (!parsedFix.scenes.length) {
         skillNote("storySkillNote",
-          "<span class=\"warn\">Naskah belum terbaca.</span> Periksa " +
+          "<span class=\"warn\">Masukan belum terbaca.</span> Periksa " +
           "kolom tempelnya, atau ketuk Kerangka hook–twist.");
         $("storyScript").focus();
         return;
@@ -9040,10 +9994,15 @@ safe("skill pintar", function(){
       S.story.detectedStyle = parsedFix.style;
       S.story.captionOverride = parsedFix.caption || "";
       S.story.generated = true;
+      S.story.inputKind = parsedFix.kind || "naskah";
+      S.story.generatedScript = parsedFix.generatedScript ||
+        storyGeneratedScriptText(S.story.title, parsedFix.scenes);
+      S.story.promptSummary = parsedFix.promptSummary || "";
+      storyGenScriptDirty = false;
     }
     if (!(S.story.scenes || []).length) {
       skillNote("storySkillNote",
-        "<span class=\"warn\">Tempel naskah dulu</span>, atau ketuk " +
+        "<span class=\"warn\">Tempel prompt atau naskah dulu</span>, atau ketuk " +
         "Kerangka hook–twist untuk mulai dari struktur siap edit.");
       $("storyScript").focus();
       return;
@@ -9096,14 +10055,20 @@ safe("skill pintar", function(){
     var pastedCaption = $("storyScript").value;
     if (pastedCaption.trim() &&
         (!S.story.generated || pastedCaption !== S.story.script)) {
-      var parsedCaption = parseStoryInput(pastedCaption,
-        S.story.style || "auto");
+      var parsedCaption = storyParseOrGenerate(pastedCaption,
+        S.story.style || "auto", S.story.variant || 0);
       if (parsedCaption.scenes.length) {
         S.story.title = parsedCaption.title || S.story.title;
         S.story.scenes = parsedCaption.scenes;
         S.story.script = pastedCaption;
         S.story.detectedStyle = parsedCaption.style;
+        S.story.captionOverride = parsedCaption.caption || "";
         S.story.generated = true;
+        S.story.inputKind = parsedCaption.kind || "naskah";
+        S.story.generatedScript = parsedCaption.generatedScript ||
+          storyGeneratedScriptText(S.story.title, parsedCaption.scenes);
+        S.story.promptSummary = parsedCaption.promptSummary || "";
+        storyGenScriptDirty = false;
         storyChanged(true);
       }
     }
@@ -9300,6 +10265,10 @@ function loadImage(src){
 }
 async function exportVideo(){
   if (S.exporting) return;
+  if (S.mode === "story" && (S.story.scenes || []).length &&
+      typeof ensureStoryFresh === "function") {
+    if (!(await ensureStoryFresh(false))) return;
+  }
   syncOverlayState();
   stopMusicPreview();
   $("exportBox").hidden = false;
@@ -9311,7 +10280,7 @@ async function exportVideo(){
     return;
   }
   if (S.mode === "story" && !(S.story.scenes || []).length) {
-    setExportStatus("Generate video ceritanya dulu: tempel naskah di Story Motion lalu tekan Generate Video Cerita.", "err");
+    setExportStatus("Generate video ceritanya dulu: tempel prompt atau naskah di Story Motion lalu tekan Generate Video Cerita.", "err");
     $("storyPanel").scrollIntoView({ behavior:"smooth", block:"start" });
     return;
   }
@@ -9747,7 +10716,12 @@ function collectProject(){
       musicMode: S.story.musicMode || "auto",
       generated: !!S.story.generated,
       captionOverride: S.story.captionOverride || "",
-      outputEdited: !!S.story.outputEdited
+      outputEdited: !!S.story.outputEdited,
+      inputKind: S.story.inputKind || "",
+      generatedScript: S.story.generatedScript ||
+        storyGeneratedScriptText(S.story.title, S.story.scenes),
+      promptSummary: S.story.promptSummary || "",
+      variant: Number(S.story.variant) || 0
     },
     fields: {}, checks: {}
   };
@@ -9854,6 +10828,7 @@ function applyProjectInner(data){
     /* Proyek lama menyimpan judul terpisah dari naskah; gabungkan kembali
        sebagai baris pertama agar Generate ulang tidak kehilangan judul. */
     if (data.story.title && restoredScript &&
+        data.story.inputKind !== "prompt" &&
         restoredScript.indexOf(data.story.title) !== 0 &&
         !/^\s*(judul|title)\s*:/i.test(restoredScript)) {
       restoredScript = data.story.title + "\n\n" + restoredScript;
@@ -9882,8 +10857,15 @@ function applyProjectInner(data){
         ? !!data.story.generated : restoredScenes.length > 0,
       captionOverride: data.story.captionOverride || "",
       outputEdited: data.story.outputEdited !== undefined
-        ? !!data.story.outputEdited : restoredScenes.length > 0
+        ? !!data.story.outputEdited : restoredScenes.length > 0,
+      inputKind: data.story.inputKind ||
+        (restoredScript ? storyDetectInputKind(restoredScript).kind : ""),
+      generatedScript: data.story.generatedScript ||
+        storyGeneratedScriptText(data.story.title || "", restoredScenes),
+      promptSummary: data.story.promptSummary || "",
+      variant: Number(data.story.variant) || 0
     };
+    storyGenScriptDirty = false;
     storyImages = {};
     storyCaptionEdited = false;
     if (S.story.narrationName && !storyNarrationBuffer) {
@@ -12532,9 +13514,7 @@ if (isTopLevel && window.origin !== "null" &&
   }
 }
 if (serviceWorker) {
-  serviceWorker.register("sw.js", { scope: "./" }).catch(function(){
-    return serviceWorker.register("sw.js", { scope: "./" });
-  }).catch(function(){ /* editor tetap berjalan tanpa SW */ });
+  serviceWorker.register("sw.js", { scope: "./" }).catch(function(){ /* editor tetap berjalan tanpa SW */ });
 }
 updateUI();
 })();
