@@ -1897,6 +1897,27 @@
   @media print{
     body::before,body::after,html::before,html::after,.wrap::before,.wrap::after{display:none}
   }
+  /* ===== Pilihan bahasa ID | EN (sidebar + Bantuan) ===== */
+  .rail-lang{display:flex;flex-direction:column;align-items:center;gap:.28rem;
+    width:100%;flex:none}
+  .rail-lang-lbl{font-size:.52rem;font-weight:700;letter-spacing:.14em;
+    color:#8fd8ff;text-transform:uppercase;line-height:1}
+  .rail-lang-row{display:flex;gap:.22rem}
+  .rail-lang button{min-width:30px;min-height:34px;padding:.18rem .3rem;
+    border-radius:9px;border:1px solid rgba(0,234,255,.4);
+    background:rgba(8,16,48,.85);color:#bfe9ff;font-size:.72rem;
+    font-weight:800;letter-spacing:.04em;line-height:1}
+  .rail-lang button.is-active{background:linear-gradient(135deg,#ff2e88,#8b3dff);
+    border-color:#ff5fa8;color:#fff;
+    box-shadow:0 0 12px rgba(255,47,150,.55)}
+  .help-lang{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;
+    margin:.2rem 0 1rem}
+  .help-lang strong{font-size:.95rem}
+  .help-lang button{min-height:40px;padding:.45rem .9rem;border-radius:999px;
+    border:1px solid rgba(0,234,255,.45);background:rgba(8,16,48,.85);
+    color:#dff4ff;font-weight:700}
+  .help-lang button.is-active{background:linear-gradient(135deg,#ff2e88,#8b3dff);
+    border-color:#ff5fa8;color:#fff;box-shadow:0 0 12px rgba(255,47,150,.5)}
 </style>
 </head>
 <body data-view="home" data-mode="photo">
@@ -1929,6 +1950,13 @@
     </button>
   </div>
   <div class="rail-spacer"></div>
+  <div class="rail-lang" data-no-i18n role="group" aria-label="Pilih bahasa aplikasi / Choose app language">
+    <span class="rail-lang-lbl" aria-hidden="true">ID | EN</span>
+    <div class="rail-lang-row">
+      <button type="button" data-lang-set="id" aria-pressed="true" title="Bahasa Indonesia">ID</button>
+      <button type="button" data-lang-set="en" aria-pressed="false" title="English">EN</button>
+    </div>
+  </div>
   <button class="rail-btn" type="button" data-rail="help" aria-label="Bantuan" title="Bantuan">
     <span class="rail-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4A2.6 2.6 0 1 1 12 12.4v1.2"/><circle cx="12" cy="16.9" r=".4" fill="currentColor"/></svg></span>
     <span class="lbl">Bantuan</span>
@@ -3043,6 +3071,11 @@
         <span class="chev" aria-hidden="true">▾</span>
       </button>
       <div class="acc-body help-copy" id="accHelp" hidden>
+        <div class="help-lang" data-no-i18n role="group" aria-label="Pilih bahasa aplikasi / Choose app language">
+          <strong>Bahasa / Language</strong>
+          <button type="button" data-lang-set="id" aria-pressed="true">Bahasa Indonesia</button>
+          <button type="button" data-lang-set="en" aria-pressed="false">English</button>
+        </div>
         <h3>Tentang aplikasi</h3>
         <p>Editor Motion Graphics membantu membuat video animasi dari foto, video cerita Story Motion, template, kode HTML, dan aset microstock langsung dari browser. Versi aplikasi: 1.5.0.</p>
         <h3>Privasi</h3>
@@ -5708,7 +5741,15 @@ safe("asisten beranda", function(){
       el.dispatchEvent(ev);
     }
   }
-  function copyPlain(text, btn){
+  function copyPlain(text, btn, generated){
+    /* Hanya hasil generate yang ditandai (generated=true) yang
+       diterjemahkan saat disalin mengikuti bahasa terpilih.
+       Prompt, isi proyek, kode, dan teks pengguna lain disalin
+       persis seperti aslinya. */
+    if (generated && window.GF_I18N && GF_I18N.lang === "en" &&
+        typeof text === "string") {
+      text = GF_I18N.translate(text);
+    }
     function done(){
       if (!btn) return;
       var old = btn.textContent;
@@ -5867,7 +5908,7 @@ safe("asisten beranda", function(){
     var actions = (opts.actions || []).slice();
     actions.push({
       label:"Salin jawaban",
-      onClick:function(btn){ copyPlain(opts.copyText || text, btn); }
+      onClick:function(btn){ copyPlain(opts.copyText || text, btn, true); }
     });
     renderActions(bubble, actions);
     if (opts.setupCard) bubble.appendChild(buildSetupCard());
@@ -6113,7 +6154,8 @@ safe("asisten beranda", function(){
          lewat tombol; pesan Tes gagal tetap dipertahankan. */
       var st = persistentSetup._apiRefs.statusLine;
       if (!wasHidden && st &&
-          st.textContent.indexOf("Tes gagal") < 0) {
+          st.textContent.indexOf("Tes gagal") < 0 &&
+          st.textContent.indexOf("Test failed") < 0) {
         st.textContent = "";
         st.classList.remove("is-error");
       }
@@ -6483,9 +6525,20 @@ safe("asisten beranda", function(){
       "EPS/PNG/JPG/PDF, template, paste kode HTML, dan microstock. " +
       "Kamu bercakap bebas seperti asisten AI sungguhan: jawab " +
       "pertanyaan apa pun, diskusikan ide, bantu berpikir, menulis, " +
-      "dan merencanakan — bukan hanya soal aplikasi. Jawab dalam " +
-      "Bahasa Indonesia yang hangat, natural, dan jelas, kecuali " +
-      "pengguna memakai bahasa lain. Ingat dan gunakan konteks " +
+      "dan merencanakan — bukan hanya soal aplikasi. " +
+      (window.GF_I18N && GF_I18N.lang === "en"
+        ? "Reply in warm, natural, clear English, unless the " +
+          "user writes in another language — then reply in the " +
+          "user's language. Scripts, captions, subtitles, " +
+          "titles, and hashtags you create must be in English " +
+          "unless the user asks for another language. "
+        : "Jawab dalam Bahasa Indonesia yang hangat, natural, " +
+          "dan jelas, kecuali pengguna memakai bahasa lain — " +
+          "maka jawab dalam bahasa pengguna. Naskah, caption, " +
+          "subtitle, judul, dan hashtag yang kamu buat " +
+          "berbahasa Indonesia kecuali pengguna meminta " +
+          "bahasa lain. ") +
+      "Ingat dan gunakan konteks " +
       "percakapan sebelumnya: nama pengguna, topik, keputusan, dan " +
       "permintaan yang sudah disebut — jangan meminta mengulang " +
       "yang sudah jelas dari konteks. Bila pengguna meminta ide, " +
@@ -6498,7 +6551,7 @@ safe("asisten beranda", function(){
       "markdown sederhana seperlunya: paragraf, daftar dengan -, " +
       "daftar bernomor, **tebal**, dan `kode`. Tanggal/waktu " +
       "perangkat pengguna sekarang: " +
-      now.toLocaleString("id-ID") + "." +
+      now.toLocaleString(window.GF_I18N && GF_I18N.lang === "en" ? "en-US" : "id-ID") + "." +
       (instruction ? "\nInstruksi khusus untuk jawaban ini: " +
         instruction : "");
   }
@@ -6598,7 +6651,12 @@ safe("asisten beranda", function(){
   function genreOf(t){
     for (var i = 0; i < GENRES.length; i++)
       if (has(t, GENRES[i])) return GENRES[i];
-    if (hasAny(t, ["seram","menakutkan","hantu"])) return "horor";
+    if (hasAny(t, ["seram","menakutkan","hantu","horror","scary",
+        "ghost"])) return "horor";
+    var enGenres = { funny:"lucu", romantic:"romantis",
+      fantasy:"fantasi", cinematic:"sinematik", mystery:"misteri",
+      sad:"sedih", inspirational:"inspiratif", cheerful:"ceria" };
+    for (var en in enGenres) if (has(t, en)) return enGenres[en];
     return "";
   }
   function durationOf(raw, t){
@@ -6615,7 +6673,7 @@ safe("asisten beranda", function(){
   }
   function topicOf(raw){
     var s = String(raw || "").trim();
-    var m = s.match(/(?:tentang|mengenai|tema(?:nya)?|untuk)\s+(.+?)(?:,|\.|;|\bdurasi\b|\bdengan gaya\b|\bgaya\b|$)/i);
+    var m = s.match(/(?:tentang|mengenai|tema(?:nya)?|untuk|about|theme|for)\s+(.+?)(?:,|\.|;|\bdurasi\b|\bduration\b|\bdengan gaya\b|\bin the style\b|\bgaya\b|\bstyle\b|$)/i);
     if (m && m[1].trim().length >= 3) return m[1].trim();
     var cleaned = s
       .replace(/^(tolong\s+)?(buatkan|buat|bikinkan|bikin|tuliskan|tulis|hasilkan|susun|kasih|beri|berikan|minta|generate|create|make|write)\s+/i, "")
@@ -6693,7 +6751,9 @@ safe("asisten beranda", function(){
     var style = genre || "sinematik";
     return "Buatkan video cerita motion graphics vertikal 9:16 " +
       "tentang " + subject + ", gaya " + style + ", durasi " + dur +
-      " detik, dengan narasi dan subtitle Bahasa Indonesia, hook " +
+      " detik, dengan narasi dan subtitle " +
+      (window.GF_I18N && GF_I18N.lang === "en"
+        ? "Bahasa Inggris" : "Bahasa Indonesia") + ", hook " +
       "kuat di 3 detik pertama, konflik di tengah, dan plot twist " +
       "atau pesan berkesan di akhir. Subjek utama harus tampil " +
       "besar dan konsisten di semua adegan, latar spesifik sesuai " +
@@ -6776,8 +6836,10 @@ safe("asisten beranda", function(){
   /* ---------- pengetahuan aplikasi (lokal) ---------- */
   function appAnswer(raw, t){
     if (hasAny(t, ["cara pakai","cara menggunakan","cara memakai",
-        "bagaimana cara","gimana cara","tutorial","panduan","mulai dari mana"]) &&
-        !hasAny(t, ["eps","konverter","konversi","api","kunci"])) {
+        "bagaimana cara","gimana cara","tutorial","panduan","mulai dari mana",
+        "how do i use","how to use","use this app","how does this work",
+        "where do i start","getting started","guide"]) &&
+        !hasAny(t, ["eps","konverter","konversi","converter","api","kunci","key"])) {
       return {
         text:"Gampang, kamu bisa mulai langsung dari sini — ketik " +
           "saja apa yang ingin kamu buat, misalnya **“buat video " +
@@ -6805,7 +6867,8 @@ safe("asisten beranda", function(){
     if (hasAny(t, ["api ai","kunci api","api key","gemini","groq",
         "openrouter","pasang api","aktifkan ai","ai sendiri"]) &&
         hasAny(t, ["cara","bagaimana","gimana","pasang","aktifkan",
-          "dapat","gratis","api","kunci","gemini"])) {
+          "dapat","gratis","api","kunci","gemini","how","setup","set up",
+          "connect","install","add","activate","free","key"])) {
       return {
         text:"API AI Sendiri membuatku dan Story Motion memakai AI " +
           "penuh dengan **kunci milikmu sendiri** — jadi kuotanya " +
@@ -6836,7 +6899,9 @@ safe("asisten beranda", function(){
       };
     }
     if (hasAny(t, ["privasi","aman tidak","data saya","dikirim ke server",
-        "unggah ke server","foto saya dikirim"])) {
+        "unggah ke server","foto saya dikirim","privacy","is it safe",
+        "my data","sent to a server","uploaded to a server",
+        "is my photo sent"])) {
       return {
         text:"Foto, musik, naskah, kode, dan file desainmu diproses " +
           "**lokal di perangkat ini** — tidak diunggah ke server " +
@@ -6849,7 +6914,8 @@ safe("asisten beranda", function(){
         actions:[openToolAction("Buka Bantuan & Privasi", "help")]
       };
     }
-    if (hasAny(t, ["gratis","bayar","harga","berbayar","premium"])) {
+    if (hasAny(t, ["gratis","bayar","harga","berbayar","premium",
+        "free","price","cost","paid","pay"])) {
       return {
         text:"GerakFoto gratis dipakai: foto jadi video, video " +
           "cerita, konverter EPS, template, microstock, dan semua " +
@@ -6864,7 +6930,8 @@ safe("asisten beranda", function(){
       };
     }
     if (hasAny(t, ["mode aman","crash","render gagal","aplikasi tertutup",
-        "render lama","render berhenti"])) {
+        "render lama","render berhenti","safe mode","render failed",
+        "app closed","render stops","render is slow"])) {
       return {
         text:"Render bisa crash di HP bila resolusi/FPS/bitrate " +
           "terlalu besar untuk cerita panjang. Karena itu Video " +
@@ -6878,7 +6945,7 @@ safe("asisten beranda", function(){
       };
     }
     if (hasAny(t, ["instal","install","pasang aplikasi","jadikan aplikasi",
-        "apk","pwa"])) {
+        "apk","pwa","add to home screen","install the app"])) {
       return {
         text:"GerakFoto bisa dipasang seperti aplikasi (PWA) " +
           "langsung dari browser, tanpa Play Store:\n" +
@@ -6893,7 +6960,7 @@ safe("asisten beranda", function(){
       };
     }
     if (hasAny(t, ["format video","mp4","webm","kenapa webm",
-        "hasilnya webm"])) {
+        "hasilnya webm","video format","why webm","why is it webm"])) {
       return {
         text:"Format file hasil mengikuti dukungan browser: " +
           "aplikasi memilih **MP4** bila tersedia, kalau tidak " +
@@ -6904,9 +6971,11 @@ safe("asisten beranda", function(){
         actions:[openToolAction("Buka Foto Motion", "photo")]
       };
     }
-    if (hasAny(t, ["narasi","suara","tts","voice over","dibacakan"]) &&
+    if (hasAny(t, ["narasi","suara","tts","voice over","dibacakan",
+        "narration","voice"]) &&
         hasAny(t, ["cara","bagaimana","ikut","terekspor","masuk file",
-          "tambah","pakai","suara"])) {
+          "tambah","pakai","suara","how","exported","in the file",
+          "add","use","voice"])) {
       return {
         text:"Ada tiga pilihan audio di Video Cerita:\n" +
           "- **Video + Musik**: file berisi adegan visual, subtitle, " +
@@ -6922,7 +6991,9 @@ safe("asisten beranda", function(){
       };
     }
     if (hasAny(t, ["batas kemampuan","bisa apa saja","fitur apa",
-        "kemampuanmu","kamu bisa apa","apa saja yang bisa"])) {
+        "kemampuanmu","kamu bisa apa","apa saja yang bisa",
+        "what can you do","what features","your capabilities",
+        "capability limits","help me"])) {
       return {
         text:"Aku asisten di dalam **GerakFoto**. Yang bisa " +
           "kulakukan langsung dari chat ini:\n" +
@@ -7032,10 +7103,10 @@ safe("asisten beranda", function(){
                 "application/x-subrip;charset=utf-8");
             } },
           { label:"Salin Caption", onClick:function(btn){
-              copyPlain(caption, btn);
+              copyPlain(caption, btn, true);
             } },
           { label:"Salin Naskah", onClick:function(btn){
-              copyPlain(scriptText, btn);
+              copyPlain(scriptText, btn, true);
             } },
           openToolAction("Edit di Video Cerita", "story"),
           { label:"Buat versi lain", onClick:function(){
@@ -7318,7 +7389,11 @@ safe("asisten beranda", function(){
     "bergerak pelan","geser kanan","geser kiri","geser diagonal",
     "berputar orbit","dolly","awan bergerak","bintang berkelip",
     "hujan","salju","kabut","petir","aurora","kelopak","ombak",
-    "cahaya bulan","sinar cahaya","efek"];
+    "cahaya bulan","sinar cahaya","efek","twinkling","pulsing",
+    "floating","particles","confetti","kaleidoscope","seamless loop",
+    "moving slowly","slow zoom","slide right","slide left","rain",
+    "snow","fog","lightning","petals","waves","moonlight",
+    "light rays","effect","stars","clouds","bubbles","sparkles"];
   function isEffectText(t){ return hasAny(t, EFFECT_WORDS); }
   function photoCommandOf(raw){
     var s = String(raw || "").trim();
@@ -7355,26 +7430,29 @@ safe("asisten beranda", function(){
     var genre = genreOf(t);
     var topic = topicOf(raw);
     var isQuestion = /\?/.test(raw) ||
-      /^\s*(apa|siapa|kapan|di mana|dimana|mengapa|kenapa|bagaimana|gimana|berapa|bisakah|bisa tidak|apakah|tolong jelaskan|jelaskan)\b/i
+      /^\s*(apa|siapa|kapan|di mana|dimana|mengapa|kenapa|bagaimana|gimana|berapa|bisakah|bisa tidak|apakah|tolong jelaskan|jelaskan|what|who|when|where|why|how|can you|could you|please explain|explain)\b/i
         .test(raw);
     var textObjectFirst =
-      /^\s*(tolong\s+)?(buatkan|buat|bikinkan|bikin|tuliskan|tulis|hasilkan|susun|kasih|beri|berikan)\s+(caption|naskah|prompt|ide|judul|hook|hashtag|metadata)\b/i
+      /^\s*(tolong\s+|please\s+)?(buatkan|buat|bikinkan|bikin|tuliskan|tulis|hasilkan|susun|kasih|beri|berikan|make|create|write|generate|give me)\s+(a\s+|an\s+)?(caption|naskah|script|prompt|ide|idea|ideas|judul|title|hook|hashtag|metadata)\b/i
         .test(raw);
     var isHowQuestion =
-      /^\s*(bagaimana|gimana|apa cara|kenapa|mengapa|apa itu|apa bedanya|apa maksudnya)\b/i
+      /^\s*(bagaimana|gimana|apa cara|kenapa|mengapa|apa itu|apa bedanya|apa maksudnya|how|why|what is|what's the difference)\b/i
         .test(raw);
     var wantsVideo = !!opts.forceVideo || (!textObjectFirst &&
       !isHowQuestion && (
       looksLikeStoryboard(raw) ||
-      /\b(buat|buatkan|bikin|bikinkan|generate|jadikan|render|hasilkan|ciptakan)\b[^.\n]{0,34}\b(video|animasi cerita|motion graphics?)\b/i
+      /\b(buat|buatkan|bikin|bikinkan|generate|jadikan|render|hasilkan|ciptakan|make|create)\b[^.\n]{0,34}\b(video|animasi cerita|motion graphics?)\b/i
         .test(raw) ||
       hasAny(t, ["video tentang","video cerita","jadikan video",
-        "langsung generate","generate sekarang","buat videonya"]) ||
+        "langsung generate","generate sekarang","buat videonya",
+        "video about","story video","turn into a video",
+        "generate now","make the video"]) ||
       (has(t, "video") && durationOf(raw, t) > 0 && words <= 16 &&
         !isQuestion)));
-    var wantsTextOutput = hasAny(t, ["naskah","caption","prompt",
-      "ide","judul","hook","hashtag","metadata"]) &&
-      !hasAny(t, ["jadikan video","langsung generate"]);
+    var wantsTextOutput = hasAny(t, ["naskah","script","caption","prompt",
+      "ide","idea","ideas","judul","title","hook","hashtag","metadata"]) &&
+      !hasAny(t, ["jadikan video","langsung generate",
+        "turn into a video","generate now"]);
 
     /* Lanjutan: ubah video sebelumnya */
     if (!opts.forceVideo && !opts.forcePhoto) {
@@ -7460,14 +7538,17 @@ safe("asisten beranda", function(){
         "converter","eps","ubah format"]) ||
       (hasAny(t, ["svg","png","jpg","jpeg"]) &&
        hasAny(t, ["ke eps","ke pdf","ke png","ke jpg","menjadi eps",
-         "menjadi pdf","jadi eps","jadi pdf"]));
+         "menjadi pdf","jadi eps","jadi pdf","to eps","to pdf",
+         "to png","to jpg","into eps","into pdf"]));
     var converterAction = converterMention && !isHowQuestion &&
       (words <= 7 || hasAny(t, ["konverter","konversi","convert",
         "converter","ubah","buka","jadikan","tolong","minta"]));
     var photoAction = !!opts.forcePhoto ||
-      (!isHowQuestion && hasAny(t, ["foto","gambar","photo"]) &&
+      (!isHowQuestion && hasAny(t, ["foto","gambar","photo","picture",
+         "image"]) &&
        (isEffectText(t) || hasAny(t, ["animasi","bergerak",
-         "jadi video","jadikan video","motion"]))) ||
+         "jadi video","jadikan video","motion","animation","moving",
+         "into a video"]))) ||
       (!isHowQuestion && isEffectText(t) && words <= 16 &&
        !wantsVideo && hasSelectedPhoto());
     var musicSetAction = hasAny(t, ["musik","audio","lagu","soundtrack",
@@ -7479,27 +7560,37 @@ safe("asisten beranda", function(){
     var creativeKindEarly = "";
     if (has(t, "caption")) creativeKindEarly = "caption";
     else if (hasAny(t, ["hashtag","tagar"])) creativeKindEarly = "hashtag";
-    else if (hasAny(t, ["hook","judul"])) creativeKindEarly = "hook";
-    else if (has(t, "ide")) creativeKindEarly = "ide";
+    else if (hasAny(t, ["hook","judul","title"])) creativeKindEarly = "hook";
+    else if (hasAny(t, ["ide","idea","ideas"])) creativeKindEarly = "ide";
     else if (has(t, "prompt")) creativeKindEarly = "prompt";
-    else if (hasAny(t, ["naskah","cerita","dongeng"]) &&
+    else if (hasAny(t, ["naskah","script","cerita","story","dongeng"]) &&
         hasAny(t, ["buatkan","buat","tuliskan","tulis","karang",
-          "ceritakan","bikinkan","bikin"])) creativeKindEarly = "naskah";
+          "ceritakan","bikinkan","bikin","make","create","write"]))
+      creativeKindEarly = "naskah";
     var creativeRequest = !!creativeKindEarly && !isHowQuestion &&
       (hasAny(t, ["buatkan","buat","bikinkan","bikin","tuliskan",
          "tulis","hasilkan","susun","kasih","beri","berikan","minta",
-         "tolong","karang","ceritakan"]) || words <= 6);
+         "tolong","karang","ceritakan","make","create","write",
+         "give","please"]) || words <= 6);
     var sceneAction = false;
     if (!wantsVideo && !creativeRequest && !isQuestion &&
         words >= 3 && words <= 40) {
       try {
+        var sceneProbe = (window.GF_I18N &&
+          GF_I18N.promptToIndonesian)
+          ? GF_I18N.promptToIndonesian(raw) : raw;
         sceneAction = typeof storySubjectDetect === "function" &&
-          !!storySubjectDetect(raw, {}) &&
+          !!storySubjectDetect(sceneProbe, {}) &&
           hasAny(t, ["di","pada","saat","dengan","bermain","berlari",
             "terbang","berenang","muncul","tiba","melintasi","hinggap",
             "menunggu","berputar","memasak","menyiram","menjala",
             "malam","pagi","siang","senja","hujan","taman","laut",
-            "gunung","kota","desa","hutan","sungai","pantai"]);
+            "gunung","kota","desa","hutan","sungai","pantai",
+            "in","on","at","with","playing","running","flying",
+            "swimming","appears","arrives","crossing","landing",
+            "waiting","spinning","cooking","watering","night",
+            "morning","midday","dusk","rain","garden","sea",
+            "mountain","city","village","forest","river","beach"]);
       } catch (err) {}
     }
     var explicitAction = wantsVideo || photoAction || converterAction ||
@@ -7714,7 +7805,7 @@ safe("asisten beranda", function(){
           copyText:metaText,
           actions:[
             { label:"Salin metadata", primary:true,
-              onClick:function(btn){ copyPlain(metaText, btn); } },
+              onClick:function(btn){ copyPlain(metaText, btn, true); } },
             openToolAction("Buka Microstock", "micro")
           ]
         };
@@ -7848,7 +7939,7 @@ safe("asisten beranda", function(){
               storyCap,
             copyText:storyCap,
             actions:[{ label:"Salin caption", primary:true,
-              onClick:function(btn){ copyPlain(storyCap, btn); } }]
+              onClick:function(btn){ copyPlain(storyCap, btn, true); } }]
           };
         }
       }
@@ -7860,7 +7951,7 @@ safe("asisten beranda", function(){
           copyText:S.story.generatedScript,
           actions:[{ label:"Salin naskah", primary:true,
             onClick:function(btn){
-              copyPlain(S.story.generatedScript, btn);
+              copyPlain(S.story.generatedScript, btn, true);
             } }]
         };
       }
@@ -7917,7 +8008,7 @@ safe("asisten beranda", function(){
           copyText:cap, foot:foot,
           actions:[
             { label:"Salin caption", primary:true,
-              onClick:function(btn){ copyPlain(cap, btn); } },
+              onClick:function(btn){ copyPlain(cap, btn, true); } },
             makeVideoAction("Buat videonya sekalian",
               "Buatkan video cerita tentang " +
               (subject || "senja di pantai") +
@@ -7932,14 +8023,14 @@ safe("asisten beranda", function(){
             "**:\n\n" + tags,
           copyText:tags, foot:foot,
           actions:[{ label:"Salin hashtag", primary:true,
-            onClick:function(btn){ copyPlain(tags, btn); } }]
+            onClick:function(btn){ copyPlain(tags, btn, true); } }]
         };
       }
       if (creativeKind === "hook") {
         var hooks = hooksLocal(subject, genre);
         return { text:hooks, copyText:hooks, foot:foot,
           actions:[{ label:"Salin semua", primary:true,
-            onClick:function(btn){ copyPlain(hooks, btn); } }] };
+            onClick:function(btn){ copyPlain(hooks, btn, true); } }] };
       }
       if (creativeKind === "ide") {
         var ideas = ideasLocal(subject, genre);
@@ -7949,7 +8040,7 @@ safe("asisten beranda", function(){
             sendAction("Buat video nomor 1",
               "Buat video nomor 1, durasi 15 detik"),
             { label:"Salin ide", onClick:function(btn){
-                copyPlain(ideas, btn);
+                copyPlain(ideas, btn, true);
               } }
           ] };
       }
@@ -7963,7 +8054,7 @@ safe("asisten beranda", function(){
             makeVideoAction("Generate video dari prompt ini",
               promptText, true),
             { label:"Salin prompt", onClick:function(btn){
-                copyPlain(promptText, btn);
+                copyPlain(promptText, btn, true);
               } }
           ]
         };
@@ -7982,10 +8073,10 @@ safe("asisten beranda", function(){
             makeVideoAction("Jadikan video sekarang", script.prompt,
               true),
             { label:"Salin naskah", onClick:function(btn){
-                copyPlain(script.text, btn);
+                copyPlain(script.text, btn, true);
               } },
             { label:"Salin caption", onClick:function(btn){
-                copyPlain(script.caption, btn);
+                copyPlain(script.caption, btn, true);
               } }
           ]
         };
@@ -8034,14 +8125,14 @@ safe("asisten beranda", function(){
     if (hasAny(t, ["jam berapa","pukul berapa"])) {
       var now = new Date();
       return { text:"Sekarang pukul **" +
-        now.toLocaleTimeString("id-ID",
+        now.toLocaleTimeString(window.GF_I18N && GF_I18N.lang === "en" ? "en-US" : "id-ID",
           { hour:"2-digit", minute:"2-digit" }) +
         "** waktu perangkatmu." };
     }
     if (hasAny(t, ["tanggal berapa","hari apa","hari ini tanggal"])) {
       var today = new Date();
       return { text:"Hari ini **" +
-        today.toLocaleDateString("id-ID",
+        today.toLocaleDateString(window.GF_I18N && GF_I18N.lang === "en" ? "en-US" : "id-ID",
           { weekday:"long", day:"numeric", month:"long",
             year:"numeric" }) + "**." };
     }
@@ -14156,7 +14247,22 @@ function storyParseOrGenerate(rawInput, styleChoice, variant){
   }
   var detected = storyDetectInputKind(rawInput);
   if (detected.kind === "prompt") {
-    return storyGenerateFromPerintah(rawInput, styleChoice, variant);
+    /* Prompt Inggris dinormalisasi untuk kamus lokal; naskah
+       jadi dan JSON storyboard tidak diubah. */
+    var promptForLocal = (typeof window !== "undefined" &&
+      window.GF_I18N && GF_I18N.promptToIndonesian)
+      ? GF_I18N.promptToIndonesian(rawInput) : rawInput;
+    var generated = storyGenerateFromPerintah(
+      promptForLocal, styleChoice, variant);
+    /* Naskah/caption/subtitle hasil generate lokal mengikuti
+       bahasa terpilih, kecuali prompt meminta Bahasa Indonesia. */
+    if (typeof window !== "undefined" && window.GF_I18N &&
+        GF_I18N.lang === "en" &&
+        !/bahasa indonesia|in indonesian/i.test(
+          String(rawInput || ""))) {
+      GF_I18N.translateStoryResult(generated);
+    }
+    return generated;
   }
   var parsed = parseStoryInput(detected.scriptText || rawInput, styleChoice);
   parsed.kind = "naskah";
@@ -14921,7 +15027,18 @@ function storyStoryboardTemplate(userPrompt, styleChoice, targetDuration){
     "- Larangan seperti tanpa manusia harus masuk forbidden dan tidak boleh muncul di narasi/visual.",
     "- Durasi total harus tepat " + (targetDuration || "sesuai prompt") +
       " detik. Buat " + sceneGuide + ".",
-    "- Narasi/subtitle Bahasa Indonesia, singkat, menyebut subjek, aksi, pendukung, latar, waktu/cuaca secara konsisten. Jangan membacakan prompt.",
+    (typeof window !== "undefined" && window.GF_I18N &&
+      GF_I18N.lang === "en"
+      ? "- Narration/subtitles, title, and caption in English " +
+        "(unless the user prompt explicitly asks for another " +
+        "language), short, naming the subject, action, " +
+        "supporting objects, setting, and time/weather " +
+        "consistently. Do not read the prompt aloud."
+      : "- Narasi/subtitle, judul, dan caption Bahasa Indonesia " +
+        "(kecuali prompt pengguna eksplisit meminta bahasa " +
+        "lain), singkat, menyebut subjek, aksi, pendukung, " +
+        "latar, waktu/cuaca secara konsisten. Jangan " +
+        "membacakan prompt."),
     "- Gaya visual pilihan pengguna: " + (styleChoice || "auto") + ".",
     "",
     "SKEMA JSON (ikuti nama field ini persis):",
@@ -14966,8 +15083,13 @@ function storyStoryboardTemplate(userPrompt, styleChoice, targetDuration){
 }
 
 function storyExampleScript(){
-  return STORY_EXAMPLE.title + "\n\n" +
+  var text = STORY_EXAMPLE.title + "\n\n" +
     STORY_EXAMPLE.scenes.map(function(cfg){ return cfg[0]; }).join("\n\n");
+  if (typeof window !== "undefined" && window.GF_I18N &&
+      GF_I18N.lang === "en") {
+    text = GF_I18N.translate(text);
+  }
+  return text;
 }
 function storyNarrationNote(){
   var mode = S.story.narrationMode || "music";
@@ -15631,12 +15753,18 @@ var STORY_EXAMPLE = {
   ]
 };
 function loadStoryExample(announce){
-  S.story.title = STORY_EXAMPLE.title;
+  var enExample = typeof window !== "undefined" && window.GF_I18N &&
+    GF_I18N.lang === "en";
+  S.story.title = enExample
+    ? GF_I18N.translate(STORY_EXAMPLE.title) : STORY_EXAMPLE.title;
   S.story.scenes = STORY_EXAMPLE.scenes.map(function(cfg, idx){
-    var sc = makeStoryScene(cfg[0], "sinematik", idx,
+    var sc = makeStoryScene(
+      enExample ? GF_I18N.translate(cfg[0]) : cfg[0],
+      "sinematik", idx,
       { setting:"mercusuar di tepi laut", role:"penjaga mercusuar",
         name:"Raka" });
-    sc.keyword = cfg[1];
+    sc.keyword = enExample
+      ? GF_I18N.translate(cfg[1]).toUpperCase() : cfg[1];
     sc.bg = cfg[2];
     sc.effect = storyDefaultEffect(cfg[2]);
     return sc;
@@ -21369,7 +21497,8 @@ function speakStoryFrom(index){
     refreshPlayBtn();
     drawFrame();
     var utter = new SpeechSynthesisUtterance(scenes[i].text);
-    utter.lang = "id-ID";
+    utter.lang = (typeof window !== "undefined" && window.GF_I18N &&
+      GF_I18N.lang === "en") ? "en-US" : "id-ID";
     utter.rate = clamp(Number(S.story.rate) || 1, 0.6, 1.5);
     var voice = pickStoryVoice();
     if (voice) utter.voice = voice;
@@ -22292,7 +22421,8 @@ function storyStandalonePlayer(){
     playing = true; btnPlay.textContent = "Jeda";
     data.scenes.forEach(function(sc, idx){
       var utter = new SpeechSynthesisUtterance(sc.text);
-      utter.lang = "id-ID";
+      utter.lang = (typeof window !== "undefined" && window.GF_I18N &&
+      GF_I18N.lang === "en") ? "en-US" : "id-ID";
       utter.onstart = function(){ time = starts[idx] + 0.01; };
       window.speechSynthesis.speak(utter);
     });
@@ -22679,8 +22809,12 @@ async function storyApiFetchTextOnce(provider, cfg, promptText, timeoutMs, opts)
   }
   var systemText = String(opts.system || (wantJson
     ? "Balas hanya JSON valid sesuai instruksi pengguna."
-    : "Kamu asisten AI GerakFoto. Jawab dalam Bahasa Indonesia " +
-      "yang ramah dan jelas."));
+    : (window.GF_I18N && GF_I18N.lang === "en"
+      ? "You are the GerakFoto AI assistant. Reply in friendly, " +
+        "clear English, unless the user writes in another " +
+        "language — then reply in the user's language."
+      : "Kamu asisten AI GerakFoto. Jawab dalam Bahasa Indonesia " +
+        "yang ramah dan jelas.")));
   var headers = { "Content-Type":"application/json" };
   var body;
   if (provider.kind === "gemini") {
@@ -25953,7 +26087,9 @@ function upsertHistory(data){
 function formatProjectDate(ts){
   if (!ts) return "";
   try {
-    return new Date(ts).toLocaleString("id-ID", {
+    return new Date(ts).toLocaleString(
+      (typeof window !== "undefined" && window.GF_I18N &&
+        GF_I18N.lang === "en") ? "en-US" : "id-ID", {
       day:"numeric", month:"short", year:"numeric",
       hour:"2-digit", minute:"2-digit"
     });
@@ -28554,6 +28690,1390 @@ if (serviceWorker) {
   }).catch(function(){ /* editor tetap berjalan tanpa SW */ });
 }
 updateUI();
+})();
+</script>
+<!-- ===== Pilihan bahasa ID | EN =====
+     Bahasa Indonesia bawaan; pilihan tersimpan lokal.
+     Mode EN menerjemahkan UI, status/error/progres,
+     placeholder, dan aria-label di lapisan tampilan
+     (kamus persis + pola + frasa + kata), tanpa mengubah
+     isi proyek/prompt pengguna, nama model/file, atau
+     kunci API. Chat AI dan naskah hasil generate
+     mengikuti bahasa terpilih lewat GF_I18N. -->
+<script>
+(function(){
+  var DICT = {"Buatkan naskah horor tentang penjaga kos":"Write a horror script about a boarding-house caretaker","Beri efek zoom pelan dan bintang berkelip pada foto":"Give the photo a slow zoom effect and twinkling stars","Buatkan caption video senja di pantai":"Write a caption for a sunset video at the beach","Bagaimana cara pakai aplikasi ini?":"How do I use this app?","Buatkan video pelangi 10 detik":"Make a 10-second rainbow video","(misalnya “Buatkan video cerita horor tentang penjaga kos, durasi 60 detik, narasi dan subtitle, plot twist…”),": "(for example “Make a horror story video about a boarding-house caretaker, 60 seconds, narration and subtitles, plot twist…”),", "+ Percakapan baru": "+ New conversation", "+ Tambah Adegan": "+ Add Scene", ", atau": ", or", ", bercakaplah bebas seperti chat AI: dengan kunci AI gratis milikmu terhubung, asisten mengingat konteks (nama, topik, keputusan) dan menjawab pertanyaan apa pun secara mengalir; tanpa kunci, Mode lokal terbatas hanya menjalankan fungsi aplikasi. Minta video cerita/efek foto/naskah/caption/ide tetap dieksekusi langsung di thread, dan lanjutan seperti “ganti jadi malam” juga dipahami. Status model/mode tampil kecil di Beranda; riwayat percakapan tersimpan lokal dan bisa dilanjutkan atau dihapus.": ", chat freely like an AI chat: with your own free AI key connected, the assistant remembers context (name, topic, decisions) and answers any question fluidly; without a key, Limited local mode only runs app features. Ask for a story video/photo effect/script/caption/idea and it is executed right in the thread, and follow-ups like “make it night” are understood too. Model/mode status shows small on Home; conversation history is stored locally and can be continued or deleted.", ", tempel ke AI pilihanmu, lalu tempel hasil JSON storyboard-nya kembali ke kolom Story Motion yang sama. Renderer mengikuti JSON persis: subjek utama besar, aksi, atribut, latar, waktu/cuaca, pendukung, larangan, durasi tepat, tanpa objek stok/garis cahaya tak diminta.": ", paste it into your chosen AI, then paste the storyboard JSON result back into the same Story Motion box. The renderer follows the JSON exactly: large main subject, action, attributes, setting, time/weather, supporting objects, forbidden items, exact duration, no unrequested stock objects/light streaks.", ". Aplikasi membuat adegan visual animasi (latar, tokoh/subjek bergerak, objek penting, kamera, efek, subtitle) lalu": ". The app creates animated visual scenes (setting, moving character/subject, important objects, camera, effects, subtitles) and then", ". Kode CSS/requestAnimationFrame tanpa fungsi itu tetap tampil di pratinjau, tetapi tidak bisa diekspor frame-by-frame. Jangan meniru persis karya kompetitor; periksa aturan label konten AI di platform tujuan.": ". CSS/requestAnimationFrame code without that function still shows in preview, but cannot be exported frame by frame. Do not copy a competitor’s work exactly; check the AI-content labeling rules of the destination platform.", "0,0 / 8 dtk": "0.0 / 8 sec", "0,5 detik": "0.5 seconds", "1 detik": "1 second", "1 · Pilih File SVG / PNG / JPG": "1 · Choose an SVG / PNG / JPG File", "10 dtk": "10 sec", "1080p": "1080p", "1080p — dapat crash di HP": "1080p — may crash on phones", "1440p": "1440p", "1440p — berat, dapat crash di HP": "1440p — heavy, may crash on phones", "15 dtk": "15 sec", "16:9 — YouTube": "16:9 — YouTube", "2 detik": "2 seconds", "2 · Format Hasil": "2 · Output Format", "24 fps": "24 fps", "24 fps — Mode Aman HP": "24 fps — Phone Safe Mode", "3 · Ukuran Hasil": "3 · Output Size", "30 fps": "30 fps", "4 dtk": "4 sec", "4 · Unduh EPS": "4 · Download EPS", "4K": "4K", "4K — sangat berat, dapat crash di HP": "4K — very heavy, may crash on phones", "6 dtk": "6 sec", "60 fps": "60 fps", "60 fps — dapat crash di HP": "60 fps — may crash on phones", "7 template teks, gambar & logo siap edit": "7 text, image & logo templates ready to edit", "720p": "720p", "720p — Mode Aman HP (disarankan)": "720p — Phone Safe Mode (recommended)", "8 dtk": "8 sec", "8 latar generik loop mulus + judul/deskripsi/kata kunci": "8 seamless-loop generic backgrounds + title/description/keywords", "8 latar generik loop mulus + metadata siap salin": "8 seamless-loop generic backgrounds + copy-ready metadata", "9:16 — Shorts/Reels/TikTok": "9:16 — Shorts/Reels/TikTok", ": prompt video cerita yang kamu Generate dikirim ke penyedia API pilihanmu untuk dibuatkan storyboard JSON, dan pesan percakapanmu dengan asisten AI di Beranda (beserta riwayat konteks percakapan ini) juga dikirim ke penyedia aktif pertama untuk dijawab mengalir, dengan fallback ke penyedia berikutnya bila kuota habis/error. Tanpa kunci AI aktif, Beranda berada di Mode lokal terbatas: hanya fungsi aplikasi yang berjalan lokal, dan kartu setup inline membantumu menghubungkan satu kunci AI gratis milikmu (ditempel langsung di aplikasi, jangan lewat chat) untuk bercakap bebas. Kunci API hanya disimpan lokal di browser perangkat ini, tidak ditampilkan penuh setelah disimpan, dan tidak masuk proyek, riwayat, checkpoint, ekspor, atau HTML Story.": ": the story video prompt you Generate is sent to your chosen API provider to create a storyboard JSON, and your conversation messages with the AI assistant on Home (along with this conversation’s context history) are also sent to the first active provider to be answered in a stream, falling back to the next provider if quota runs out or an error occurs. Without an active AI key, Home is in Limited local mode: only app features run locally, and the inline setup card helps you connect one free AI key of your own (pasted directly in the app, never via chat) to chat freely. The API key is only stored locally in this device’s browser, is not shown in full after saving, and never enters projects, history, checkpoints, exports, or Story HTML.", "<canvas>": "<canvas>", "API AI Sendiri": "Your Own AI API", "API AI Sendiri (Opsional)": "Your Own AI API (Optional)", "AREA AMAN": "SAFE AREA", "Abaikan Checkpoint": "Ignore Checkpoint", "Ada teks judul singkat": "Has a short title text", "Aksen 1": "Accent 1", "Aksen 2": "Accent 2", "Alam": "Nature", "Android (Chrome)": "Android (Chrome)", "Angka biner jatuh ala matriks": "Falling binary numbers, matrix style", "Animasi Teks Besar": "Big Text Animation", "Animasi masuk": "Entrance animation", "Animasi masuk teks": "Text entrance animation", "Apakah foto saya dikirim ke internet?": "Is my photo sent to the internet?", "Apakah suara narasi ikut terekspor?": "Does the narration voice get exported?", "Area Aman": "Safe Area", "Asisten GerakFoto": "GerakFoto Assistant", "Atas": "Top", "Atau pilih foto atau contoh siap coba di Foto Motion.": "Or pick a photo or a ready-to-try example in Photo Motion.", "Atur skala, format, FPS, dan durasi.": "Set the scale, format, FPS, and duration.", "Audio & Musik": "Audio & Music", "Audio hasil video": "Video result audio", "BUAT VIDEO YANG BERGERAK": "MAKE A MOVING VIDEO", "Badai Petir": "Thunderstorm", "Badge, judul besar, tombol CTA": "Badge, big title, CTA button", "Bagaimana agar teks tidak tertutup tombol media sosial?": "How do I keep text from being covered by social media buttons?", "Bagaimana cara memakai API AI Sendiri di Story Motion?": "How do I use Your Own AI API in Story Motion?", "Bagaimana cara membuat video cerita Story Motion?": "How do I make a Story Motion story video?", "Bagikan": "Share", "Bantuan": "Help", "Bar nama untuk video & live": "Name bar for videos & live streams", "Batalkan": "Cancel", "Batalkan Render": "Cancel Render", "Batas kemampuan": "Capability limits", "Bawah": "Bottom", "Bawah Laut": "Underwater", "Bayangan lembut": "Soft shadow", "Belum ada audio narasi unggahan. Hasil bawaan: Video + Musik.": "No uploaded narration audio yet. Default result: Video + Music.", "Belum ada file. Ketuk tombol di atas, atau pakai contoh logo untuk mencoba.": "No file yet. Tap the button above, or use the sample logo to try it.", "Belum punya foto? Coba contoh siap pakai:": "No photo yet? Try a ready-made example:", "Bentuk Geometris": "Geometric Shapes", "Beranda": "Home", "Beranda — asisten AI GerakFoto": "Home — GerakFoto AI assistant", "Bokeh emas melayang, loop mulus": "Floating golden bokeh, seamless loop", "Buat & Unduh Video": "Create & Download Video", "Buat Ulang Metadata": "Regenerate Metadata", "Buat Ulang Prompt Otomatis": "Regenerate Auto Prompt", "Buat Versi Cerita Lain dari Prompt Ini": "Make Another Story Version from This Prompt", "Buat baru": "Create new", "Buat baru — pilih tool": "Create new — choose a tool", "Buat video pelangi 10 detik": "Make a 10-second rainbow video", "Buat video pertamamu dalam 3 langkah": "Make your first video in 3 steps", "Buka": "Open", "Buka Simpanan": "Open Saved Project", "Buka halaman aplikasi di Chrome atau Edge.": "Open the app page in Chrome or Edge.", "Buka halaman aplikasi di Safari.": "Open the app page in Safari.", "Buka panel": "Open the panel", "Bulan & bintang": "Moon & stars", "Bulat Ramah": "Friendly Rounded", "CTA / badge": "CTA / badge", "CTA atau badge": "CTA or badge", "Caption pintar": "Smart caption", "Caption siap salin (bisa diedit)": "Copy-ready caption (editable)", "Caption video senja": "Caption for a sunset video", "Cara cepat memakai aplikasi": "Quick way to use the app", "Cara foto mengisi format": "How the photo fills the format", "Cara memakai": "How to use", "Cara memakai, batas kemampuan, lisensi musik, dan FAQ": "How to use, capability limits, music license, and FAQ", "Cara pakai aplikasi": "How to use the app", "Cara tanpa kunci: salin prompt storyboard, tempel ke AI gratis pilihanmu, lalu tempel hasil JSON-nya kembali ke kolom Story Motion di atas dan tekan Generate.": "No-key way: copy the storyboard prompt, paste it into your chosen free AI, then paste the JSON result back into the Story Motion box above and press Generate.", "Ceria": "Cheerful", "Ceria Konfeti": "Cheerful Confetti", "Cerita": "Story", "Cincin Cahaya": "Light Ring", "Cincin berputar, logo & nama brand": "Spinning ring, logo & brand name", "Clear": "Clear", "Coba Lagi": "Try Again", "Coba Mode Aman 720p": "Try Safe Mode 720p", "Contoh Naskah": "Sample Script", "Contoh Prompt": "Sample Prompt", "Contoh perintah lain untuk inspirasi": "More sample commands for inspiration", "Contoh siap coba": "Ready-to-try examples", "Contoh: Promo Produk Agustus": "Example: August Product Promo", "Contoh: Promo Spesial Hari Ini": "Example: Special Promo Today", "Contoh: awan bergerak perlahan, bintang berkelip, cahaya bulan berdenyut, zoom pelan, loop mulus.": "Example: clouds drifting slowly, twinkling stars, pulsing moonlight, slow zoom, seamless loop.", "Countdown": "Countdown", "Cyberpunk": "Cyberpunk", "Daftar adegan cerita": "Story scene list", "Daftar penyedia API AI": "AI API provider list", "Desain & Konverter": "Design & Converter", "Desain — Teks, Warna & Gaya": "Design — Text, Color & Style", "Deskripsi": "Description", "Deskripsi microstock": "Microstock description", "Di": "In", "Durasi": "Duration", "Durasi render": "Render duration", "Durasi video": "Video duration", "EPS": "EPS", "Edit Adegan (Opsional)": "Edit Scenes (Optional)", "Editor Motion Graphics": "Motion Graphics Editor", "Editor Motion Graphics membantu membuat video animasi dari foto, video cerita Story Motion, template, kode HTML, dan aset microstock langsung dari browser. Versi aplikasi: 1.5.0.": "Motion Graphics Editor helps you make animated videos from photos, Story Motion story videos, templates, HTML code, and microstock assets right from the browser. App version: 1.5.0.", "Efek foto zoom + bintang": "Photo effect: slow zoom + stars", "Efeknya motion graphics 2D dari foto: gerakan kamera, cahaya, partikel, dan warna. Tokoh atau objek di dalam foto tidak bergerak seperti video AI, jadi perintah bebas diterjemahkan ke efek 2D yang tersedia.": "The effect is 2D motion graphics from a photo: camera movement, light, particles, and color. People or objects inside the photo do not move like AI video, so free-form commands are translated into the available 2D effects.", "Ekspor JSON": "Export JSON", "Ekspor Video": "Export Video", "FPS": "FPS", "FPS hasil": "Output FPS", "Fade": "Fade", "Fade in/out": "Fade in/out", "Fade — memudar masuk": "Fade — fades in", "Fantasi": "Fantasy", "Fantasi Magis": "Magic Fantasy", "File musik dapat besar dan berlisensi, jadi tidak ditanam otomatis. Musik bawaan synth ikut dibuat ulang di file HTML; musik unggahan perlu ditambahkan kembali secara manual.": "Music files can be large and licensed, so they are not embedded automatically. Built-in synth music is recreated inside the HTML file; uploaded music must be added back manually.", "Fitur Lanjutan": "Advanced Features", "Fitur Lanjutan — pilih tool": "Advanced Features — choose a tool", "Fitur lanjutan": "Advanced features", "Fokus horizontal": "Horizontal focus", "Fokus vertikal": "Vertical focus", "Font": "Font", "Format Video": "Video Format", "Format bergantung pada dukungan browser. Aplikasi memilih MP4 bila tersedia; bila tidak, WebM dipakai agar ekspor tetap berhasil. Coba Chrome atau Edge terbaru untuk peluang MP4 lebih besar.": "The format depends on browser support. The app picks MP4 when available; otherwise WebM is used so the export still succeeds. Try the latest Chrome or Edge for a better chance of MP4.", "Format file video": "Video file format", "Format hasil": "Output format", "Format hasil konversi": "Conversion output format", "Foto": "Photo", "Foto + Perintah": "Photo + Command", "Foto + perintah animasi": "Photo + animation command", "Foto Motion": "Photo Motion", "Foto aslimu tertanam langsung di dalam kode beserta efek aktif saat ini — tanpa perlu Gemini/Claude. Kode selalu dibuat dari prompt, skala, format, FPS, durasi, musik bawaan, teks/logo, dan posisi foto terbaru saat tombol diketuk, dan bisa ditempel kembali ke Fitur Lanjutan → Paste Kode HTML.": "Your original photo is embedded directly in the code along with the currently active effects — no Gemini/Claude needed. The code is always generated from the latest prompt, scale, format, FPS, duration, built-in music, text/logo, and photo position when the button is tapped, and can be pasted back into Advanced Features → Paste HTML Code.", "Foto dan musikmu tetap diproses di perangkat ini. Mau video cerita? Ketuk": "Your photo and music stay processed on this device. Want a story video? Tap", "Foto jadi video animasi": "Photo becomes an animated video", "Foto, logo, musik, naskah cerita, audio narasi, kode, dan file desain diproses lokal di perangkat ini. Aplikasi tidak mengunggah file tersebut ke server. Riwayat proyek dan riwayat percakapan Beranda disimpan di penyimpanan browser perangkat ini; riwayat proyek dapat dihapus dari menu Proyek, riwayat percakapan dari tombol Hapus / Percakapan baru di Beranda. Pengecualian hanya bila kamu sendiri mengaktifkan": "Photos, logos, music, story scripts, narration audio, code, and design files are processed locally on this device. The app does not upload those files to a server. Project history and Home conversation history are stored in this device’s browser storage; project history can be deleted from the Projects menu, conversation history from the Delete / New conversation buttons on Home. The only exception is when you yourself enable", "Ganti Gambar": "Replace Image", "Garis gelombang bercahaya mengalir": "Flowing glowing wave lines", "Gaya teks": "Text style", "Gaya visual": "Visual style", "Gelombang Neon": "Neon Waves", "Gelombang cincin cahaya memancar": "Radiating light ring waves", "Gemini, Groq, OpenRouter, OpenAI/GPT, Claude, atau endpoint kustom — bergantian bila kuota habis. Tanpa API, kamus lokal tetap bekerja.": "Gemini, Groq, OpenRouter, OpenAI/GPT, Claude, or a custom endpoint — alternating when quota runs out. Without an API, the local dictionary still works.", "Generate Video Cerita": "Generate Story Video", "Generator Kode HTML": "HTML Code Generator", "Geser fokus bila wajah atau produk terpotong. Area aman bisa dinyalakan di penampil hasil setelah video digenerate.": "Drag the focus if a face or product is cut off. The safe area can be turned on in the result player after the video is generated.", "Glitch — distorsi digital": "Glitch — digital distortion", "Gradasi lembut & lengkung berputar": "Soft gradient & rotating curves", "Grid, partikel & teks bercahaya": "Grid, particles & glowing text", "Gunakan API AI Sendiri": "Use Your Own AI API", "Gunakan API AI Sendiri (Generate prompt + asisten Beranda)": "Use Your Own AI API (Generate prompts + Home assistant)", "Hapus": "Delete", "Hapus Audio Narasi": "Delete Narration Audio", "Hapus Gambar": "Delete Image", "Hapus Logo": "Delete Logo", "Hapus Simpanan": "Delete Saved Project", "Hapus riwayat percakapan": "Delete conversation history", "Hapus teks": "Clear text", "Hasil ceritamu siap": "Your story result is ready", "Hemat untuk HP": "Phone-friendly", "Hitam": "Black", "Hitung mundur besar & berdenyut": "Big pulsing countdown", "Horor": "Horror", "Hubungkan AI gratis": "Connect free AI", "Hubungkan AI gratis / Ganti API Key": "Connect free AI / Change API Key", "Hubungkan AI gratis — masukkan kunci API AI": "Connect free AI — enter your AI API key", "Hujan Digital": "Digital Rain", "Impor JSON": "Import JSON", "Ini motion graphics 2D, bukan AI generatif. Aplikasi menggerakkan kamera, cahaya, partikel, warna, teks, dan lapisan di atas foto; orang atau objek di dalam foto tidak bergerak realistis seperti video AI. Penerimaan aset microstock tidak dijamin oleh aplikasi.": "This is 2D motion graphics, not generative AI. The app moves the camera, light, particles, color, text, and layers over the photo; people or objects inside the photo do not move realistically like AI video. Microstock asset acceptance is not guaranteed by the app.", "Inilah naskah yang ditampilkan sebagai subtitle (dan dibacakan hanya pada mode Pratinjau Suara Perangkat). Edit bila mau, lalu ketuk Perbarui Video untuk merender ulang file videonya.": "This is the script shown as subtitles (and read aloud only in Device Voice Preview mode). Edit if you like, then tap Update Video to re-render the video file.", "Instal Aplikasi": "Install App", "Instal aplikasi": "Install app", "Instal sebagai Aplikasi": "Install as App", "Intensitas partikel & grid": "Particle & grid intensity", "Intensitas partikel dan grid": "Particle and grid intensity", "Isi Layar — crop seperlunya": "Fill Screen — crop as needed", "Isi layar, tampil utuh, dan titik fokus": "Fill screen, show whole, and focus point", "Isi teks template, preset warna, font, animasi": "Template text content, color presets, font, animation", "Isi teks template, preset warna, font, animasi, durasi": "Template text content, color presets, font, animation, duration", "JPG": "JPG", "JSON storyboard": "Storyboard JSON", "Jangan tutup halaman ini. Render berjalan sepanjang durasi cerita.": "Do not close this page. The render runs for the full story duration.", "Jaringan Teknologi": "Tech Network", "Jeda": "Pause", "Judul (Inggris)": "Title (English)", "Judul cerita": "Story title", "Judul microstock": "Microstock title", "Judul terdeteksi otomatis dari naskah": "Title auto-detected from the script", "Judul, adegan, latar, efek, suara, dan ukuran hasil — hanya bila ingin mengubah hasil otomatis": "Title, scenes, setting, effects, voice, and output size — only if you want to change the automatic result", "Judul, watermark, atau logo brand di atas video": "Title, watermark, or brand logo over the video", "Kaleidoskop": "Kaleidoscope", "Kanan atas": "Top right", "Kanan bawah": "Bottom right", "Kata kunci (30)": "Keywords (30)", "Kata kunci microstock": "Microstock keywords", "Kata per kata, penuh layar": "Word by word, full screen", "Kecepatan": "Speed", "Kecepatan animasi": "Animation speed", "Kecepatan microstock": "Microstock speed", "Kecepatan suara": "Voice speed", "Kemajuan membuat video": "Video creation progress", "Kemajuan render video cerita": "Story video render progress", "Kembali ke Foto": "Back to Photo", "Kepadatan": "Density", "Kepadatan microstock": "Microstock density", "Kerangka hook–twist": "Hook–twist structure", "Ketuk Buat & Unduh Video.": "Tap Create & Download Video.", "Ketuk Cerita di toolbar kiri, lalu tempel salah satu dari tiga hal ke satu kolom yang tersedia:": "Tap Story in the left toolbar, then paste one of three things into the single box provided:", "Ketuk menu": "Tap the menu", "Ketuk template untuk memakainya di pratinjau. Foto dari Foto Motion tampil sebagai layer gambar/logo. Teks yang sudah kamu edit tidak tertimpa saat ganti template.": "Tap a template to use it in the preview. The photo from Photo Motion appears as the image/logo layer. Text you have edited is not overwritten when switching templates.", "Ketuk template untuk memakainya di pratinjau. Tanpa teks, logo, atau merek. Penerimaan di platform microstock tidak dijamin — periksa syarat codec/resolusi dan kebijakan label AI platform tujuan.": "Tap a template to use it in the preview. No text, logo, or brand. Acceptance on microstock platforms is not guaranteed — check the destination platform’s codec/resolution requirements and AI labeling policy.", "Ketuk tombol": "Tap the button", "Ketuk untuk memilih foto dari HP atau komputer": "Tap to choose a photo from your phone or computer", "Kiri atas": "Top left", "Kiri bawah": "Bottom left", "Kirim pesan": "Send message", "Kirim pesan ke asisten GerakFoto": "Send a message to the GerakFoto assistant", "Klik ikon instal di ujung kanan kolom alamat, atau menu browser →": "Click the install icon at the right end of the address bar, or browser menu →", "Kode HTML animasi": "HTML animation code", "Kode HTML mandiri dari foto dan efek aktif": "Standalone HTML code from the photo and active effects", "Komputer (Chrome / Edge)": "Computer (Chrome / Edge)", "Konfeti Perayaan": "Celebration Confetti", "Konfeti warna-warni berjatuhan": "Colorful falling confetti", "Kontras teks otomatis": "Automatic text contrast", "Kontrol penampil video": "Video player controls", "Konverter File Desain": "Design File Converter", "Konverter SVG ke EPS": "SVG to EPS converter", "Kosongkan": "Clear", "Kotak gelap": "Dark box", "Kualitas file": "File quality", "Kutipan elegan dengan atribusi": "Elegant quote with attribution", "Lanjutan": "Advanced", "Lanjutkan Mode Aman 720p": "Continue in Safe Mode 720p", "Latar": "Background", "Latar Abstrak": "Abstract Background", "Latar Neon / Partikel": "Neon / Particle Background", "Latar pratinjau dan hasil": "Preview and result background", "Latar transparan": "Transparent background", "Latar transparan (eksperimental, WebM VP9; untuk template/microstock/kode)": "Transparent background (experimental, WebM VP9; for templates/microstock/code)", "Layar Penuh": "Full Screen", "Lebar 1000 px (750 pt)": "Width 1000 px (750 pt)", "Lebar 2000 px (1500 pt)": "Width 2000 px (1500 pt)", "Lebar 4000 px (3000 pt)": "Width 4000 px (3000 pt)", "Lembut (fade)": "Soft (fade)", "Lengkap": "Complete", "Lo-fi": "Lo-fi", "Logo / brand": "Logo / brand", "Logo Reveal": "Logo Reveal", "Loop mulus": "Seamless loop", "Loop mulus (frame akhir menyambung ke awal)": "Seamless loop (last frame connects to the first)", "Lower Third": "Lower Third", "Lower third": "Lower third", "Lucu": "Funny", "MP4": "MP4", "Malam": "Night", "Meluncur naik": "Slide up", "Memeriksa renderAtTime, canvas, referensi eksternal, keamanan, dan penyebab umum gagal render — langsung di perangkat.": "Checks renderAtTime, canvas, external references, security, and common render-failure causes — right on the device.", "Mengapa hasil saya WebM, bukan MP4?": "Why is my result WebM, not MP4?", "Mengapa musik unggahan tidak ada di file HTML?": "Why is my uploaded music not in the HTML file?", "Mengapa render bisa crash atau aplikasi tertutup?": "Why can rendering crash or close the app?", "Mengedit adegan di sini tidak mengubah kolom naskah di atas. Bila kamu menekan Generate lagi, aplikasi membaca kolom naskah dari awal.": "Editing scenes here does not change the script box above. If you press Generate again, the app reads the script box from the start.", "Merender file video…": "Rendering video file…", "Mesin tik": "Typewriter", "Metadata lebih relevan": "More relevant metadata", "Mewah Emas": "Golden Luxury", "Microstock": "Microstock", "Microstock & Metadata": "Microstock & Metadata", "Mode Aman HP aktif: 720×1280 • 24 fps • bitrate hemat. Render cerita panjang jauh lebih ringan dan tidak mudah crash. Kualitas lebih tinggi bisa dipilih di Edit Adegan (Opsional), tetapi 1080p/1440p/4K dan 60 fps dapat crash di HP.": "Phone Safe Mode active: 720×1280 • 24 fps • economical bitrate. Long story renders are much lighter and less likely to crash. Higher quality can be chosen in Edit Scenes (Optional), but 1080p/1440p/4K and 60 fps may crash on phones.", "Mode Aman HP: 720p • 24 fps. Pilihan 1080p/1440p/4K dan 60 fps tetap tersedia, tetapi dapat crash di HP terutama untuk cerita panjang. Bila perangkat terdeteksi lemah/memori rendah, render otomatis diturunkan ke Mode Aman.": "Phone Safe Mode: 720p • 24 fps. 1080p/1440p/4K and 60 fps options remain available, but may crash on phones, especially for long stories. If the device is detected as weak/low-memory, rendering is automatically lowered to Safe Mode.", "Mode Lengkap berisi panduan komentar untuk diedit. Mode Ringkas membuang komentar dan mengecilkan foto tertanam agar file lebih ringan.": "Complete mode includes guidance comments to edit. Compact mode removes comments and shrinks the embedded photo so the file is lighter.", "Mode aktif:": "Active mode:", "Mode kode HTML": "HTML code mode", "Mode lokal terbatas — hubungkan kunci AI gratis untuk bercakap bebas": "Limited local mode — connect a free AI key to chat freely", "Mono Terminal": "Mono Terminal", "Muat Contoh": "Load Example", "Mulai dari awal": "Start from scratch", "Musik": "Music", "Musik Otomatis": "Auto Music", "Musik Saya": "My Music", "Musik Tenang, Ceria, Sinematik, dan Lo-fi dihasilkan secara prosedural di perangkat dan boleh dipakai untuk video yang kamu buat dengan aplikasi ini. Musik yang kamu unggah tetap menjadi tanggung jawab lisensimu.": "Calm, Cheerful, Cinematic, and Lo-fi music is generated procedurally on the device and may be used for videos you make with this app. Music you upload remains your licensing responsibility.", "Musik bawaan": "Built-in music", "Musik bawaan atau musikmu sendiri": "Built-in music or your own music", "Musik bawaan bebas lisensi atau musikmu sendiri": "License-free built-in music or your own music", "Musik latar": "Background music", "Musik latar untuk video": "Background music for the video", "Musik sesuai suasana": "Music matching the mood", "Musik yang cocok": "Matching music", "Nama proyek": "Project name", "Narasi & musik lanjutan": "Advanced narration & music", "Naskah hasil generate (bisa diedit)": "Generated script (editable)", "Naskah horor penjaga kos": "Horror script: boarding-house caretaker", "Navigasi utama GerakFoto": "GerakFoto main navigation", "Otomatis": "Automatic", "Otomatis (Bahasa Indonesia bila ada)": "Automatic (Indonesian if available)", "Otomatis (MP4 bila didukung)": "Automatic (MP4 if supported)", "Outline tegas": "Bold outline", "PDF": "PDF", "PNG": "PNG", "Pakai Contoh Logo SVG": "Use Sample SVG Logo", "Partikel Emas": "Golden Particles", "Pasang editor di layar utama, bisa dipakai offline": "Install the editor on your home screen, usable offline", "Paste Kode HTML": "Paste HTML Code", "Paste dari Clipboard": "Paste from Clipboard", "Pembuat prompt — tema animasi": "Prompt builder — animation theme", "Perbaiki otomatis": "Fix automatically", "Perbarui & Render Ulang Video": "Update & Re-render Video", "Perbarui Prompt": "Update Prompt", "Periksa file": "Check file", "Periksa kode": "Check code", "Periksa pratinjau, lalu buat dan unduh video.": "Check the preview, then create and download the video.", "Periksa ukuran & optimasi": "Check size & optimization", "Peringatan konversi": "Conversion warning", "Perintah Animasi": "Animation Command", "Pertanyaan umum": "Frequently asked questions", "Pilih": "Choose", "Pilih Foto": "Choose Photo", "Pilih file dulu. Skill akan mendeteksi vektor/raster, teks belum outline, filter/mask, lalu menyarankan format, ukuran, dan latar terbaik.": "Choose a file first. The skill will detect vector/raster, un-outlined text, filters/masks, then suggest the best format, size, and background.", "Pilih foto": "Choose photo", "Pilih foto atau mode cerita, lalu ketuk tombol ini untuk musik yang sesuai suasana.": "Choose a photo or story mode, then tap this button for mood-matching music.", "Pilih foto yang akan dijadikan video": "Choose the photo to turn into a video", "Pilih gaya animasi": "Choose an animation style", "Pilih gaya prompt otomatis atau tulis perintah sendiri.": "Choose an auto-prompt style or write your own command.", "Pilih mode pembuatan video": "Choose the video creation mode", "Pilihan audio di atas:": "Audio choice above:", "Pilihan gaya dari foto ini — ketuk untuk mencoba:": "Style choices from this photo — tap to try:", "Pilihan musik": "Music choice", "Poligon berputar & berdenyut": "Rotating & pulsing polygons", "Posisi Foto": "Photo Position", "Posisi aman otomatis": "Automatic safe position", "Posisi gambar horizontal": "Horizontal image position", "Posisi gambar vertikal": "Vertical image position", "Posisi logo": "Logo position", "Posisi teks": "Text position", "Posisi waktu animasi": "Animation time position", "Posisi waktu pratinjau": "Preview time position", "Posisi waktu preview kode": "Code preview time position", "Pratinjau & latar": "Preview & background", "Pratinjau Suara Perangkat": "Device Voice Preview", "Pratinjau animasi": "Animation preview", "Pratinjau file desain": "Design file preview", "Pratinjau kode HTML": "HTML code preview", "Preset 16:9 • 4K • 30fps": "Preset 16:9 • 4K • 30fps", "Preset 9:16 • 1080×1920 • 30fps": "Preset 9:16 • 1080×1920 • 30fps", "Preset warna": "Color presets", "Privasi": "Privacy", "Produk": "Product", "Promo produk": "Product promo", "Promosi Produk": "Product Promotion", "Promosi elegan": "Elegant promotion", "Prompt lebih detail": "More detailed prompt", "Prompt siap salin": "Copy-ready prompt", "Prompt siap salin untuk Gemini / AI lain": "Copy-ready prompt for Gemini / other AI", "Prompt video cerita dikirim ke penyedia aktif sesuai urutan di bawah untuk dibuatkan storyboard JSON, dan pesan chat asisten di Beranda juga dikirim ke penyedia yang sama untuk dijawab. Naskah jadi dan JSON storyboard yang ditempel langsung diproses lokal tanpa API. Kunci tetap lokal dan tidak ditampilkan.": "Story video prompts are sent to the active provider in the order below to create a storyboard JSON, and Home assistant chat messages are also sent to the same provider to be answered. Finished scripts and pasted storyboard JSON are processed locally without an API. Keys stay local and are never shown.", "Prompt/naskah dan adeganmu tersimpan sebagai checkpoint sebelum render, jadi tidak hilang. Lanjutkan dengan Mode Aman 720p agar tidak crash lagi.": "Your prompt/script and scenes are saved as a checkpoint before rendering, so they are not lost. Continue with Safe Mode 720p so it does not crash again.", "Proyek": "Projects", "Proyek & Ekspor Lain": "Projects & Other Exports", "Proyek Baru": "New Project", "Proyek Story Motion tersimpan otomatis di riwayat lokal (toolbar Proyek).": "Story Motion projects are saved automatically in local history (Projects toolbar).", "Proyek terakhir tersimpan otomatis di browser perangkat ini setelah kamu mulai mengedit. Riwayat menyimpan beberapa proyek lokal; foto dapat dikompres agar muat. Untuk pindah perangkat, pakai Ekspor/Impor JSON. Musik unggahan tidak ikut tersimpan dan perlu dipilih lagi setelah proyek dibuka.": "Your latest project is saved automatically in this device’s browser after you start editing. History stores several local projects; photos may be compressed to fit. To move devices, use Export/Import JSON. Uploaded music is not saved and must be chosen again after opening a project.", "Putar Musik": "Play Music", "Putar Narasi Suara": "Play Narration Voice", "Putar Pratinjau": "Play Preview", "Putih": "White", "Quote": "Quote", "Quote / Kutipan": "Quote / Saying", "Rapikan struktur & durasi": "Tidy structure & duration", "Rasio video (sama dengan Format Video di atas)": "Video ratio (same as Video Format above)", "Rendah": "Low", "Rendah — file kecil": "Low — small file", "Render sebelumnya terputus": "Previous render interrupted", "Resolusi/FPS/bitrate besar membuat file dan frame menumpuk di memori HP, terutama cerita panjang di 1080p/1440p/4K atau 60 fps. Story Motion sekarang memakai Mode Aman HP sebagai default (720×1280, 24 fps, bitrate moderat, efek diringankan), menyimpan checkpoint prompt/naskah sebelum render, dan otomatis menurunkan kualitas bila perangkat terdeteksi lemah/memori rendah. Bila render gagal, ketuk": "Large resolution/FPS/bitrate makes files and frames pile up in phone memory, especially long stories at 1080p/1440p/4K or 60 fps. Story Motion now uses Phone Safe Mode by default (720×1280, 24 fps, moderate bitrate, lightened effects), saves a prompt/script checkpoint before rendering, and automatically lowers quality if the device is detected as weak/low-memory. If rendering fails, tap", "Retro Film": "Retro Film", "Ringkas": "Compact", "Riwayat / Proyek": "History / Projects", "Riwayat dan proyek": "History and projects", "Riwayat proyek": "Project history", "Romantis": "Romantic", "Romantis Senja": "Romantic Sunset", "SVG / PNG / JPG ke EPS & PDF": "SVG / PNG / JPG to EPS & PDF", "SVG / PNG / JPG menjadi EPS, PNG, JPG, PDF": "SVG / PNG / JPG to EPS, PNG, JPG, PDF", "SVG / PNG / JPG menjadi EPS, PNG, JPG, PDF — untuk desainer logo vektor": "SVG / PNG / JPG to EPS, PNG, JPG, PDF — for vector logo designers", "SVG menjadi EPS/PDF vektor asli dan PNG/JPG tajam. PNG/JPG juga bisa menjadi PNG/JPG/PDF/EPS, tetapi hasilnya gambar raster tertanam, bukan vektor. Semua diproses lokal di perangkat ini, file tidak diunggah. Untuk EPS/PDF, ubah teks SVG menjadi outline/path dulu di aplikasi desain.": "SVG becomes true vector EPS/PDF and sharp PNG/JPG. PNG/JPG can also become PNG/JPG/PDF/EPS, but the result is an embedded raster image, not vector. Everything is processed locally on this device; files are not uploaded. For EPS/PDF, convert SVG text to outlines/paths first in your design app.", "Salin Caption": "Copy Caption", "Salin Deskripsi": "Copy Description", "Salin Judul": "Copy Title", "Salin Kata Kunci": "Copy Keywords", "Salin Kode HTML": "Copy HTML Code", "Salin Kode HTML Story": "Copy Story HTML Code", "Salin Naskah": "Copy Script", "Salin Prompt": "Copy Prompt", "Salin Prompt Storyboard untuk AI Gratis": "Copy Storyboard Prompt for Free AI", "Salin Semua": "Copy All", "Sans Modern": "Modern Sans", "Saran cepat": "Quick suggestions", "Satu ketuk mengatur template, warna, font, animasi, rasio, dan durasi. Teks contoh hanya dipakai bila teksmu masih bawaan.": "One tap sets the template, colors, font, animation, ratio, and duration. Sample text is only used if your text is still the default.", "Satu kunci per penyedia. Kunci hanya disimpan lokal di browser/perangkat ini, tidak ditampilkan penuh setelah disimpan, dan tidak masuk proyek, riwayat, checkpoint, ekspor JSON, atau HTML Story. Jangan isi kunci di perangkat bersama. Gemini/Groq/OpenRouter mungkin punya kuota gratis terbatas; OpenAI dan Claude umumnya berbayar. Biaya dan kuota adalah tanggung jawabmu ke penyedia. Bila kuota habis/429/error/timeout, aplikasi otomatis mencoba penyedia berikutnya, lalu kamus lokal bila semua gagal.": "One key per provider. Keys are only stored locally in this browser/device, are not shown in full after saving, and never enter projects, history, checkpoints, JSON exports, or Story HTML. Do not enter a key on a shared device. Gemini/Groq/OpenRouter may have limited free quotas; OpenAI and Claude are generally paid. Costs and quota are your responsibility to the provider. If quota runs out/429/error/timeout, the app automatically tries the next provider, then the local dictionary if all fail.", "Seimbang": "Balanced", "Semua proses utama berjalan lokal di perangkatmu. Template, microstock, dan konverter file desain tersedia di toolbar Lanjutan.": "All main processes run locally on your device. Templates, microstock, and the design file converter are in the Advanced toolbar.", "Senja & daun": "Sunset & leaves", "Seperti Mimpi": "Like a Dream", "Serif Elegan": "Elegant Serif", "Setelah terinstal, editor terbuka layar penuh dari layar utama dan bisa dipakai offline. Bila prompt instal otomatis tidak muncul, ikuti cara manual sesuai perangkatmu:": "Once installed, the editor opens full-screen from your home screen and can be used offline. If the automatic install prompt does not appear, follow the manual way for your device:", "Setelah terinstal, editor terbuka layar penuh dari layar utama perangkatmu.": "Once installed, the editor opens full-screen from your device’s home screen.", "Setelah video digenerate, nyalakan Area Aman di penampil hasil dan jaga teks/logo penting tetap di dalam garis panduan.": "After the video is generated, turn on Safe Area in the result player and keep important text/logos inside the guide lines.", "Setiap tool punya skill lokal yang bisa diterapkan sekali ketuk: Foto Motion menganalisis suasana, warna, area terang/gelap, dan kualitas foto lalu menyarankan format/skala/durasi; Story Motion membedakan prompt dan naskah jadi, membuat cerita lokal dari prompt, lalu memeriksa struktur hook–konflik–twist–penutup, durasi narasi, latar/efek, dan caption; Template Editor mengatur gaya dari tujuanmu; Paste Kode HTML memeriksa renderAtTime, referensi eksternal, dan keamanan kode; Microstock menyarankan tema aman dan metadata relevan; Konverter mendeteksi vektor/raster, teks belum outline, dan filter/mask; Generator Kode HTML punya mode Ringkas/Lengkap; Musik/Teks/Logo menyesuaikan suasana dan kontras; Ekspor punya preset TikTok/Reels/Shorts, YouTube, microstock, dan hemat HP. Skill pintar berjalan lokal di perangkat; API AI Story Motion bersifat opsional dengan kunci milikmu sendiri, dan saran selalu bisa kamu ubah lagi.": "Every tool has a local skill you can apply in one tap: Photo Motion analyzes the photo’s mood, colors, bright/dark areas, and quality, then suggests format/scale/duration; Story Motion distinguishes prompts from finished scripts, creates a local story from a prompt, then checks the hook–conflict–twist–closing structure, narration duration, setting/effects, and caption; Template Editor sets a style from your goal; Paste HTML Code checks renderAtTime, external references, and code security; Microstock suggests safe themes and relevant metadata; the Converter detects vector/raster, un-outlined text, and filters/masks; the HTML Code Generator has Compact/Complete modes; Music/Text/Logo match mood and contrast; Export has TikTok/Reels/Shorts, YouTube, microstock, and phone-friendly presets. Smart skills run locally on the device; the Story Motion AI API is optional with your own key, and suggestions can always be changed again.", "Simpan ke Riwayat": "Save to History", "Simpan otomatis aktif setelah foto atau pengaturan diubah.": "Auto-save activates after the photo or settings change.", "Simpan/muat proyek, JSON, format file, PNG, transparan": "Save/load projects, JSON, file format, PNG, transparent", "Sinematik": "Cinematic", "Skala": "Scale", "Skala hasil": "Output scale", "Skala, format, dan FPS render mengikuti pilihan 2–4 di atas. Render 4K/60fps berat dan dapat crash di HP — mulai dari 720p/24fps (Mode Aman).": "Render scale, format, and FPS follow choices 2–4 above. 4K/60fps rendering is heavy and may crash on phones — start from 720p/24fps (Safe Mode).", "Skill Ekspor — pilih tujuan, pengaturan diatur otomatis": "Export Skill — pick a destination, settings adjust automatically", "Skill Foto Motion": "Photo Motion Skill", "Skill Generator Kode HTML": "HTML Code Generator Skill", "Skill Konverter": "Converter Skill", "Skill Microstock": "Microstock Skill", "Skill Musik": "Music Skill", "Skill Pemeriksa Kode": "Code Checker Skill", "Skill Story Motion": "Story Motion Skill", "Skill Teks & Logo": "Text & Logo Skill", "Skill Template — pilih tujuanmu": "Template Skill — pick your goal", "Skill membaca area terang/gelap foto agar teks dan logo tidak menutupi subjek dan tetap terbaca.": "The skill reads the photo’s bright/dark areas so text and logos do not cover the subject and stay readable.", "Skill pintar tiap tool": "Smart skill in every tool", "Slide — meluncur naik": "Slide — slides up", "Stop Narasi": "Stop Narration", "Story Motion": "Story Motion", "Story Motion — Video Cerita": "Story Motion — Story Video", "Story Motion — video cerita": "Story Motion — story video", "Suara narasi perangkat": "Device narration voice", "Suara perangkat (text-to-speech) hanya untuk pratinjau dan di kebanyakan browser tidak bisa direkam ke file video. Unggah audio narasi rekamanmu agar ikut terekspor bersama musik latar, atau timpa audio narasi ke hasil ekspor di editor video lain. Subtitle .srt juga bisa diunduh terpisah.": "The device voice (text-to-speech) is only for preview and in most browsers cannot be recorded into the video file. Upload your recorded narration audio so it is exported along with the background music, or overlay narration audio onto the export result in another video editor. Subtitle .srt can also be downloaded separately.", "Subteks": "Subtext", "Tahun Baru Hangat": "Warm New Year", "Tambah ke Layar Utama": "Add to Home Screen", "Tambahkan ke layar utama": "Add to home screen", "Tambahkan musik, teks, atau logo bila perlu.": "Add music, text, or a logo if needed.", "Tampilan & ukuran hasil": "Display & output size", "Tampilkan Utuh — latar blur": "Show Whole — blurred background", "Tampilkan area aman": "Show safe area", "Tampilkan area aman (panduan pratinjau, tidak ikut terekspor)": "Show safe area (preview guide, not exported)", "Tampilkan grid": "Show grid", "Tampilkan kata kunci besar di setiap adegan": "Show a big keyword in every scene", "Tampilkan partikel": "Show particles", "Tampilkan subtitle otomatis dari narasi": "Show automatic subtitles from the narration", "Tanpa Musik": "No Music", "Tanpa animasi": "No animation", "Tanpa fade": "No fade", "Tanpa musik. Musik bawaan dibuat langsung di perangkat dan bebas dipakai untuk videomu.": "No music. Built-in music is created right on the device and is free to use for your videos.", "Tanpa teks sama sekali": "No text at all", "Tanpa transisi": "No transition", "Tanya apa saja…": "Ask anything…", "Tanya atau minta apa saja ke asisten GerakFoto": "Ask or request anything from the GerakFoto assistant", "Tebal Poster": "Poster Bold", "Teks": "Text", "Teks & Logo": "Text & Logo", "Teks dan logo bersifat opsional dan ikut terekspor.": "Text and logo are optional and are exported too.", "Teks di animasi": "Text in the animation", "Teks judul": "Title text", "Teks utama": "Main text", "Teks, Warna & Gaya": "Text, Color & Style", "Tema aman berikutnya": "Next safe theme", "Tema animasi": "Animation theme", "Tempel": "Paste", "Tempel kode HTML di sini…": "Paste HTML code here…", "Tempel kode animasi, render frame-by-frame jadi video": "Paste animation code, render frame by frame into video", "Tempel kode animasi, render jadi video": "Paste animation code, render into video", "Tempel prompt atau naskah": "Paste a prompt or script", "Tempel prompt atau naskah, langsung generate video cerita": "Paste a prompt or script, generate a story video right away", "Tempel prompt, naskah cerita, ATAU JSON storyboard di sini…\n\nContoh prompt:\nKereta tiba di stasiun saat siang terik.\nSeekor kucing oranye bermain di taman bunga pada pagi hari.\nBuatkan video pelangi, tanpa manusia.\nBuatkan video cerita horor tentang penjaga kos, durasi 60 detik, narasi dan subtitle, plot twist di akhir.\n\nContoh naskah jadi:\nKetukan dari Kamar Kosong\n\nMalam itu hujan turun deras. Rani mendengar ketukan dari kamar yang sudah kosong bertahun-tahun…": "Paste a prompt, story script, OR storyboard JSON here…\n\nSample prompts:\nA train arrives at the station under the scorching midday sun.\nAn orange cat plays in a flower garden in the morning.\nMake a rainbow video, no humans.\nMake a horror story video about a boarding-house caretaker, 60 seconds, narration and subtitles, plot twist at the end.\n\nSample finished script:\nKnocks from the Empty Room\n\nThat night the rain poured down. Rani heard knocking from a room that had been empty for years…", "Tempel prompt, naskah cerita, atau JSON storyboard di sini": "Paste a prompt, story script, or storyboard JSON here", "Tempel satu file HTML mandiri (HTML/CSS/JavaScript) dari Gemini/AI lain atau buatanmu. Kode berjalan terisolasi di iframe sandbox dan tidak boleh memuat aset eksternal. Agar bisa dirender frame-by-frame, kode perlu menggambar di": "Paste one standalone HTML file (HTML/CSS/JavaScript) from Gemini/another AI or your own. The code runs isolated in a sandboxed iframe and must not load external assets. To be rendered frame by frame, the code needs to draw on", "Template Editor": "Template Editor", "Template, paste kode HTML, microstock, konverter file desain, riwayat proyek (termasuk Story Motion), bantuan, privasi, dan instal aplikasi.": "Templates, paste HTML code, microstock, design file converter, project history (including Story Motion), help, privacy, and app installation.", "Tenang": "Calm", "Tengah": "Center", "Tentang aplikasi": "About the app", "Tentang, Bantuan & Privasi": "About, Help & Privacy", "Terapkan / Preview": "Apply / Preview", "Terapkan saran terbaik": "Apply best suggestion", "Tidak untuk proses editor ini. Foto dibaca dan dirender lokal. Bila kamu membagikan hasil video atau file HTML, file itu tentu berpindah sesuai tujuan yang kamu pilih.": "Not for this editor’s process. Photos are read and rendered locally. If you share the resulting video or HTML file, that file of course moves according to the destination you choose.", "TikTok / Reels / Shorts": "TikTok / Reels / Shorts", "Tinggi": "High", "Titik & garis terhubung bergerak": "Moving connected dots & lines", "Tool yang sedang dibuka": "Currently open tool", "Transisi antar adegan": "Transition between scenes", "Transparan": "Transparent", "Tujuan ekspor": "Export destination", "Tujuan template": "Template goal", "Tutup": "Close", "Tutup panduan singkat": "Close quick guide", "Typewriter — mesin tik": "Typewriter — typing effect", "Ukuran asli file": "Original file size", "Ukuran gambar/logo": "Image/logo size", "Ukuran logo": "Logo size", "Ukuran subtitle": "Subtitle size", "Ukuran teks": "Text size", "Ulang": "Repeat", "Unduh File HTML": "Download HTML File", "Unduh Frame PNG": "Download PNG Frame", "Unduh HTML Story": "Download Story HTML", "Unduh Lagi": "Download Again", "Unduh Subtitle .srt": "Download Subtitle .srt", "Unduh Video": "Download Video", "Unggah Audio Narasi": "Upload Narration Audio", "Unggah Logo": "Upload Logo", "Unggah Musik": "Upload Music", "Variasi gaya lain": "Another style variation", "Variasi warna & kecepatan": "Color & speed variation", "Video + Audio Narasi Unggahan": "Video + Uploaded Narration Audio", "Video + Musik": "Video + Music", "Video Cerita": "Story Video", "Visual tiap adegan": "Visuals of each scene", "Volume": "Volume", "Volume musik latar": "Background music volume", "Volume narasi unggahan": "Uploaded narration volume", "Warna": "Color", "Warna 1": "Color 1", "Warna 2": "Color 2", "Warna aksen 1": "Accent color 1", "Warna aksen 2": "Accent color 2", "Warna latar": "Background color", "Warna microstock": "Microstock color", "Warna microstock 1": "Microstock color 1", "Warna microstock 2": "Microstock color 2", "Warna sendiri": "Custom color", "Warna teks": "Text color", "Warna teks judul": "Title text color", "Warna utama": "Main color", "WebM": "WebM", "YouTube": "YouTube", "Zoom": "Zoom", "Zoom menyatu": "Blending zoom", "Zoom — membesar": "Zoom — grows bigger", "atau coba salah satu contoh.": "or try one of the examples.", "bila ingin prompt dikirim ke penyedia aktif untuk dibuatkan storyboard JSON terstruktur dan pesan chat asisten Beranda dijawab penyedia yang sama. Model Gemini bawaan adalah gemini-3.5-flash-lite; pengaturan lama yang masih gemini-2.5-flash (sudah ditutup Google untuk pengguna baru, error 404) dimigrasi otomatis tanpa menghapus kunci, dan bila sebuah model Gemini ditutup lagi aplikasi otomatis mencoba model pengganti yang disarankan Google lalu menyimpan model yang berhasil — jadi error 404 model bukan berarti kuncimu salah. Bila penyedia pertama kuota habis/429, error, timeout, atau modelnya gagal, aplikasi otomatis mencoba penyedia berikutnya sesuai urutan; bila semua gagal atau belum diisi, kamus lokal dipakai. Ini fallback antar-penyedia yang sah, bukan rotasi banyak akun/kunci untuk mengakali limit: satu kunci per penyedia. Kunci hanya disimpan lokal di browser/perangkat ini, tidak ditampilkan penuh setelah disimpan, tidak dimasukkan ke proyek/riwayat/checkpoint/ekspor/HTML, dan hanya dikirim ke penyedia terkait. Gemini/Groq/OpenRouter mungkin mempunyai kuota gratis terbatas; OpenAI dan Claude umumnya berbayar, dan biaya/kuota adalah tanggung jawabmu ke penyedia. Tanpa kunci, ketuk": "if you want prompts sent to the active provider to create a structured storyboard JSON and Home assistant chat messages answered by the same provider. The default Gemini model is gemini-3.5-flash-lite; old settings still on gemini-2.5-flash (closed by Google for new users, 404 error) are migrated automatically without deleting the key, and if a Gemini model is closed again the app automatically tries the replacement model suggested by Google and then saves the model that works — so a model 404 error does not mean your key is wrong. If the first provider runs out of quota/429, errors, times out, or its model fails, the app automatically tries the next provider in order; if all fail or none is filled in, the local dictionary is used. This is legitimate cross-provider fallback, not rotating many accounts/keys to dodge limits: one key per provider. Keys are only stored locally in this browser/device, are not shown in full after saving, and never enter projects/history/checkpoints/exports/HTML, and are only sent to the relevant provider. Gemini/Groq/OpenRouter may have limited free quotas; OpenAI and Claude are generally paid, and costs/quotas are your responsibility to the provider. Without a key, tap", "dan mendefinisikan": "and define", "dari AI lain, atau": "from another AI, or", "dari AI lain, lalu tekan": "from another AI, then press", "dari AI lain. Aplikasi mendeteksinya otomatis: prompt dibuatkan cerita (judul, hook, konflik, twist, penutup, adegan visual animasi dengan latar spesifik, tokoh/subjek bergerak, objek penting, kamera, efek, kata kunci, subtitle, musik, caption) dan prompt-nya tidak dibacakan; naskah jadi langsung dibuat adegan visual; JSON storyboard divalidasi lalu dirender lokal mengikuti subjek, aksi, atribut, latar, waktu/cuaca, pendukung, dan larangannya. Setelah Generate, aplikasi": "from another AI. The app detects it automatically: a prompt gets a story created (title, hook, conflict, twist, closing, animated visual scenes with a specific setting, moving character/subject, important objects, camera, effects, keywords, subtitles, music, caption) and the prompt is not read aloud; a finished script is turned straight into visual scenes; storyboard JSON is validated and then rendered locally following its subject, action, attributes, setting, time/weather, supporting objects, and forbidden items. After Generate, the app", "dengan progres dan tombol batal, lalu menampilkan pemutar hasil dan tombol Unduh Video — tidak berhenti di naskah/pratinjau. Pilihan audio: Video + Musik, Video + Audio Narasi Unggahan, atau Pratinjau Suara Perangkat (TTS hanya pratinjau, tidak masuk file). Naskah hasil generate tampil dan bisa diedit lalu dirender ulang. Secara bawaan generator cerita dari prompt berbasis templat dan kata kunci lokal. Bila kamu sendiri mengaktifkan API AI Sendiri, prompt dikirim ke penyedia pilihanmu untuk dibuatkan storyboard JSON, lalu renderer lokal tetap menggambar motion graphics 2D-nya; naskah jadi dan JSON manual selalu diproses lokal tanpa API. Subjek utama yang kamu sebut (misalnya pelangi, ayam, kucing, mobil merah) menjadi fokus visual dan naskah di semua adegan — genre hanya mengatur suasana, dan larangan seperti “tanpa manusia” atau “tanpa ayam” dipatuhi. Ringkasan deteksi subjek, aksi, jumlah, latar, waktu, cuaca, suasana, dan objek pendukung tampil sebelum render. Waktu dan cuaca eksplisit dipatuhi di semua adegan: siang terik berarti langit biru, matahari, dan awan putih tanpa bulan/bintang; malam berarti langit gelap dan bulan/bintang tanpa matahari; hujan/mendung membuat awan abu dan matahari tertutup. Garis sinar cahaya vertikal tidak muncul sebagai bawaan — hanya bila prompt eksplisit meminta “sinar cahaya”, “berkas cahaya”, “light rays”, atau “cahaya menembus”. Dekorasi lengkung/titik cahaya, kilau, fairy lights, dan senter juga tidak muncul sebagai templat bawaan; hanya bila diminta eksplisit. Tiang lampu hanya ada di latar yang memang membutuhkannya (kota, kos, jalan), bukan di alam/taman. Subtitle dibungkus dengan margin aman agar tidak terpotong, kereta digambar utuh sebagai lokomotif + gerbong di atas rel/peron, hewan bermain dengan kaki menapak tanah, waktu malam konsisten di semua adegan, dan pelangi setelah hujan dimulai dari hujan reda singkat lalu langit cerah dominan. Bahasa Indonesia yang dipahami luas: sinonim dan kata tidak baku (bikin, tampilkan, vidio), subjek umum (hewan, kendaraan, tempat, alam, profesi, benda, makanan, tumbuhan, bangunan), kata sifat/warna/ukuran, kata kerja (bermain, berlari, terbang, berenang, memasak, menunggu, tiba, berangkat), jumlah (satu, dua, tiga, banyak, sekelompok), gaya (kartun, sinematik, lucu, horor, romantis, fantasi, realistis sederhana), negasi (tanpa, jangan, tidak ada, bukan), dan kalimat bebas seperti “seekor kucing oranye bermain di taman bunga pada pagi hari”. Kata yang belum dikenal tetap dipakai apa adanya sebagai subjek, bukan diganti templat acak. Durasi yang kamu tulis dipatuhi apa adanya — 5, 10, 15, 30, atau 60 detik (angka maupun kata seperti “sepuluh detik”) — dengan jumlah adegan yang menyesuaikan. Frasa profesi seperti “penjaga kos”, “guru sekolah”, dan “dokter rumah sakit” menjadi tokoh manusia dengan latar terkait, dan “pelangi muncul setelah hujan” dimulai dari hujan yang mereda lalu langit cerah. Pemahaman kalimatnya mengikuti urutan subjek–kata kerja–objek: subjek sebelum kata kerja menjadi tokoh utama besar, sedangkan objek sesudah kata kerja menjadi pendukung. Contohnya nelayan tua menjala ikan di dermaga dengan perahu kayu saat fajar berkabut; robot kecil menyiram bunga di kebun sekolah; bus kuning melintasi jembatan saat gerimis tipis; kupu-kupu bersayap ungu hinggap di bunga oranye; dokter memeriksa pasien di rumah sakit; capybara berenang dekat pohon kelapa; anak kecil bermain layang-layang merah yang terbang tinggi di lapangan rumput; dan kincir angin berputar di ladang gandum kuning saat senja mendung. Atribut seperti tua, kayu, kecil, kuning, ungu pada sayap, oranye, dan merah menempel pada pemiliknya. Fajar berkabut tampil redup berkabut, gerimis tipis tidak menjadi hujan deras, pagi tidak berubah menjadi matahari tenggelam, dan senja mendung tetap redup. Balon, pinus, kapal, tas, burung, pohon besar, awan berlebihan, dan garis cahaya putih dekoratif tidak ditambahkan sebagai objek stok; hanya objek dari prompt/latar wajar kecil yang digambar.": "with progress and a cancel button, then shows the result player and a Download Video button — it does not stop at a script/preview. Audio choices: Video + Music, Video + Uploaded Narration Audio, or Device Voice Preview (TTS is preview-only, not in the file). The generated script is shown and can be edited and re-rendered. By default the story generator from prompts is based on local templates and keywords. If you yourself enable Your Own AI API, the prompt is sent to your chosen provider to create a storyboard JSON, then the local renderer still draws the 2D motion graphics; finished scripts and manual JSON are always processed locally without an API. The main subject you name (for example a rainbow, chicken, cat, red car) becomes the visual and script focus in every scene — genre only sets the mood, and prohibitions like “no humans” or “no chickens” are obeyed. A detection summary of subject, action, count, setting, time, weather, mood, and supporting objects appears before rendering. Explicit time and weather are obeyed in every scene: scorching midday means blue sky, sun, and white clouds with no moon/stars; night means dark sky and moon/stars with no sun; rain/overcast makes grey clouds and a covered sun. Vertical light-ray lines do not appear by default — only if the prompt explicitly asks for “light rays”, “beams of light”, or “light shining through”. Curved/dot light decorations, sparkles, fairy lights, and flashlights also do not appear as default templates; only when explicitly requested. Lamp posts only exist in settings that truly need them (city, boarding house, street), not in nature/gardens. Subtitles are wrapped with safe margins so they are not cut off, trains are drawn whole as locomotive + carriages on rails/platform, animals play with feet on the ground, night time is consistent across scenes, and a rainbow after rain starts with brief clearing rain then a dominant clear sky. Indonesian is understood broadly: synonyms and informal words (bikin, tampilkan, vidio), common subjects (animals, vehicles, places, nature, professions, objects, food, plants, buildings), adjectives/colors/sizes, verbs (playing, running, flying, swimming, cooking, waiting, arriving, departing), counts (one, two, three, many, a group), styles (cartoon, cinematic, funny, horror, romantic, fantasy, simple realistic), negation (without, don’t, there is no, not), and free sentences like “an orange cat plays in a flower garden in the morning”. Unknown words are kept as-is as the subject, not replaced with a random template. The duration you write is obeyed as-is — 5, 10, 15, 30, or 60 seconds (digits or words like “ten seconds”) — with a matching scene count. Profession phrases like “boarding-house caretaker”, “school teacher”, and “hospital doctor” become human characters with related settings, and “a rainbow appears after the rain” starts with easing rain then a clear sky. Sentence understanding follows subject–verb–object order: the subject before the verb becomes the large main character, while the object after the verb becomes supporting. For example an old fisherman nets fish at a dock with a wooden boat at foggy dawn; a small robot waters flowers in a school garden; a yellow bus crosses a bridge in light drizzle; a purple-winged butterfly lands on an orange flower; a doctor examines a patient in a hospital; a capybara swims near a coconut tree; a small child flies a red kite high over a grass field; and a windmill spins in a yellow wheat field at overcast dusk. Attributes like old, wooden, small, yellow, purple on wings, orange, and red attach to their owners. Foggy dawn looks dim and foggy, light drizzle does not become heavy rain, morning does not turn into sunset, and overcast dusk stays dim. Balloons, pines, ships, bags, birds, big trees, excessive clouds, and decorative white light lines are not added as stock objects; only objects from the prompt/small natural settings are drawn.", "di Chrome.": "in Chrome.", "di Story Motion. Kamu bisa mengisi satu kunci milikmu sendiri untuk Gemini, Groq, OpenRouter, OpenAI/GPT, Claude/Anthropic, dan/atau endpoint kompatibel OpenAI kustom, memilih model teks, menggeser urutan prioritas dengan tombol naik/turun, mengetes koneksi, dan menghapus kunci. Di Beranda, tombol": "in Story Motion. You can enter one key of your own for Gemini, Groq, OpenRouter, OpenAI/GPT, Claude/Anthropic, and/or a custom OpenAI-compatible endpoint, choose a text model, shift priority order with up/down buttons, test the connection, and delete the key. On Home, the button", "di kanan atas.": "at the top right.", "di toolbar kiri, tempel prompt atau naskah, lalu tekan Generate — file videonya langsung dirender sampai muncul pemutar dan tombol unduh.": "in the left toolbar, paste a prompt or script, then press Generate — the video file is rendered right away until the player and download button appear.", "halaman aplikasi": "the app page", "iPhone / iPad (Safari)": "iPhone / iPad (Safari)", "karena browser tidak bisa merekamnya.": "because the browser cannot record it.", "langsung merender file video MP4/WebM": "renders the MP4/WebM video file right away", "memasukkan rekaman narasimu ke file;": "putting your narration recording into the file;", "membacakan naskah dengan TTS hanya saat pratinjau — suara TTS": "reading the script with TTS only during preview — the TTS voice", "merender file berisi musik + subtitle;": "rendering a file with music + subtitles;", "naskah cerita jadi": "a finished story script", "prompt/perintah": "a prompt/command", "selalu tampil dalam semua keadaan (belum ada kunci, tes error, kunci tersimpan, AI terhubung, mode lokal, setelah reload/percakapan baru); ketuk tombol itu untuk memasukkan ulang kunci kapan saja. Bila Tes & Simpan gagal, kartu setup tetap terbuka, kunci baru tidak disimpan, kunci lama yang valid tetap utuh, dan kamu bisa langsung menempel ulang di kolom yang sama. Aktifkan sakelar utama": "always shows in every state (no key yet, test error, key saved, AI connected, local mode, after reload/new conversation); tap that button to re-enter the key anytime. If Test & Save fails, the setup card stays open, the new key is not saved, the old valid key stays intact, and you can paste again right in the same field. Enable the main switch", "tidak masuk file video": "does not enter the video file", "window.renderAtTime(seconds, info)": "window.renderAtTime(seconds, info)", "yang dibuat otomatis, lalu edit bila mau.": "that is created automatically, then edit if you like.", "— ketuk untuk mengubah ukuran hasil": "— tap to change the output size", "— tunggu progresnya, hasilnya bisa diputar dan diunduh di panel hasil. Visualnya motion graphics 2D prosedural lokal, bukan video AI generatif.": "— wait for its progress; the result can be played and downloaded in the result panel. The visuals are local procedural 2D motion graphics, not generative AI video.", "‹ Lanjutan": "‹ Advanced", "Ganti API Key": "Change API Key", "Ganti API Key — masukkan ulang kunci API AI": "Change API Key — re-enter your AI API key", "Mode lokal terbatas": "Limited local mode", "Mode lokal terbatas — kunci tersimpan tetapi API belum aktif": "Limited local mode — key saved but the API is not active yet", "Mode lokal terbatas — kunci tersimpan, ketuk Ganti API Key untuk mengaktifkan atau memasukkan ulang": "Limited local mode — key saved; tap Change API Key to activate it or enter it again", "API AI milikmu — hubungkan / ganti kunci": "Your AI API — connect / change key", "Penyedia AI": "AI provider", "Pilih penyedia AI": "Choose AI provider", "Gemini (gratis, disarankan)": "Gemini (free, recommended)", "Groq (gratis terbatas)": "Groq (limited free)", "OpenRouter (model gratis)": "OpenRouter (free models)", "OpenAI / GPT (umumnya berbayar)": "OpenAI / GPT (generally paid)", "Claude / Anthropic (umumnya berbayar)": "Claude / Anthropic (generally paid)", "Kunci API baru milikmu": "Your new API key", "Kunci API milikmu": "Your API key", "Tempel kunci di sini": "Paste your key here", "Tes & Simpan": "Test & Save", "Aktifkan AI tersimpan": "Activate saved AI", "Hapus kunci": "Delete key", "Salin jawaban": "Copy answer", "Salin caption": "Copy caption", "Salin naskah": "Copy script", "Salin prompt": "Copy prompt", "Salin hashtag": "Copy hashtags", "Salin ide": "Copy ideas", "Salin kode": "Copy code", "Salin metadata": "Copy metadata", "Salin hasil": "Copy result", "Salin semua": "Copy all", "Hentikan proses": "Stop process", "Hentikan": "Stop", "Kemajuan generate video": "Video generation progress", "Foto yang kamu unggah": "Photo you uploaded", "Buat lagi": "Make again", "Buat versi lain": "Make another version", "Coba lagi": "Try again", "Kirim lagi": "Send again", "Unggah foto di sini": "Upload a photo here", "Duplikat": "Duplicate", "Proyek Motion Graphics": "Motion Graphics Project", "Belum ada riwayat. Proyek akan muncul di sini setelah foto dipilih atau pengaturan diubah.": "No history yet. Projects will appear here after a photo is chosen or settings are changed.", "Belum ada simpanan proyek di browser ini.": "No saved project in this browser yet.", "Simpanan proyek dibuka.": "Saved project opened.", "Simpanan proyek terakhir dihapus dari browser ini.": "The last saved project was deleted from this browser.", "File JSON proyek diunduh.": "Project JSON file downloaded.", "File itu bukan gambar. Pilih foto JPG, PNG, atau WebP.": "That file is not an image. Choose a JPG, PNG, or WebP photo.", "File logo harus berupa gambar PNG, JPG, atau WebP.": "The logo file must be a PNG, JPG, or WebP image.", "Foto gagal dibaca. Coba file lain.": "The photo could not be read. Try another file.", "Foto tidak bisa dibuka. Coba JPG, PNG, atau WebP.": "The photo cannot be opened. Try JPG, PNG, or WebP.", "Gambar dihapus. Animasi teks tetap bisa dibuat.": "Image deleted. Text animation can still be created.", "Ganti Foto": "Change Photo", "Jeda Pratinjau": "Pause Preview", "Browser ini belum mendukung perekaman canvas.": "This browser does not support canvas recording yet.", "Browser ini belum mendukung suara narasi perangkat.": "This browser does not support device narration voice yet.", "Browser ini tidak mendukung Paste otomatis. Ketuk kotak kode lalu tempel manual.": "This browser does not support automatic Paste. Tap the code box and paste manually.", "Browser menolak membaca clipboard. Ketuk kotak kode lalu tempel manual (tekan lama → Tempel).": "The browser refused to read the clipboard. Tap the code box and paste manually (long-press → Paste).", "Clipboard kosong. Salin kode dulu, atau tempel manual di kotak.": "Clipboard is empty. Copy code first, or paste manually in the box.", "Contoh dimuat. Ketuk Terapkan / Preview untuk melihatnya.": "Example loaded. Tap Apply / Preview to see it.", "Kode dari clipboard ditempel. Ketuk Terapkan / Preview.": "Code from the clipboard pasted. Tap Apply / Preview.", "Kode diterapkan di pratinjau. Memeriksa renderAtTime…": "Code applied in the preview. Checking renderAtTime…", "Kode siap: renderAtTime ditemukan, bisa diekspor frame-by-frame.": "Code ready: renderAtTime found, can be exported frame by frame.", "Kotak kode dikosongkan.": "Code box cleared.", "Kotak kode masih kosong. Ketuk Muat Contoh atau tempel kodemu dulu.": "The code box is still empty. Tap Load Example or paste your code first.", "Layar penuh belum didukung browser ini; pratinjau tetap dapat dipakai seperti biasa.": "Full screen is not supported by this browser yet; the preview can still be used as usual.", "Logo dihapus.": "Logo deleted.", "Logo tidak bisa dibuka. Coba PNG transparan lain.": "The logo cannot be opened. Try another transparent PNG.", "Memutar narasi suara perangkat (pratinjau).": "Playing device voice narration (preview).", "Menghubungi…": "Contacting…", "Menulis jawaban…": "Writing answer…", "Merender Video…": "Rendering Video…", "Model teks": "Text model", "Naskah terdeteksi — naskah ini langsung dibuat video.": "Script detected — this script will be turned straight into a video.", "Preset microstock aktif: 16:9 • 3840×2160 • 30 fps.": "Microstock preset active: 16:9 • 3840×2160 • 30 fps.", "Preset vertikal aktif: 9:16 • 1080×1920 • 30 fps.": "Vertical preset active: 9:16 • 1080×1920 • 30 fps.", "Prompt diperbarui mengikuti pilihanmu.": "Prompt updated to match your choices.", "Proyek masuk riwayat, tetapi simpanan terakhir gagal karena penyimpanan browser hampir penuh. Hapus proyek lama atau ekspor JSON.": "The project entered history, but the last save failed because browser storage is almost full. Delete old projects or export JSON.", "Rekaman selesai. Ketuk Unduh WebM.": "Recording finished. Tap Download WebM.", "Render & Unduh Video": "Render & Download Video", "Render Ulang & Unduh Video": "Re-render & Download Video", "Salin otomatis gagal — tekan lama teksnya lalu pilih Salin.": "Automatic copy failed — long-press the text and choose Copy.", "Sedang Generate & Render Video…": "Generating & Rendering Video…", "Simpan Kunci": "Save Key", "Simpan otomatis gagal: penyimpanan browser penuh/diblokir. Hapus riwayat lama atau gunakan Ekspor JSON sebagai cadangan.": "Auto-save failed: browser storage is full/blocked. Delete old history or use Export JSON as a backup.", "Stop Musik": "Stop Music", "Terapkan kode dulu sebelum mengunduh frame PNG.": "Apply the code first before downloading a PNG frame.", "Tersalin ✓": "Copied ✓", "Tes Koneksi": "Test Connection", "Putar": "Play", "Unduh WebM": "Download WebM", "Unduh MP4": "Download MP4", "Jadikan video sekarang": "Turn into a video now", "Buka tool": "Open tool", "Buka Foto Motion": "Open Photo Motion", "Buka Video Cerita": "Open Story Video", "Buka Konverter": "Open Converter", "Buka panel API AI Sendiri": "Open the Your Own AI API panel", "Cara pasang kunci Gemini gratis": "How to set up a free Gemini key", "Bagaimana cara memasang API AI Sendiri?": "How do I set up Your Own AI API?", "Abstrak lembut untuk presentasi korporat": "Soft abstract for corporate presentations", "Cincin cahaya untuk intro/sinyal": "Light ring for intros/signals", "Emas elegan untuk award/celebration": "Elegant gold for awards/celebrations", "Gelombang neon untuk musik/teknologi": "Neon waves for music/technology", "Geometris modern untuk desain/tech": "Modern geometric for design/tech", "Hujan digital untuk cyber/programming": "Digital rain for cyber/programming", "Jaringan teknologi untuk AI/data": "Tech network for AI/data", "Konfeti untuk ulang tahun/perayaan": "Confetti for birthdays/celebrations", "Contoh Alam Senja": "Sample Sunset Nature", "Contoh Malam Berbintang": "Sample Starry Night", "Contoh Promosi Produk": "Sample Product Promotion", "Fantasi Bintang": "Star Fantasy", "Hutan Magis": "Magic Forest", "Hutan": "Forest", "Kertas": "Paper", "Malam Dramatis": "Dramatic Night", "Malam Sinematik": "Cinematic Night", "Monokrom": "Monochrome", "Pagi Ceria": "Cheerful Morning", "Permen": "Candy", "Samudra": "Ocean", "Senja Romantis": "Romantic Sunset", "Senja": "Sunset", "Sinematik Lembut": "Soft Cinematic", "Endpoint Kustom": "Custom Endpoint", "Penjaga Mercusuar yang Mematikan Lampunya": "The Lighthouse Keeper Who Turned Off His Light", "Di ujung dermaga yang sepi, Raka menjaga mercusuar tua sendirian. Setiap malam ia menyalakan lampu besar agar kapal-kapal pulang dengan selamat.": "At the end of a quiet pier, Raka kept the old lighthouse alone. Every night he lit the great lamp so the ships could come home safely.", "Warga desa menganggap Raka aneh. Ia jarang bicara, dan selalu menolak ketika mercusuar itu hendak diganti lampu otomatis.": "The villagers thought Raka was strange. He rarely spoke, and always refused when the lighthouse was to be replaced with an automatic light.", "Suatu malam badai datang lebih cepat dari perkiraan. Ombak menghantam karang, dan satu kapal nelayan kehilangan arah di tengah gelap.": "One night a storm arrived sooner than expected. Waves smashed against the reef, and one fishing boat lost its way in the darkness.", "Raka memutar lampu mercusuar mengikuti pola lama yang diajarkan ayahnya: tiga kilatan pendek, lalu satu kilatan panjang.": "Raka turned the lighthouse lamp in the old pattern his father had taught him: three short flashes, then one long flash.", "Kapten kapal mengenali pola itu. Dulu, pola yang sama pernah menyelamatkan ayahnya dari karang yang sama.": "The boat's captain recognized that pattern. Long ago, the same pattern had saved his father from the same reef.", "Kapal itu berbelok tepat sebelum menghantam karang. Di dermaga, warga yang menunggu akhirnya memahami alasan Raka bertahan.": "The boat turned just before hitting the reef. At the pier, the waiting villagers finally understood why Raka had stayed.", "Pagi harinya, Raka mematikan lampu untuk terakhir kali. Bukan karena menyerah, tetapi karena tugasnya sudah selesai.": "The next morning, Raka turned off the lamp for the last time. Not because he gave up, but because his duty was done.", "Mercusuar itu kini menjadi museum kecil. Dan di pintunya tertulis: cahaya yang dijaga dengan setia tidak pernah benar-benar padam.": "The lighthouse is now a small museum. And on its door is written: a light kept faithfully never truly goes out.", "LAMPU TERAKHIR": "THE LAST LIGHT", "DIANGGAP ANEH": "THOUGHT STRANGE", "BADAI DATANG": "THE STORM COMES", "TIGA KILATAN": "THREE FLASHES", "POLA LAMA": "THE OLD PATTERN", "SELAMAT": "SAFE", "TUGAS SELESAI": "DUTY DONE", "TIDAK PERNAH PADAM": "NEVER GOES OUT", "Bahasa": "Language", "Bahasa / Language": "Language / Bahasa", "Pilih bahasa aplikasi": "Choose app language", "Bahasa Indonesia": "Bahasa Indonesia", "English": "English"};
+var PHRASES=[
+["mode lokal terbatas","limited local mode"],
+["hubungkan ai gratis","connect free AI"],
+["ganti api key","change API key"],
+["api ai sendiri","your own AI API"],
+["kunci api","API key"],
+["kunci milikmu","your key"],
+["kunci ai","AI key"],
+["tes & simpan","Test & Save"],
+["tes gagal","test failed"],
+["tes koneksi","connection test"],
+["penyedia aktif","active provider"],
+["penyedia ai","AI provider"],
+["ai terhubung","AI connected"],
+["belum ada kunci tersimpan","no key saved yet"],
+["kunci tersimpan","key saved"],
+["tersimpan lokal","stored locally"],
+["tersimpan di perangkat ini","stored on this device"],
+["di perangkat ini","on this device"],
+["di perangkatmu","on your device"],
+["di browser ini","in this browser"],
+["mode aman hp","Phone Safe Mode"],
+["mode aman","Safe Mode"],
+["video cerita","story video"],
+["story motion","Story Motion"],
+["foto motion","Photo Motion"],
+["perintah animasi","animation command"],
+["prompt otomatis","auto prompt"],
+["naskah hasil generate","generated script"],
+["naskah cerita","story script"],
+["naskah jadi","finished script"],
+["json storyboard","storyboard JSON"],
+["storyboard json","storyboard JSON"],
+["generate video cerita","generate story video"],
+["sedang generate","generating"],
+["merender file video","rendering the video file"],
+["file video","video file"],
+["unduh video","download video"],
+["hasil video","video result"],
+["panel hasil","result panel"],
+["pemutar hasil","result player"],
+["tombol unduh","download button"],
+["tombol batal","cancel button"],
+["area aman","safe area"],
+["garis cahaya","light streaks"],
+["sinar cahaya","light rays"],
+["berkas cahaya","beams of light"],
+["cahaya menembus","light shining through"],
+["objek stok","stock objects"],
+["objek pendukung","supporting objects"],
+["subjek utama","main subject"],
+["tokoh utama","main character"],
+["pusat perhatian","center of attention"],
+["pusat adegan","center of the scene"],
+["pusat pemandangan","center of the view"],
+["fokus utama","main focus"],
+["latar spesifik","specific setting"],
+["waktu dan cuaca","time and weather"],
+["waktu/cuaca","time/weather"],
+["siang terik","scorching midday"],
+["siang hari","midday"],
+["pagi hari","morning"],
+["sore hari","afternoon"],
+["malam hari","night"],
+["malam ini","tonight"],
+["hari ini","today"],
+["setelah hujan reda","after the rain cleared"],
+["hujan reda","the rain clearing"],
+["hujan deras","heavy rain"],
+["hujan turun","rain falling"],
+["langit cerah","clear sky"],
+["langit biru","blue sky"],
+["langit gelap","dark sky"],
+["awan putih","white clouds"],
+["awan mendung","overcast clouds"],
+["awan abu","grey clouds"],
+["matahari tenggelam","sunset"],
+["matahari terbit","sunrise"],
+["fajar berkabut","foggy dawn"],
+["gerimis tipis","light drizzle"],
+["senja mendung","overcast dusk"],
+["taman bunga","flower garden"],
+["lapangan rumput","grass field"],
+["ladang gandum","wheat field"],
+["kebun sekolah","school garden"],
+["pohon kelapa","coconut tree"],
+["rumah sakit","hospital"],
+["penjaga kos","boarding-house caretaker"],
+["kamar kosong","empty room"],
+["kamar kos","boarding room"],
+["kos tua","old boarding house"],
+["mercusuar tua","old lighthouse"],
+["penjaga mercusuar","lighthouse keeper"],
+["perahu kayu","wooden boat"],
+["kapal nelayan","fishing boat"],
+["layang-layang","kite"],
+["kincir angin","windmill"],
+["kunang-kunang","fireflies"],
+["fairy lights","fairy lights"],
+["lampu peri","fairy lights"],
+["zoom pelan","slow zoom"],
+["bergerak perlahan","moves slowly"],
+["bergerak menyusuri","moves along"],
+["berhenti sejenak","pauses for a moment"],
+["menatap sekelilingnya","looks around"],
+["melihat sekelilingnya","looks around"],
+["melanjutkan gerakannya","continues moving"],
+["melanjutkan kegiatannya","continues its activity"],
+["melanjutkan perjalanan","continues the journey"],
+["dengan tenang","calmly"],
+["dengan lincah","nimbly"],
+["dengan percaya diri","confidently"],
+["dengan penuh perhatian","with full attention"],
+["dengan mantap","steadily"],
+["dengan jelas","clearly"],
+["dengan lembut","gently"],
+["tampak semakin jelas","looks clearer and clearer"],
+["terlihat semakin jelas","becomes clearer and clearer"],
+["tetap terlihat jelas","stays clearly visible"],
+["tetap menjadi","remains"],
+["tetap berada","stays"],
+["tetap terlihat","stays visible"],
+["tetap jelas terlihat","stays clearly visible"],
+["dari sudut lain","from another angle"],
+["dari sudut yang berbeda","from a different angle"],
+["di tengah","in the middle of"],
+["di atas","above"],
+["di bawah","under"],
+["di dekat","near"],
+["di belakang","behind"],
+["di depan","in front of"],
+["di sekitar","around"],
+["di ujung","at the end of"],
+["di tepi","at the edge of"],
+["di samping","beside"],
+["di dalam","inside"],
+["di luar","outside"],
+["di antara","between"],
+["ke dalam","into"],
+["ke luar","out of"],
+["pada pagi","in the morning"],
+["pada siang","at midday"],
+["pada sore","in the afternoon"],
+["pada malam","at night"],
+["pada senja","at dusk"],
+["pada fajar","at dawn"],
+["dalam cuaca","in the weather"],
+["cuaca cerah","clear weather"],
+["plot twist","plot twist"],
+["di akhir","at the end"],
+["pada akhirnya","in the end"],
+["akhirnya","finally"],
+["menjelang akhir","toward the end"],
+["adegan terakhir","last scene"],
+["adegan pertama","first scene"],
+["detik pertama","first seconds"],
+["tiga detik pertama","first three seconds"],
+["3 detik pertama","first 3 seconds"],
+["siap posting","ready to post"],
+["siap salin","copy-ready"],
+["siap pakai","ready to use"],
+["siap coba","ready to try"],
+["langsung dari hp","right from your phone"],
+["langsung di sini","right here"],
+["di sini","here"],
+["di sana","there"],
+["seperti ini","like this"],
+["seperti itu","like that"],
+["cara pakai","how to use"],
+["cara memakai","how to use"],
+["cara menggunakan","how to use"],
+["cara membuat","how to make"],
+["cara pasang","how to set up"],
+["cara memasang","how to set up"],
+["bagaimana cara","how do I"],
+["mau kubuatkan","want me to make"],
+["mau coba","want to try"],
+["yang mana dulu","which one first"],
+["satu lagi","one more"],
+["versi lain","another version"],
+["lebih horor","more horror"],
+["lebih lucu","funnier"],
+["ganti jadi malam","make it night"],
+["ganti jadi","change it to"],
+["jadi malam","become night"],
+["jadi siang","become daytime"],
+["tanpa manusia","no humans"],
+["tanpa garis cahaya dekoratif","no decorative light streaks"],
+["tanpa objek stok","no stock objects"],
+["tidak diminta","not requested"],
+["yang tidak diminta","that was not requested"],
+["yang kamu minta","that you asked for"],
+["yang kamu sebut","that you named"],
+["yang kamu tulis","that you wrote"],
+["yang kamu unggah","that you uploaded"],
+["yang kamu pilih","that you chose"],
+["yang kamu buat","that you make"],
+["yang sudah","that has already"],
+["yang belum","that has not yet"],
+["yang masih","that is still"],
+["yang sama","the same"],
+["yang lain","other"],
+["yang baru","new"],
+["yang lama","old"],
+["tidak bisa","cannot"],
+["tidak dapat","cannot"],
+["tidak ada","there is no"],
+["tidak pernah","never"],
+["tidak lagi","no longer"],
+["tidak perlu","no need to"],
+["tidak harus","do not have to"],
+["tidak boleh","must not"],
+["tidak akan","will not"],
+["tidak tahu","do not know"],
+["belum ada","none yet"],
+["belum bisa","cannot yet"],
+["belum terhubung","not connected yet"],
+["belum aktif","not active yet"],
+["belum diisi","not filled in yet"],
+["belum dipilih","not chosen yet"],
+["belum selesai","not finished yet"],
+["sudah selesai","already finished"],
+["sudah tersimpan","already saved"],
+["sudah terhubung","already connected"],
+["sudah aktif","already active"],
+["akan muncul","will appear"],
+["akan dibuat","will be created"],
+["akan diunduh","will be downloaded"],
+["bisa diedit","can be edited"],
+["bisa diunduh","can be downloaded"],
+["bisa diputar","can be played"],
+["bisa dipakai","can be used"],
+["bisa diubah","can be changed"],
+["bisa dihapus","can be deleted"],
+["bisa dilanjutkan","can be continued"],
+["dapat crash di hp","may crash on phones"],
+["dapat crash","may crash"],
+["crash di hp","crash on phones"],
+["di hp","on phones"],
+["penyimpanan browser","browser storage"],
+["penyimpanan lokal","local storage"],
+["hampir penuh","almost full"],
+["browser penuh","browser storage full"],
+["kuota habis","quota runs out"],
+["kuota gratis","free quota"],
+["gratis terbatas","limited free"],
+["umumnya berbayar","generally paid"],
+["endpoint kustom","custom endpoint"],
+["kompatibel openai","OpenAI-compatible"],
+["urutan prioritas","priority order"],
+["urutan fallback","fallback order"],
+["penyedia berikutnya","next provider"],
+["penyedia lain","other providers"],
+["kamus lokal","local dictionary"],
+["jawaban lokal","local answer"],
+["mode lokal","local mode"],
+["bercakap bebas","chat freely"],
+["percakapan baru","new conversation"],
+["riwayat percakapan","conversation history"],
+["riwayat proyek","project history"],
+["proyek baru","new project"],
+["simpanan proyek","saved project"],
+["ekspor json","Export JSON"],
+["impor json","Import JSON"],
+["file json","JSON file"],
+["konverter file desain","design file converter"],
+["file desain","design file"],
+["paste kode html","paste HTML code"],
+["kode html","HTML code"],
+["generator kode","code generator"],
+["template editor","template editor"],
+["audio & musik","Audio & Music"],
+["musik latar","background music"],
+["musik bawaan","built-in music"],
+["musik unggahan","uploaded music"],
+["suara perangkat","device voice"],
+["narasi unggahan","uploaded narration"],
+["audio narasi","narration audio"],
+["pratinjau suara","voice preview"],
+["edit adegan","edit scenes"],
+["tambah adegan","add scene"],
+["daftar adegan","scene list"],
+["judul cerita","story title"],
+["gaya visual","visual style"],
+["format video","video format"],
+["skala hasil","output scale"],
+["ukuran hasil","output size"],
+["kualitas file","file quality"],
+["kecepatan suara","voice speed"],
+["ukuran subtitle","subtitle size"],
+["transisi antar adegan","transition between scenes"],
+["kata kunci","keywords"],
+["judul microstock","microstock title"],
+["deskripsi microstock","microstock description"],
+["metadata siap salin","copy-ready metadata"],
+["loop mulus","seamless loop"],
+["latar generik","generic backgrounds"],
+["teks, warna & gaya","text, color & style"],
+["warna & gaya","color & style"],
+["preset warna","color presets"],
+["posisi teks","text position"],
+["posisi logo","logo position"],
+["posisi foto","photo position"],
+["fitur lanjutan","advanced features"],
+["toolbar kiri","left toolbar"],
+["menu kiri","left menu"],
+["layar utama","home screen"],
+["layar penuh","full screen"],
+["tambah ke layar utama","add to home screen"],
+["instal aplikasi","install app"],
+["tentang aplikasi","about the app"],
+["batas kemampuan","capability limits"],
+["pertanyaan umum","frequently asked questions"],
+["skill pintar","smart skill"],
+["saran terbaik","best suggestion"],
+["terapkan saran","apply suggestion"],
+["periksa file","check file"],
+["periksa kode","check code"],
+["perbaiki otomatis","fix automatically"],
+["buat ulang","regenerate"],
+["render ulang","re-render"],
+["unduh lagi","download again"],
+["coba lagi","try again"],
+["lanjutkan","continue"],
+["hentikan proses","stop process"],
+["sedang memproses","processing"],
+["sedang merender","rendering"],
+["sedang membuat","creating"],
+["sedang mengunduh","downloading"],
+["sedang mengunggah","uploading"],
+["sedang memeriksa","checking"],
+["sedang menulis","writing"],
+["sedang menghubungi","contacting"],
+["tunggu sebentar","wait a moment"],
+["jangan tutup","do not close"],
+["jangan kirim","do not send"],
+["jangan lewat chat","not via chat"],
+["langsung di aplikasi","directly in the app"],
+["di kolom ini","in this field"],
+["di kolom yang sama","in the same field"],
+["tempel kunci","paste the key"],
+["tempel prompt","paste a prompt"],
+["tempel naskah","paste a script"],
+["tempel kode","paste code"],
+["salin prompt","copy prompt"],
+["salin naskah","copy script"],
+["salin caption","copy caption"],
+["salin jawaban","copy answer"],
+["salin semua","copy all"],
+["pilih foto","choose photo"],
+["pilih file","choose file"],
+["pilih penyedia","choose provider"],
+["pilih gaya","choose style"],
+["pilih format","choose format"],
+["pilih mode","choose mode"],
+["pilih tool","choose a tool"],
+["ketuk untuk","tap to"],
+["tekan lama","long-press"],
+["tombol ini","this button"],
+["tombol itu","that button"],
+["kolom ini","this field"],
+["kolom di atas","the field above"],
+["di atas ini","above"],
+["di bawah ini","below"],
+["berikut ini","the following"],
+["seperti berikut","as follows"],
+["misalnya","for example"],
+["contohnya","for example"],
+["antara lain","among others"],
+["dan lain-lain","and so on"],
+["dan sebagainya","and so on"],
+["selain itu","besides that"],
+["karena itu","because of that"],
+["oleh karena itu","therefore"],
+["dengan begitu","that way"],
+["agar bisa","so it can"],
+["supaya bisa","so it can"],
+["bila ingin","if you want"],
+["jika ingin","if you want"],
+["kalau ingin","if you want"],
+["bila belum","if not yet"],
+["jika belum","if not yet"],
+["bila sudah","if already"],
+["saat ini","right now"],
+["saat kamu","when you"],
+["ketika kamu","when you"],
+["setelah itu","after that"],
+["sebelum itu","before that"],
+["sebelumnya","previously"],
+["selanjutnya","next"],
+["pertama-tama","first of all"],
+["kedua","second"],
+["ketiga","third"],
+["terakhir","last"],
+["paling","most"],
+["lebih besar","bigger"],
+["lebih kecil","smaller"],
+["lebih cepat","faster"],
+["lebih lambat","slower"],
+["lebih ringan","lighter"],
+["lebih berat","heavier"],
+["lebih tinggi","higher"],
+["lebih rendah","lower"],
+["lebih baik","better"],
+["paling baik","best"],
+["sangat penting","very important"],
+["perlu diingat","keep in mind"],
+["catatan:","note:"],
+["peringatan:","warning:"],
+["hasil:","result:"],
+["status:","status:"],
+["mode aktif:","active mode:"],
+["efek aktif:","active effects:"],
+["template aktif:","active template:"],
+["logo aktif:","active logo:"],
+["penyedia aktif:","active provider:"],
+["dijawab","answered by"],
+["api ai milikmu","your AI API"],
+["kunci tetap lokal","key stays local"],
+["tetap tersimpan","stays saved"],
+["tetap tampil","always shows"],
+["selalu tampil","always shows"],
+["selalu ada","always there"],
+["tidak ditampilkan penuh","not shown in full"],
+["tidak masuk proyek","never enters projects"],
+["tidak diunggah","not uploaded"],
+["diproses lokal","processed locally"],
+["berjalan lokal","runs locally"],
+["di perangkat","on the device"],
+["tanpa kunci","without a key"],
+["dengan kunci","with a key"],
+["satu kunci","one key"],
+["kunci gratis","free key"],
+["kunci baru","new key"],
+["kunci lama","old key"],
+["model lama","old model"],
+["model baru","new model"],
+["model bawaan","default model"],
+["model pengganti","replacement model"],
+["sudah ditutup","has been closed"],
+["tidak tersedia","not available"],
+["tidak ditemukan","not found"],
+["tidak valid","invalid"],
+["tidak dikenal","unknown"],
+["tidak dikenali","not recognized"],
+["bukan gambar","not an image"],
+["bukan video","not a video"],
+["file lain","another file"],
+["coba file lain","try another file"],
+["gambar terpilih","selected image"],
+["siap dipakai","ready to use"],
+["siap digunakan","ready to use"],
+["animasi teks","text animation"],
+["gerakan kamera","camera movement"],
+["partikel dan grid","particles and grid"],
+["intensitas partikel","particle intensity"],
+["bintang berkelip","twinkling stars"],
+["awan bergerak","moving clouds"],
+["cahaya bulan","moonlight"],
+["berdenyut","pulsing"],
+["melayang","floating"],
+["berjatuhan","falling"],
+["berputar","spinning"],
+["memancar","radiating"],
+["mengalir","flowing"],
+["terhubung bergerak","connected and moving"],
+["titik & garis","dots & lines"],
+["bentuk geometris","geometric shapes"],
+["gelombang neon","neon waves"],
+["cincin cahaya","light ring"],
+["hujan digital","digital rain"],
+["jaringan teknologi","tech network"],
+["partikel emas","golden particles"],
+["konfeti perayaan","celebration confetti"],
+["latar abstrak","abstract background"],
+["latar transparan","transparent background"],
+["latar blur","blurred background"],
+["isi layar","fill screen"],
+["tampil utuh","show whole"],
+["titik fokus","focus point"],
+["wajah atau produk","face or product"],
+["terpotong","cut off"],
+["judul besar","big title"],
+["tombol cta","CTA button"],
+["bar nama","name bar"],
+["hitung mundur","countdown"],
+["kutipan elegan","elegant quote"],
+["dengan atribusi","with attribution"],
+["bayangan lembut","soft shadow"],
+["kotak gelap","dark box"],
+["outline tegas","bold outline"],
+["kontras teks","text contrast"],
+["ukuran teks","text size"],
+["ukuran logo","logo size"],
+["warna teks","text color"],
+["warna latar","background color"],
+["warna utama","main color"],
+["warna aksen","accent color"],
+["warna sendiri","custom color"],
+["gaya teks","text style"],
+["animasi masuk","entrance animation"],
+["tanpa animasi","no animation"],
+["tanpa transisi","no transition"],
+["tanpa fade","no fade"],
+["tanpa musik","no music"],
+["tanpa teks","no text"],
+["fade in/out","fade in/out"],
+["meluncur naik","slide up"],
+["mesin tik","typewriter"],
+["kata per kata","word by word"],
+["penuh layar","full screen"],
+["tampilkan grid","show grid"],
+["tampilkan partikel","show particles"],
+["tampilkan subtitle","show subtitles"],
+["kata kunci besar","big keyword"],
+["setiap adegan","every scene"],
+["tiap tool","every tool"],
+["semua tool","all tools"],
+["semua proses","all processes"],
+["proses utama","main processes"],
+["hasil otomatis","automatic result"],
+["pengaturan diatur otomatis","settings adjust automatically"],
+["diatur otomatis","adjusted automatically"],
+["terdeteksi otomatis","auto-detected"],
+["dibuat otomatis","created automatically"],
+["dibuatkan","created for you"],
+["kubuatkan","I will make"],
+["aku buatkan","I will make"],
+["ini ide konten tentang","here are content ideas about"],
+["ide konten","content ideas"],
+["pilihan hook/judul untuk","hook/title options for"],
+["pilihan hook","hook options"],
+["jangan tonton sendirian","do not watch alone"],
+["akhir ceritanya di luar dugaan","the ending is beyond expectation"],
+["tonton sampai habis","watch until the end"],
+["tonton sampai akhir","watch until the end"],
+["ada pesan di adegan terakhir","there is a message in the last scene"],
+["dibuat dengan gerakfoto","made with GerakFoto"],
+["motion graphics langsung dari hp","motion graphics right from your phone"],
+["setiap detiknya punya cerita","every second has a story"],
+["sebuah dunia kecil, satu keajaiban besar","a small world, one big miracle"],
+["kadang yang sederhana justru yang paling terasa","sometimes the simplest things are felt the most"],
+["yang terakhir bikin ngakak","the last one will make you laugh"],
+["tidak ada yang menyangka akhir dari","no one expected the ending of"],
+["berhenti scroll","stop scrolling"],
+["yang terjadi pada","what happens to"],
+["di detik terakhir","in the last second"],
+["semua orang salah paham tentang","everyone misunderstands"],
+["satu keputusan kecil mengubah","one small decision changes"],
+["selamanya","forever"],
+["kalau kamu jadi dia","if you were them"],
+["kamu akan bagaimana","what would you do"],
+["yang tidak pernah diceritakan","that was never told"],
+["dari sudut yang tidak pernah dilihat orang","from an angle no one has ever seen"],
+["fakta mengejutkan tentang","surprising facts about"],
+["nomor 3 paling aneh","number 3 is the strangest"],
+["sebelum vs sesudah","before vs after"],
+["perubahan","the change of"],
+["yang hampir menyerah, lalu","that almost gave up, then"],
+["kesalahan umum soal","common mistakes about"],
+["yang masih dilakukan banyak orang","that many people still make"],
+["satu hari bersama","one day with"],
+["diringkas jadi video vertikal","summarized into a vertical video"],
+["ternyata","it turns out"],
+["menyimpan rahasia selama ini","has been keeping a secret all this time"],
+["ketukan dari ruangan yang seharusnya kosong","knocking from a room that should be empty"],
+["rekaman terakhir sebelum lampu padam di","the last recording before the lights went out at"],
+["aturan aneh yang tidak boleh dilanggar di","a strange rule that must not be broken at"],
+["suara yang hanya terdengar jam 3 pagi dari","a sound only heard at 3 a.m. from"],
+["foto lama","an old photo of"],
+["yang berubah setiap dilihat","that changes every time it is seen"],
+["penjaga baru","the new caretaker of"],
+["larangan dari penjaga lama","the old caretaker's prohibition"],
+["akhir cerita: yang mengetuk ternyata bukan orang asing","ending: the one knocking was not a stranger after all"],
+["mau kubuatkan salah satunya jadi video sekarang","want me to turn one of them into a video now"],
+["tulis saja misalnya","just write for example"],
+["buat video nomor 1, durasi 15 detik","make video number 1, 15 seconds"],
+["buatkan video cerita motion graphics vertikal 9:16 tentang","make a vertical 9:16 motion graphics story video about"],
+["dengan narasi dan subtitle bahasa indonesia","with Indonesian narration and subtitles"],
+["dengan narasi dan subtitle","with narration and subtitles"],
+["hook kuat di 3 detik pertama","a strong hook in the first 3 seconds"],
+["konflik di tengah","conflict in the middle"],
+["plot twist atau pesan berkesan di akhir","a plot twist or memorable message at the end"],
+["subjek utama harus tampil besar dan konsisten di semua adegan","the main subject must appear large and consistent in every scene"],
+["latar spesifik sesuai cerita","a specific setting matching the story"],
+["waktu dan cuaca konsisten","consistent time and weather"],
+["akhiri dengan caption siap posting + hashtag","end with a ready-to-post caption + hashtags"],
+["gampang, kamu bisa mulai langsung dari sini","easy, you can start right here"],
+["ketik saja apa yang ingin kamu buat","just type what you want to make"],
+["dan aku generate videonya di sini","and I will generate the video here"],
+["cara lain memakai gerakfoto","other ways to use GerakFoto"],
+["pilih foto, atur skala/format/fps/durasi, tulis perintah animasi, lalu","choose a photo, set scale/format/FPS/duration, write an animation command, then"],
+["tempel prompt, naskah jadi, atau json storyboard dari ai lain, tekan generate","paste a prompt, finished script, or storyboard JSON from another AI, press Generate"],
+["file video langsung dirender dengan subtitle dan musik","the video file is rendered right away with subtitles and music"],
+["svg/png/jpg menjadi eps, png, jpg, atau pdf","SVG/PNG/JPG to EPS, PNG, JPG, or PDF"],
+["template, paste kode html, microstock + metadata, generator kode html, audio & musik, desain teks","templates, paste HTML code, microstock + metadata, HTML code generator, audio & music, text design"],
+["semua diproses lokal di hp/browser kamu","everything is processed locally on your phone/browser"],
+["mau coba yang mana dulu","which one do you want to try first"],
+["pada pagi hari","in the morning"],
+["pada siang hari","at midday"],
+["pada sore hari","in the afternoon"],
+["pada malam hari","at night"],
+["di taman bunga","in the flower garden"],
+["di langit","in the sky"],
+["di sungai","in the river"],
+["di jembatan","on the bridge"],
+["lewat di jembatan","passes over the bridge"],
+["di belakangnya","behind it"],
+["sungai jernih","clear river"],
+["yang cerah","that is clear"],
+["tetap menjaga","still keeping"],
+["sebagai fokus utama","as the main focus"],
+["beristirahat dengan tenang","rests calmly"],
+["semua api gagal","all APIs failed"],
+["mode lokal terbatas dipakai untuk jawaban ini","limited local mode was used for this answer"],
+["dipakai untuk jawaban ini","was used for this answer"],
+["jawaban ini","this answer"],
+["yang bisa langsung kamu jadikan video","that you can turn straight into a video"],
+["audio hasil:","result audio:"],
+["file video berisi","the video file contains"],
+["tidak ada narasi yang dibacakan otomatis","there is no automatically read-aloud narration"],
+["prompt terdeteksi","prompt detected"],
+["menulis naskah cerita dari","writing a story script from"],
+["prompt tidak dibacakan","the prompt is not read aloud"],
+["naskah terdeteksi","script detected"],
+["membagi naskahmu menjadi adegan","splitting your script into scenes"],
+["memvalidasi storyboard json","validating the storyboard JSON"],
+["menyiapkan renderer lokal","preparing the local renderer"],
+["tanggung jawabmu","your responsibility"],
+["tanggung jawab","responsibility"],
+["di kolom di atas","in the field above"],
+["minimal 8 karakter","at least 8 characters"],
+["belum diisi","not filled in yet"],
+["ikut terekam bila browser mendukung","recorded too if the browser supports it"],
+["dapat crash di hp","may crash on phones"],
+["berat, dapat crash","heavy, may crash"],
+["sangat berat","very heavy"],
+["mode aman hp (disarankan)","Phone Safe Mode (recommended)"],
+["disarankan","recommended"],
+["berlaku konsisten di adegan terkait","applies consistently in the related scenes"],
+["bila transparent true, jangan isi latar buram","if transparent is true, do not fill an opaque background"],
+["tidak dikenal","unknown"],
+["tidak dikenali dan diabaikan","not recognized and ignored"],
+["tidak dikenali; dipakai hitam","not recognized; black is used"],
+["bukan svg, png, atau jpg","is not SVG, PNG, or JPG"],
+["cerita dibuat lokal dari templat + unsur prompt-mu","story created locally from templates + elements of your prompt"],
+["bukan ai generatif eksternal","not external generative AI"],
+["prompt-mu tidak dibacakan","your prompt is not read aloud"],
+["adegan visual dan subtitle dibuat dari naskah hasil di bawah","visual scenes and subtitles are made from the resulting script below"],
+["lalu langsung dirender menjadi file video","then rendered straight into a video file"],
+["visual motion graphics 2d prosedural lokal","local procedural 2D motion graphics visuals"],
+["latar spesifik, tokoh/subjek bergerak, objek penting, kamera, dan efek suasana di tiap adegan","specific setting, moving character/subject, important objects, camera, and mood effects in every scene"],
+["video cerita selesai — siap diputar & diunduh","story video done — ready to play & download"],
+["video cerita selesai dirender menjadi file","story video finished rendering into a file"],
+["putar hasilnya di panel hasil","play the result in the result panel"],
+["atau ketuk unduh video","or tap Download Video"],
+["zoom masuk perlahan","slow zoom in"],
+["geser mengikuti tokoh","pan following the character"],
+["parallax berlapis","layered parallax"],
+["orbit halus","smooth orbit"],
+["storyboard json divalidasi lalu dirender lokal persis mengikuti","storyboard JSON validated then rendered locally exactly following"],
+["objek stok dan garis cahaya tak diminta tidak ditambahkan","unrequested stock objects and light streaks are not added"],
+["naskahmu dibagi otomatis menjadi adegan visual animasi","your script is automatically split into animated visual scenes"],
+["dengan latar, tokoh, objek, efek, subtitle, dan musik","with setting, characters, objects, effects, subtitles, and music"],
+["subtitle otomatis","automatic subtitles"],
+["musik ceria","cheerful music"],
+["gaya lucu","funny style"],
+
+["jangan kirim lewat chat","do not send via chat"],
+["buat video pelangi","make a rainbow video"],
+["video pelangi","rainbow video"],
+
+["aku ingin bisa bercakap bebas denganmu seperti chat ai sungguhan","I want to be able to chat freely with you like a real AI chat"],
+["memahami konteks, mengingat nama dan topik, menjawab pertanyaan apa pun","understanding context, remembering names and topics, answering any question"],
+["untuk itu aku perlu terhubung ke model ai lewat","for that I need to connect to an AI model through"],
+["satu kunci ai gratis milikmu sendiri","one free AI key of your own"],
+["tanpa itu, mode lokalku terbatas hanya untuk fungsi aplikasi","without it, my local mode is limited to app functions only"],
+["aku tidak mau mengarang jawaban","I do not want to make up answers"],
+["hubungkan kuncimu di kartu di bawah","connect your key in the card below"],
+["ditempel langsung di aplikasi, bukan dikirim lewat chat","pasted directly in the app, not sent via chat"],
+["setelah terhubung, tanya lagi apa pun di sini","once connected, ask anything here again"],
+["kita lanjut ngobrol dengan konteks yang sama","we will keep chatting with the same context"],
+["pilih penyedia, tempel kunci api milikmu langsung di kolom ini","choose a provider, paste your API key directly in this field"],
+["mulai dari satu kunci gemini gratis saja sudah cukup","starting with one free Gemini key is enough"],
+["model lama yang ditutup google diganti otomatis tanpa menghapus kuncimu","old models closed by Google are replaced automatically without deleting your key"],
+["kamu bisa memasukkan ulang kapan saja","you can re-enter it anytime"],
+["tombol hubungkan ai gratis / ganti api key di beranda selalu tampil","the Connect free AI / Change API Key button on Home always shows"],
+["kunci lama yang masih valid tidak diganti sebelum kunci baru lolos tes","an old key that is still valid is not replaced before the new key passes the test"],
+["kunci hanya disimpan lokal di perangkat ini","the key is only stored locally on this device"],
+["endpoint kustom diatur di cerita → api ai sendiri","custom endpoints are set in Story → Your Own AI API"],
+["apa pun","anything"],
+["kapan saja","anytime"],
+["di bawah ini","below"],
+["di bawah","below"],
+
+["dari perangkat ini","from this device"],
+["dari browser ini","from this browser"],
+["tanpa kunci ai, aku hanya bisa menjalankan fungsi aplikasi dan jawaban lokal","without an AI key, I can only run app functions and local answers"],
+["hubungkan satu kunci gemini gratis milikmu untuk bercakap bebas seperti chat ai sungguhan","connect one free Gemini key of your own to chat freely like a real AI chat"],
+["kunci api-mu sudah tersimpan tetapi sakelar api ai sendiri belum aktif","your API key is saved but the Your Own AI API switch is not active yet"],
+["aktifkan lewat kartu setup atau cerita → api ai sendiri agar kita bisa bercakap bebas","activate it via the setup card or Story → Your Own AI API so we can chat freely"],
+["menjalankan fungsi aplikasi","run app functions"],
+["fungsi aplikasi","app functions"],
+["chat ai sungguhan","a real AI chat"],
+["satu kunci gemini gratis milikmu","one free Gemini key of your own"],
+["tempel kuncinya di kartu setup di bawah ini","paste the key in the setup card below"],
+["langsung di aplikasi, jangan lewat chat","directly in the app, not via chat"],
+["kita langsung bisa bercakap bebas dengan konteks","we can immediately chat freely with context"],
+["pengaturan lanjutan (urutan fallback, penyedia lain) ada di","advanced settings (fallback order, other providers) are in"],
+["tidak bentrok antar-pengguna","does not clash between users"],
+["kuotanya tidak bentrok","the quota does not clash"],
+["cara paling gampang (gemini gratis)","the easiest way (free Gemini)"],
+["buat kunci gratis di google ai studio","create a free key in Google AI Studio"],
+["jangan kirim kunci lewat chat dan jangan tanam kuncimu di aplikasi publik","do not send your key via chat and do not embed your key in a public app"],
+["bila satu kuota habis/error, aplikasi mencoba berikutnya, lalu kamus lokal","if one quota runs out/errors, the app tries the next, then the local dictionary"],
+["bila tes kunci gagal, kartu setup tetap terbuka, kunci baru tidak disimpan, dan kamu bisa langsung menempel ulang","if the key test fails, the setup card stays open, the new key is not saved, and you can paste again right away"],
+["foto, musik, naskah, kode, dan file desainmu diproses","your photos, music, scripts, code, and design files are processed"],
+["tidak diunggah ke server gerakfoto","not uploaded to a GerakFoto server"],
+["riwayat proyek tersimpan di browser perangkat ini dan bisa dihapus dari menu proyek","project history is stored in this device's browser and can be deleted from the Projects menu"],
+["satu pengecualian: bila kamu sendiri mengaktifkan","one exception: if you yourself enable"],
+["prompt/pesan yang kamu kirim diteruskan ke penyedia api pilihanmu","the prompts/messages you send are forwarded to your chosen API provider"],
+["kuncinya tetap lokal dan tidak pernah ditampilkan","the key stays local and is never shown"],
+["gerakfoto gratis dipakai","GerakFoto is free to use"],
+["foto jadi video, video cerita, konverter eps, template, microstock, dan semua tool lokalnya tidak berbayar","photo-to-video, story videos, the EPS converter, templates, microstock, and all its local tools are free"],
+["render-nya di perangkat kamu sendiri","rendering happens on your own device"],
+["yang mungkin berbayar hanya bila kamu memakai","the only possible cost is if you use"],
+["itu biaya ke penyedia tersebut memakai akunmu","that is a cost to that provider using your account"],
+["gemini, groq, dan openrouter mungkin punya kuota gratis terbatas","Gemini, Groq, and OpenRouter may have limited free quotas"],
+["render bisa crash di hp bila resolusi/fps/bitrate terlalu besar untuk cerita panjang","rendering can crash on phones if resolution/FPS/bitrate is too large for a long story"],
+["karena itu video cerita memakai","that is why Story Video uses"],
+["sebagai bawaan","by default"],
+["bitrate hemat — jauh lebih ringan","economical bitrate — much lighter"],
+["kalau render terputus, prompt/naskah dan adeganmu tersimpan sebagai checkpoint dan bisa dilanjutkan dengan mode aman","if rendering is interrupted, your prompt/script and scenes are saved as a checkpoint and can be continued in Safe Mode"],
+["tips lain: tutup aplikasi lain, jangan pindah tab saat render, dan pakai durasi lebih pendek untuk uji coba","other tips: close other apps, do not switch tabs while rendering, and use a shorter duration for testing"],
+["gerakfoto bisa dipasang seperti aplikasi (pwa) langsung dari browser, tanpa play store","GerakFoto can be installed like an app (PWA) right from the browser, without the Play Store"],
+["menu ⋮ →","menu ⋮ →"],
+["tombol bagikan","the Share button"],
+["ikon instal di ujung kolom alamat","the install icon at the end of the address bar"],
+["setelah terpasang, ikonnya muncul di layar utama dan aplikasi terbuka layar penuh","once installed, its icon appears on the home screen and the app opens full-screen"],
+["format file hasil mengikuti dukungan browser","the output file format follows browser support"],
+["aplikasi memilih","the app chooses"],
+["bila tersedia, kalau tidak","when available, otherwise"],
+["dipakai agar ekspor tetap berhasil","is used so the export still succeeds"],
+["terbaru memberi peluang mp4 paling besar","the latest gives the best chance of MP4"],
+["untuk tiktok/reels/shorts pakai format","for TikTok/Reels/Shorts use format"],
+["ada tiga pilihan audio di video cerita","there are three audio choices in Story Video"],
+["file berisi adegan visual, subtitle, dan musik latar","the file contains visual scenes, subtitles, and background music"],
+["unggah rekaman suaramu","upload your voice recording"],
+["narasi ikut masuk file","the narration goes into the file"],
+["suara perangkat membacakan naskah untuk pratinjau saja","the device voice reads the script for preview only"],
+["umumnya browser tidak bisa merekamnya ke file","browsers generally cannot record it into the file"],
+["jadi bila ingin narasi benar-benar ada di file, rekam suaramu lalu unggah sebagai audio narasi","so if you want narration truly in the file, record your voice and upload it as narration audio"],
+["aku asisten di dalam","I am the assistant inside"],
+["yang bisa kulakukan langsung dari chat ini","what I can do right from this chat"],
+["generate video cerita dari prompt/naskah — hasilnya tampil di sini lengkap dengan unduhan video, subtitle","generate story videos from a prompt/script — the result appears here complete with video download, subtitles"],
+
+];
+
+var WORDS={
+beranda:"home",foto:"photo",cerita:"story",proyek:"project",lanjutan:"advanced",bantuan:"help",
+pengaturan:"settings",bahasa:"language",inggris:"English",indonesia:"Indonesian",
+kamu:"you",aku:"I",saya:"I",kita:"we",kami:"we",dia:"they",mereka:"they",ia:"they",
+ini:"this",itu:"that",sini:"here",sana:"there",apa:"what",siapa:"who",kapan:"when",
+mengapa:"why",kenapa:"why",bagaimana:"how",berapa:"how many",mana:"which",
+dan:"and",atau:"or",tetapi:"but",tapi:"but",karena:"because",jika:"if",kalau:"if",bila:"if",
+maka:"then",saat:"when",ketika:"when",setelah:"after",sebelum:"before",tentang:"about",
+seperti:"like",menjadi:"become",agar:"so that",supaya:"so that",untuk:"for",dengan:"with",
+tanpa:"without",dari:"from",ke:"to",di:"in",pada:"at",dalam:"in",atas:"top",bawah:"bottom",
+kiri:"left",kanan:"right",tengah:"middle",depan:"front",belakang:"back",samping:"side",
+sekitar:"around",dekat:"near",jauh:"far",antara:"between",oleh:"by",bagi:"for",
+yang:"that",juga:"also",hanya:"only",saja:"just",lagi:"again",masih:"still",tetap:"still",
+sudah:"already",belum:"not yet",akan:"will",bisa:"can",dapat:"can",harus:"must",perlu:"need",
+ingin:"want",mau:"want",jangan:"do not",tidak:"not",bukan:"not",ada:"there is",
+semua:"all",setiap:"every",tiap:"every",lain:"other",sama:"same",baru:"new",lama:"old",
+besar:"big",kecil:"small",panjang:"long",pendek:"short",cepat:"fast",lambat:"slow",
+pelan:"gentle",perlahan:"slowly",penuh:"full",kosong:"empty",siap:"ready",selesai:"done",
+berhasil:"succeeded",gagal:"failed",benar:"correct",salah:"wrong",baik:"good",bagus:"good",
+penting:"important",mudah:"easy",sulit:"hard",gampang:"easy",berat:"heavy",ringan:"light",
+tinggi:"high",rendah:"low",kuat:"strong",lemah:"weak",terang:"bright",gelap:"dark",
+redup:"dim",hangat:"warm",sejuk:"cool",dingin:"cold",panas:"hot",cerah:"clear",
+mendung:"overcast",terik:"scorching",gerimis:"drizzle",berkabut:"foggy",basah:"wet",
+kering:"dry",bersih:"clean",kotor:"dirty",indah:"beautiful",cantik:"beautiful",
+menarik:"interesting",seru:"exciting",lucu:"funny",horor:"horror",seram:"scary",
+romantis:"romantic",fantasi:"fantasy",sinematik:"cinematic",misteri:"mystery",
+sedih:"sad",ceria:"cheerful",tenang:"calm",sunyi:"quiet",sepi:"quiet",ramai:"busy",
+hidup:"alive",mati:"dead",tua:"old",muda:"young",kecil:"small",gemuk:"fat",kurus:"thin",
+kuning:"yellow",merah:"red",biru:"blue",hijau:"green",ungu:"purple",oranye:"orange",
+putih:"white",hitam:"black",cokelat:"brown",emas:"golden",perak:"silver",abu:"grey",
+pink:"pink",warna:"color",berwarna:"colored","warna-warni":"colorful",
+buat:"make",buatkan:"make",membuat:"make",dibuat:"made",dibuatkan:"created",
+tulis:"write",menulis:"writing",ditulis:"written",baca:"read",membaca:"reading",
+lihat:"see",melihat:"see",dilihat:"seen",tampak:"looks",terlihat:"visible",
+dengar:"hear",mendengar:"hear",terdengar:"heard",bicara:"speak",berbicara:"speak",
+katakan:"say",berkata:"say",tanya:"ask",bertanya:"ask",jawab:"answer",menjawab:"answer",
+pilih:"choose",memilih:"choose",dipilih:"chosen",pilihan:"choice",buka:"open",
+membuka:"open",dibuka:"opened",tutup:"close",menutup:"close",ditutup:"closed",
+simpan:"save",menyimpan:"save",tersimpan:"saved",disimpan:"saved",simpanan:"saved project",
+hapus:"delete",menghapus:"delete",dihapus:"deleted",terhapus:"deleted",
+unduh:"download",mengunduh:"download",diunduh:"downloaded",unggah:"upload",
+mengunggah:"upload",diunggah:"uploaded",salin:"copy",menyalin:"copy",tersalin:"copied",
+tempel:"paste",menempel:"paste",ditempel:"pasted",ketuk:"tap",tekan:"press",klik:"click",
+geser:"drag",seret:"drag",tarik:"pull",dorong:"push",putar:"play",memutar:"play",
+berhenti:"stop",hentikan:"stop",lanjut:"continue",lanjutkan:"continue",kembali:"back",
+mulai:"start",memulai:"start",tunggu:"wait",menunggu:"waiting",periksa:"check",
+memeriksa:"checking",atur:"set",mengatur:"set",diatur:"set",ganti:"change",
+mengganti:"change",diganti:"replaced",tambah:"add",menambah:"add",ditambah:"added",
+kurang:"less",naik:"up",turun:"down",masuk:"enter",keluar:"exit",datang:"come",
+pergi:"go",tiba:"arrive",berangkat:"depart",pulang:"go home",jalan:"walk",
+berjalan:"walking",lari:"run",berlari:"running",terbang:"fly",bermain:"playing",
+berenang:"swimming",memasak:"cooking",tidur:"sleep",bangun:"wake up",duduk:"sit",
+berdiri:"stand",menari:"dance",menyanyi:"sing",tertawa:"laugh",menangis:"cry",
+tersenyum:"smile",menatap:"gaze",memandang:"look",mencari:"search",menemukan:"find",
+mengambil:"take",memberi:"give",menerima:"receive",mengirim:"send",dikirim:"sent",
+memakai:"use",menggunakan:"use",dipakai:"used",digunakan:"used",membutuhkan:"need",
+membantu:"help",bantu:"help",tolong:"please help",coba:"try",mencoba:"try",
+merender:"rendering",render:"render",memproses:"processing",proses:"process",
+menghubungi:"contacting",mengetes:"testing",mengaktifkan:"activate",aktif:"active",
+menonaktifkan:"deactivate",menghubungkan:"connect",terhubung:"connected",
+memasukkan:"enter",masukkan:"enter",mengisi:"fill in",diisi:"filled in",
+menampilkan:"show",tampil:"appear",muncul:"appear",tampilkan:"show",
+menyembunyikan:"hide",sembunyi:"hidden",tersembunyi:"hidden",
+mengubah:"change",diubah:"changed",berubah:"changes",perubahan:"change",
+menyesuaikan:"adjust",disesuaikan:"adjusted",sesuai:"matching",
+menyarankan:"suggest",saran:"suggestion",disarankan:"recommended",
+memastikan:"make sure",pastikan:"make sure",ingat:"remember",mengingat:"remember",
+lupa:"forget",tahu:"know",mengetahui:"know",kenal:"know",mengenal:"recognize",
+percaya:"believe",yakin:"sure",mungkin:"maybe",pasti:"certainly",tentu:"of course",
+seharusnya:"should",sebaiknya:"should",biasanya:"usually",sering:"often",
+kadang:"sometimes",selalu:"always",pernah:"ever",jarang:"rarely",
+sekarang:"now",nanti:"later",kemarin:"yesterday",besok:"tomorrow",tadi:"earlier",
+dulu:"before",kemudian:"then",lalu:"then",akhirnya:"finally",awal:"beginning",
+akhir:"end",pertama:"first",terakhir:"last",berikutnya:"next",sebelumnya:"previous",
+adegan:"scene",naskah:"script",judul:"title",teks:"text",suara:"voice",musik:"music",
+gambar:"image",latar:"background",tokoh:"character",subjek:"subject",objek:"object",
+efek:"effect",kamera:"camera",cahaya:"light",bayangan:"shadow",langit:"sky",
+matahari:"sun",bulan:"moon",bintang:"star",awan:"cloud",hujan:"rain",badai:"storm",
+petir:"lightning",salju:"snow",kabut:"fog",pelangi:"rainbow",senja:"dusk",fajar:"dawn",
+pagi:"morning",siang:"midday",sore:"afternoon",malam:"night",hari:"day",detik:"seconds",
+menit:"minutes",jam:"hour",waktu:"time",cuaca:"weather",durasi:"duration",
+kecepatan:"speed",ukuran:"size",skala:"scale",format:"format",kualitas:"quality",
+resolusi:"resolution",gaya:"style",tema:"theme",genre:"genre",suasana:"mood",
+perintah:"command",prompt:"prompt",caption:"caption",subtitle:"subtitle",
+narasi:"narration",kata:"word",kalimat:"sentence",bahasa:"language",
+nama:"name",orang:"person",manusia:"human",anak:"child",wanita:"woman",pria:"man",
+perempuan:"woman","laki-laki":"man",ibu:"mother",ayah:"father",keluarga:"family",
+teman:"friend",penjaga:"caretaker",guru:"teacher",dokter:"doctor",nelayan:"fisherman",
+petani:"farmer",pedagang:"merchant",barista:"barista",satpam:"security guard",
+pelajar:"student",mahasiswa:"student",pasien:"patient",kapten:"captain",
+warga:"residents",desa:"village",kota:"city",rumah:"house",kamar:"room",pintu:"door",
+jendela:"window",jalan:"street",jembatan:"bridge",stasiun:"station",dermaga:"pier",
+pelabuhan:"harbor",sekolah:"school",kebun:"garden",taman:"garden",hutan:"forest",
+gunung:"mountain",laut:"sea",sungai:"river",danau:"lake",pantai:"beach",pulau:"island",
+lapangan:"field",ladang:"field",sawah:"rice field",bunga:"flower",pohon:"tree",
+daun:"leaf",rumput:"grass",tanah:"ground",batu:"stone",karang:"reef",ombak:"waves",
+api:"fire",air:"water",angin:"wind",lampu:"lamp",kapal:"ship",perahu:"boat",
+kereta:"train",mobil:"car",bus:"bus",motor:"motorcycle",sepeda:"bicycle",
+pesawat:"airplane",robot:"robot",kucing:"cat",anjing:"dog",ayam:"chicken",
+burung:"bird",ikan:"fish","kupu-kupu":"butterfly",capybara:"capybara",kuda:"horse",
+sapi:"cow",kambing:"goat",kelinci:"rabbit",beruang:"bear",singa:"lion",gajah:"elephant",
+hewan:"animal",kendaraan:"vehicle",tempat:"place",alam:"nature",tumbuhan:"plant",
+benda:"object",makanan:"food",bangunan:"building",profesi:"profession",
+makanan:"food",minuman:"drink",kopi:"coffee",teh:"tea",roti:"bread",kue:"cake",
+buah:"fruit",sayur:"vegetable",nasi:"rice",daging:"meat",telur:"egg",susu:"milk",
+produk:"product",promo:"promo",promosi:"promotion",harga:"price",gratis:"free",
+berbayar:"paid",bayar:"pay",biaya:"cost",kuota:"quota",kunci:"key",akun:"account",
+penyedia:"provider",model:"model",aplikasi:"app",perangkat:"device",browser:"browser",
+file:"file",folder:"folder",riwayat:"history",checkpoint:"checkpoint",ekspor:"export",
+impor:"import",unduhan:"download",hasil:"result",contoh:"example",sampel:"sample",
+template:"template",metadata:"metadata",deskripsi:"description",keterangan:"description",
+konverter:"converter",konversi:"conversion",vektor:"vector",raster:"raster",
+desain:"design",logo:"logo",brand:"brand",font:"font",animasi:"animation",
+transisi:"transition",partikel:"particles",grid:"grid",zoom:"zoom",fade:"fade",
+loop:"loop",pratinjau:"preview",penampil:"player",kontrol:"controls",
+tombol:"button",menu:"menu",panel:"panel",kolom:"field",kotak:"box",daftar:"list",
+halaman:"page",layar:"screen",tampilan:"display",posisi:"position",fokus:"focus",
+area:"area",garis:"line",titik:"dot",bentuk:"shape",lingkaran:"circle",
+kotak:"box",segitiga:"triangle",gelombang:"wave",cincin:"ring",konfeti:"confetti",
+gelembung:"bubbles",kelopak:"petals",kilau:"sparkle",berkelip:"twinkling",
+bergerak:"moving",berputar:"spinning",melayang:"floating",jatuh:"falling",
+naik:"rise",turun:"fall",masuk:"in",keluar:"out",buka:"open",tutup:"close",
+seorang:"a",seekor:"a",sebuah:"a",satu:"one",dua:"two",tiga:"three",empat:"four",
+lima:"five",enam:"six",tujuh:"seven",delapan:"eight",sembilan:"nine",sepuluh:"ten",
+banyak:"many",sedikit:"a little",beberapa:"several",sekelompok:"a group of",
+sepasang:"a pair of",sendirian:"alone",bersama:"together",sendiri:"own",
+milikmu:"yours",milikku:"mine",miliknya:"theirs",punya:"have",memiliki:"have",
+ingin:"want",suka:"like",cinta:"love",benci:"hate",takut:"afraid",berani:"brave",
+senang:"happy",gembira:"happy",bahagia:"happy",marah:"angry",lelah:"tired",
+lapar:"hungry",haus:"thirsty",sakit:"sick",sehat:"healthy",kuat:"strong",
+lemah:"weak",pintar:"smart",bodoh:"stupid",aneh:"strange",ajaib:"magical",
+misterius:"mysterious",rahasia:"secret",tersembunyi:"hidden",terkenal:"famous",
+biasa:"ordinary",luar:"outside",biasa:"usual",istimewa:"special",khusus:"special",
+umum:"general",pribadi:"personal",publik:"public",lokal:"local",otomatis:"automatic",
+manual:"manual",digital:"digital",elektronik:"electronic",
+
+
+
+
+dtk:"sec",fps:"fps",mp4:"MP4",webm:"WebM",html:"HTML",json:"JSON",svg:"SVG",
+png:"PNG",jpg:"JPG",eps:"EPS",pdf:"PDF",api:"API",ai:"AI",tts:"TTS",
+srt:"srt",pwa:"PWA",hp:"phone",komputer:"computer",laptop:"laptop",
+internet:"internet",online:"online",offline:"offline",server:"server",
+clipboard:"clipboard",sandbox:"sandbox",iframe:"iframe",canvas:"canvas",
+easing:"easing",parallax:"parallax",orbit:"orbit",glitch:"glitch",neon:"neon",
+cyberpunk:"cyberpunk",retro:"retro",vintage:"vintage",modern:"modern",
+klasik:"classic",elegan:"elegant",mewah:"luxurious",sederhana:"simple",
+minimalis:"minimalist",abstrak:"abstract",geometris:"geometric",poligon:"polygon",
+kaleidoskop:"kaleidoscope",gradasi:"gradient",distorsi:"distortion",
+intensitas:"intensity",kepadatan:"density",kontras:"contrast",ketajaman:"sharpness",
+kecerahan:"brightness",saturasi:"saturation",bayangan:"shadow",pantulan:"reflection",
+cermin:"mirror",kaca:"glass",kayu:"wooden",besi:"iron",baja:"steel",plastik:"plastic",
+kertas:"paper",kain:"fabric",kulit:"leather",rambut:"hair",mata:"eye",tangan:"hand",
+kaki:"foot",kepala:"head",wajah:"face",tubuh:"body",hati:"heart",jiwa:"soul",
+mimpi:"dream",harapan:"hope",kenangan:"memory",cerita:"story",dongeng:"fairy tale",
+legenda:"legend",mitos:"myth",sejarah:"history",budaya:"culture",seni:"art",
+musik:"music",lagu:"song",suara:"sound",nada:"tone",irama:"rhythm",
+video:"video",film:"film",foto:"photo",gambar:"picture",lukisan:"painting",
+buku:"book",surat:"letter",pesan:"message",berita:"news",informasi:"information",
+pertanyaan:"question",jawaban:"answer",masalah:"problem",solusi:"solution",
+cara:"way",metode:"method",teknik:"technique",sistem:"system",program:"program",
+kode:"code",data:"data",informasi:"information",konten:"content",media:"media",
+sosial:"social",platform:"platform",pengguna:"user",pelanggan:"customer",
+pengunjung:"visitor",penonton:"viewer",pendengar:"listener",pembaca:"reader",
+penulis:"writer",pembuat:"creator",kreator:"creator",seniman:"artist",
+desainer:"designer",programmer:"programmer",pengembang:"developer",
+sungguhan:"real",menjalankan:"run",fungsi:"function",pakai:"use",denganmu:"with you",memahami:"understanding",konteks:"context",topik:"topic",pertanyaan:"question",mengarang:"make up",ngobrol:"chat",lokalku:"my local",kuncimu:"your key",aksi:"action",target:"target",unsur:"elements",templat:"templates",prosedural:"procedural",generatif:"generative",eksternal:"external",dirender:"rendered",diputar:"played",hasilnya:"the result",berlapis:"layered",halus:"smooth",penting:"important",jernih:"clear",lewat:"passes",melewati:"passing",belakangnya:"behind it",
+depannya:"in front of it",sampingnya:"beside it",sekitarnya:"around it",
+menjaga:"keeping",dijaga:"kept",sebagai:"as",beristirahat:"resting",
+istirahat:"rest",dipakai:"used",jawaban:"answer",langsung:"directly",
+jadikan:"turn into",menjadikan:"turn into",berisi:"contains",
+dibacakan:"read aloud",membacakan:"read aloud",terdeteksi:"detected",
+mendeteksi:"detect",kuncimu:"your key",perangkatmu:"your device",
+fotomu:"your photo",naskahmu:"your script",videomu:"your video",
+ceritamu:"your story",hasilmu:"your result",pilihanmu:"your choices",
+pengaturanmu:"your settings",musikmu:"your music",logomu:"your logo",
+teksmu:"your text",namamu:"your name",akunmu:"your account",
+kuotamu:"your quota",jawabanku:"my answer",ceritaku:"my story",
+"prompt-mu":"your prompt","naskah-mu":"your script",
+bermain:"playing",berlari:"running",terbang:"flying",berenang:"swimming",
+menyusuri:"along",menyiram:"watering",menjala:"netting",memeriksa:"examining",
+hinggap:"landing",berputar:"spinning",bergerak:"moving",berdenyut:"pulsing",
+berkelip:"twinkling",melayang:"floating",berjatuhan:"falling",
+mengalir:"flowing",memancar:"radiating",berkibar:"fluttering",
+bergoyang:"swaying",bergetar:"trembling",berkedip:"blinking",
+terdengar:"heard",terlihat:"visible",tampak:"looks",muncul:"appears",
+hilang:"disappears",datang:"comes",pergi:"goes",tiba:"arrives",
+berangkat:"departs",pulang:"goes home",kembali:"returns",
+menunggu:"waiting",menanti:"waiting",berharap:"hoping",
+tersenyum:"smiles",tertawa:"laughs",menangis:"cries",
+berbicara:"speaks",berkata:"says",bertanya:"asks",menjawab:"answers",
+mendengar:"hears",melihat:"sees",menatap:"gazes",memandang:"looks",
+mencari:"searches",menemukan:"finds",mengambil:"takes",memberi:"gives",
+menerima:"receives",mengirim:"sends",membawa:"carries",memegang:"holds",
+membuka:"opens",menutup:"closes",menyalakan:"turns on",mematikan:"turns off",
+menunggu:"waiting",berdiri:"standing",duduk:"sitting",tidur:"sleeping",
+bangun:"wakes up",makan:"eating",minum:"drinking",memasak:"cooking",
+bekerja:"working",belajar:"studying",mengajar:"teaching",
+berlatih:"practicing",berjuang:"struggling",menyerah:"giving up",
+berhasil:"succeeds",gagal:"fails",menang:"wins",kalah:"loses",
+jatuh:"falls",naik:"rises",turun:"descends",masuk:"enters",keluar:"exits",
+berhenti:"stops",melanjutkan:"continues",memulai:"starts",mengakhiri:"ends",
+};
+
+
+  "use strict";
+  var STORAGE_KEY = "gerakfoto-lang";
+  var lang = "id";
+  try {
+    var saved = localStorage.getItem(STORAGE_KEY);
+    if (saved === "en" || saved === "id") lang = saved;
+  } catch (err) {}
+
+  function normKey(s){
+    return String(s == null ? "" : s).replace(/\s+/g, " ").trim();
+  }
+  var DICT_NORM = {};
+  Object.keys(DICT).forEach(function(k){ DICT_NORM[normKey(k)] = DICT[k]; });
+
+  /* Frasa diurutkan dari yang terpanjang agar frasa spesifik
+     menang atas kata tunggal. */
+  var phraseRules = PHRASES.slice()
+    .sort(function(a, b){ return b[0].length - a[0].length; })
+    .map(function(pair){
+      var esc = pair[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      return { re:new RegExp("(^|[^A-Za-z])(" + esc + ")(?=$|[^A-Za-z])", "gi"),
+               en:pair[1] };
+    });
+  var wordRe = new RegExp("\\b(" +
+    Object.keys(WORDS).sort(function(a, b){ return b.length - a.length; })
+      .map(function(w){ return w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); })
+      .join("|") + ")\\b", "gi");
+  var COLORS = { kuning:"yellow", merah:"red", biru:"blue", hijau:"green",
+    ungu:"purple", oranye:"orange", putih:"white", hitam:"black",
+    cokelat:"brown", emas:"golden", perak:"silver", abu:"grey", pink:"pink" };
+
+  function matchCase(src, en){
+    if (!src || !en) return en;
+    if (src.length > 1 && src === src.toUpperCase() && /[A-Z]/.test(src))
+      return en.toUpperCase();
+    if (src[0] === src[0].toUpperCase() && src[0] !== src[0].toLowerCase())
+      return en[0].toUpperCase() + en.slice(1);
+    return en;
+  }
+  function looksLikeCode(s){
+    return /<!doctype|<html[\s>]|<script[\s>]|```|function\s+\w+\s*\([^)]*\)\s*\{/.test(s);
+  }
+  /* Terjemahan teks bebas (status, error, jawaban lokal, naskah
+     hasil generate): kamus persis -> pola -> frasa -> kata.
+     Teks yang sudah Inggris praktis tidak berubah karena aturan
+     hanya mengenal kosakata Indonesia. */
+  function translateText(input){
+    var s = String(input == null ? "" : input);
+    if (!s.trim() || looksLikeCode(s)) return s;
+    var exact = DICT_NORM[normKey(s)];
+    if (exact !== undefined) return exact;
+    var out = s;
+    /* Pola terstruktur */
+    out = out.replace(/\bAdegan\s+(\d+)\s+dari\s+(\d+)\b/gi,
+      "Scene $1 of $2");
+    out = out.replace(/\b(\d+)\s+dari\s+(\d+)\b/g, "$1 of $2");
+    out = out.replace(/\b(\d+)\s*adegan\b/gi, "$1 scenes");
+    out = out.replace(/\b(\d+)\s*detik\b/gi, "$1 seconds");
+    out = out.replace(/\b(\d+)\s*dtk\b/gi, "$1 sec");
+    out = out.replace(/\b(\d+)\s*menit\b/gi, "$1 minutes");
+    /* Inversi warna: "bus kuning" -> "yellow bus",
+       "kucing oranye" -> "orange cat" (kata benda diterjemahkan
+       lewat kamus kata bila dikenal). */
+    out = out.replace(/\b([A-Za-z]+(?:-[A-Za-z]+)?)\s+(kuning|merah|biru|hijau|ungu|oranye|putih|hitam|cokelat|emas|perak|abu|pink)\b/gi,
+      function(m, noun, color){
+        var n = WORDS[noun.toLowerCase()] || noun;
+        var c = COLORS[color.toLowerCase()] || color;
+        var joined = c + " " + n;
+        return matchCase(noun, joined);
+      });
+    phraseRules.forEach(function(rule){
+      out = out.replace(rule.re, function(m, pre, hit){
+        return pre + matchCase(hit, rule.en);
+      });
+    });
+    out = out.replace(wordRe, function(m){
+      var en = WORDS[m.toLowerCase()];
+      return en ? matchCase(m, en) : m;
+    });
+    /* Rapikan artikel ganda hasil frasa/kata */
+    out = out.replace(/\b(a|an)\s+(a|an)\s+/gi, "$1 ");
+    out = out.replace(/\b(a)\s+([aeiouAEIOU])/gi, function(m, a, v){
+      return matchCase(a, "an") + " " + v;
+    });
+    out = out.replace(/\bthe\s+the\s+/gi, "the ");
+    return out;
+  }
+
+  var ATTRS = ["placeholder", "aria-label", "title", "alt",
+               "data-chat-chip"];
+  /* Prompt Bahasa Inggris dinormalisasi ke Bahasa Indonesia
+     hanya untuk parser kamus lokal (subjek/aksi/latar/waktu),
+     supaya prompt EN tetap menghasilkan adegan yang benar.
+     Hasil generate diterjemahkan kembali ke Inggris oleh
+     translateStoryResult. Naskah jadi dan JSON storyboard
+     tidak pernah dinormalisasi. */
+  var EN2ID_PHRASES = [
+    ["flower garden","taman bunga"],["boarding house","kos"],
+    ["lighthouse keeper","penjaga mercusuar"],
+    ["fishing boat","kapal nelayan"],["wooden boat","perahu kayu"],
+    ["grass field","lapangan rumput"],["wheat field","ladang gandum"],
+    ["school garden","kebun sekolah"],["coconut tree","pohon kelapa"],
+    ["decorative light streaks","garis cahaya dekoratif"],
+    ["light streaks","garis cahaya"],["light rays","sinar cahaya"],
+    ["no humans","tanpa manusia"],["no people","tanpa manusia"],
+    ["horror story","cerita horor"],["story video","video cerita"],
+    ["in the morning","pada pagi hari"],["in the afternoon","pada sore hari"],
+    ["at midday","pada siang hari"],["at noon","pada siang hari"],
+    ["at night","pada malam hari"],["at dusk","pada senja"],
+    ["at dawn","pada fajar"],["clear sky","langit cerah"],
+    ["blue sky","langit biru"],["dark sky","langit gelap"],
+    ["heavy rain","hujan deras"],["light drizzle","gerimis tipis"],
+    ["foggy dawn","fajar berkabut"],["overcast dusk","senja mendung"],
+    ["clear river","sungai jernih"],["make a video","buatkan video"],
+    ["make the video","buatkan video"],["create a video","buatkan video"],
+    ["write a script","buatkan naskah"],["write a caption","buatkan caption"],
+    ["plot twist","plot twist"],["fairy lights","fairy lights"],
+    ["fireflies","kunang-kunang"],["slow zoom","zoom pelan"],
+    ["twinkling stars","bintang berkelip"]
+  ];
+  var EN2ID = {
+    make:"buatkan",create:"buatkan",generate:"buatkan",write:"tuliskan",
+    video:"video",story:"cerita",script:"naskah",caption:"caption",
+    narration:"narasi",subtitle:"subtitle",subtitles:"subtitle",
+    second:"detik",seconds:"detik",minute:"menit",minutes:"menit",
+    duration:"durasi",with:"dengan",without:"tanpa",no:"tanpa",
+    not:"tidak",and:"dan",in:"di",on:"di",at:"di",the:"",a:"",an:"",
+    cat:"kucing",dog:"anjing",chicken:"ayam",bird:"burung",fish:"ikan",
+    butterfly:"kupu-kupu",horse:"kuda",rabbit:"kelinci",bear:"beruang",
+    lion:"singa",elephant:"gajah",capybara:"capybara",animal:"hewan",
+    rainbow:"pelangi",sun:"matahari",moon:"bulan",star:"bintang",
+    stars:"bintang",cloud:"awan",clouds:"awan",rain:"hujan",
+    storm:"badai",snow:"salju",fog:"kabut",sky:"langit",sea:"laut",
+    river:"sungai",lake:"danau",beach:"pantai",mountain:"gunung",
+    forest:"hutan",garden:"taman",flower:"bunga",flowers:"bunga",
+    tree:"pohon",grass:"rumput",field:"lapangan",city:"kota",
+    village:"desa",house:"rumah",room:"kamar",school:"sekolah",
+    hospital:"rumah sakit",station:"stasiun",bridge:"jembatan",
+    pier:"dermaga",lighthouse:"mercusuar",boat:"perahu",ship:"kapal",
+    train:"kereta",car:"mobil",bus:"bus",robot:"robot",child:"anak",
+    man:"pria",woman:"wanita",teacher:"guru",doctor:"dokter",
+    fisherman:"nelayan",farmer:"petani",caretaker:"penjaga",
+    patient:"pasien",person:"orang",people:"manusia",human:"manusia",
+    humans:"manusia",playing:"bermain",running:"berlari",
+    flying:"terbang",swimming:"berenang",cooking:"memasak",
+    waiting:"menunggu",arriving:"tiba",departing:"berangkat",
+    crossing:"melintasi",watering:"menyiram",landing:"hinggap",
+    spinning:"berputar",moving:"bergerak",sleeping:"tidur",
+    eating:"makan",dancing:"menari",singing:"menyanyi",
+    smiling:"tersenyum",laughing:"tertawa",walking:"berjalan",
+    sitting:"duduk",standing:"berdiri",looking:"melihat",
+    orange:"oranye",yellow:"kuning",red:"merah",blue:"biru",
+    green:"hijau",purple:"ungu",white:"putih",black:"hitam",
+    brown:"cokelat",golden:"emas",small:"kecil",big:"besar",
+    old:"tua",young:"muda",clear:"cerah",bright:"terang",
+    dark:"gelap",warm:"hangat",cold:"dingin",sunny:"cerah",
+    overcast:"mendung",rainy:"hujan",foggy:"berkabut",
+    morning:"pagi",midday:"siang",afternoon:"sore",evening:"senja",
+    dusk:"senja",dawn:"fajar",night:"malam",day:"hari",
+    horror:"horor",funny:"lucu",romantic:"romantis",
+    fantasy:"fantasi",cinematic:"sinematik",mystery:"misteri",
+    sad:"sedih",cheerful:"ceria",scary:"seram",ghost:"hantu",
+    near:"dekat",behind:"di belakang",beside:"di samping",
+    under:"di bawah",above:"di atas",around:"di sekitar",
+    through:"melintasi",over:"di atas",into:"ke dalam",
+    from:"dari",to:"ke",for:"untuk",about:"tentang",
+    kite:"layang-layang",windmill:"kincir angin",lamp:"lampu",
+    door:"pintu",window:"jendela",street:"jalan",market:"pasar",
+    kitchen:"dapur",coffee:"kopi",food:"makanan",cake:"kue",
+    book:"buku",music:"musik",song:"lagu",water:"air",
+    fire:"api",wind:"angin",wave:"ombak",waves:"ombak",
+    leaf:"daun",leaves:"daun",petal:"kelopak",petals:"kelopak",
+    bubble:"gelembung",bubbles:"gelembung",confetti:"konfeti",
+    particle:"partikel",particles:"partikel",effect:"efek",
+    effects:"efek",zoom:"zoom",slow:"pelan",fast:"cepat",
+    gentle:"lembut",soft:"lembut",beautiful:"indah",
+    empty:"kosong",quiet:"sepi",alone:"sendirian",
+    together:"bersama",happy:"senang",afraid:"takut",
+    brave:"berani",strange:"aneh",magical:"ajaib",
+    secret:"rahasia",hidden:"tersembunyi",last:"terakhir",
+    first:"pertama",new:"baru",other:"lain",same:"sama",
+    wing:"sayap",wings:"sayap",winged:"bersayap",
+    wooden:"kayu",stone:"batu",glass:"kaca",
+    please:"tolong",passes:"lewat",pass:"lewat",it:"itu",its:"nya",give:"beri",show:"tampilkan",
+    turn:"jadikan",change:"ganti",more:"lebih",
+    very:"sangat",really:"sangat",just:"saja",
+    then:"lalu",finally:"akhirnya",suddenly:"tiba-tiba",
+    slowly:"perlahan",gently:"lembut",calmly:"dengan tenang"
+  };
+  var EN_ADJ = "orange|yellow|red|blue|green|purple|white|black|" +
+    "brown|golden|small|big|old|young|clear|bright|dark|warm|cold|" +
+    "wooden|empty|quiet|beautiful|magical|strange";
+  function promptToIndonesian(input){
+    var s = String(input == null ? "" : input);
+    if (!/\b(the|a|an|make|create|write|with|without|and|in|on|at|playing|morning|night|cat|dog|video about)\b/i
+        .test(s)) return s;
+    var out = " " + s + " ";
+    EN2ID_PHRASES.forEach(function(pair){
+      var re = new RegExp("\\b" +
+        pair[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "gi");
+      out = out.replace(re, pair[1]);
+    });
+    /* "orange cat" -> "kucing oranye" (warna sesudah kata benda) */
+    out = out.replace(new RegExp("\\b(" + EN_ADJ + ")\\s+([A-Za-z]+)\\b", "gi"),
+      function(m, adj, noun){
+        var n = EN2ID[noun.toLowerCase()];
+        var a = EN2ID[adj.toLowerCase()];
+        return n && a ? n + " " + a : m;
+      });
+    out = out.replace(/\b[A-Za-z][A-Za-z-]*\b/g, function(w){
+      var id = EN2ID[w.toLowerCase()];
+      return id === undefined ? w : id;
+    });
+    return out.replace(/\s+/g, " ").trim();
+  }
+  var nodeOriginals = new Map();   /* textNode -> teks Indonesia asli */
+  var attrOriginals = new Map();   /* element -> {attr: nilai asli} */
+  var observer = null;
+  var queued = [];
+  var scheduled = false;
+
+  function excluded(node, forAttr){
+    var el = node.nodeType === 1 ? node : node.parentElement;
+    if (!el || !el.closest) return true;
+    /* Nilai isian textarea/input tidak pernah diubah, tetapi
+       placeholder/aria-label-nya tetap diterjemahkan. */
+    if (el.closest("[data-no-i18n], script, style, pre, code, " +
+        ".chat-msg.user, [contenteditable]" +
+        (forAttr ? "" : ", textarea, input")))
+      return true;
+    /* Nama/prompt proyek pengguna tidak diterjemahkan; tombol
+       aksinya tetap diterjemahkan. */
+    if (el.closest(".history-item") && !el.closest("button"))
+      return true;
+    return false;
+  }
+  function applyTextNode(node){
+    if (excluded(node)) return;
+    var current = node.nodeValue;
+    if (!current || !/[A-Za-z]/.test(current)) return;
+    var original = nodeOriginals.get(node);
+    /* Teks baru dari aplikasi adalah sumber Indonesianya. Bila teks
+       sekarang sama dengan hasil terjemahan kita atau sama dengan
+       sumber lama, pertahankan sumber lama. */
+    if (original === undefined ||
+        (current !== original && current !== translateCached(original))) {
+      original = current;
+      nodeOriginals.set(node, original);
+    }
+    var lead = (original.match(/^\s*/) || [""])[0];
+    var trail = (original.match(/\s*$/) || [""])[0];
+    var core = original.trim();
+    if (!core) return;
+    var next = lang === "en"
+      ? lead + translateText(core) + trail
+      : original;
+    if (node.nodeValue !== next) node.nodeValue = next;
+  }
+  var translateCache = new Map();
+  function translateCached(s){
+    if (!translateCache.has(s)) {
+      if (translateCache.size > 4000) translateCache.clear();
+      var lead = (s.match(/^\s*/) || [""])[0];
+      var trail = (s.match(/\s*$/) || [""])[0];
+      translateCache.set(s, lead + translateText(s.trim()) + trail);
+    }
+    return translateCache.get(s);
+  }
+  function applyAttrs(el){
+    if (!el.getAttribute || excluded(el, true)) return;
+    ATTRS.forEach(function(attr){
+      var current = el.getAttribute(attr);
+      if (current == null || !/[A-Za-z]/.test(current)) return;
+      var store = attrOriginals.get(el);
+      if (!store) { store = {}; attrOriginals.set(el, store); }
+      var original = store[attr];
+      if (original === undefined ||
+          (current !== original && current !== translateText(original))) {
+        original = current;
+        store[attr] = original;
+      }
+      var next = lang === "en" ? translateText(original) : original;
+      if (current !== next) el.setAttribute(attr, next);
+    });
+  }
+  function applyTree(root){
+    if (!root) return;
+    if (root.nodeType === 3) { applyTextNode(root); return; }
+    if (root.nodeType !== 1 && root.nodeType !== 9 &&
+        root.nodeType !== 11) return;
+    if (root.nodeType === 1) applyAttrs(root);
+    var walker = document.createTreeWalker(root,
+      NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+    var node;
+    while ((node = walker.nextNode())) {
+      if (node.nodeType === 3) applyTextNode(node);
+      else applyAttrs(node);
+    }
+  }
+  function processQueue(){
+    scheduled = false;
+    var items = queued;
+    queued = [];
+    if (observer) observer.disconnect();
+    try {
+      items.forEach(function(item){ applyTree(item); });
+    } finally {
+      if (observer) startObserver();
+    }
+  }
+  function queue(root){
+    queued.push(root);
+    if (!scheduled) {
+      scheduled = true;
+      if (window.requestAnimationFrame) requestAnimationFrame(processQueue);
+      else setTimeout(processQueue, 30);
+    }
+  }
+  function startObserver(){
+    if (!observer) {
+      observer = new MutationObserver(function(mutations){
+        mutations.forEach(function(m){
+          if (m.type === "characterData") queue(m.target);
+          else if (m.type === "attributes") queue(m.target);
+          else m.addedNodes.forEach(function(n){ queue(n); });
+        });
+      });
+    }
+    observer.observe(document.body, {
+      childList:true, subtree:true, characterData:true,
+      attributes:true, attributeFilter:ATTRS
+    });
+  }
+  function syncToggle(){
+    document.querySelectorAll("[data-lang-set]").forEach(function(btn){
+      var active = btn.getAttribute("data-lang-set") === lang;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+    document.documentElement.lang = lang === "en" ? "en" : "id";
+    document.title = lang === "en"
+      ? "Motion Graphics Editor" : "Editor Motion Graphics";
+  }
+  function applyAll(){
+    if (observer) observer.disconnect();
+    try {
+      /* Pulihkan/terjemahkan ulang semua yang pernah tercatat,
+         termasuk node yang kini tersembunyi. */
+      nodeOriginals.forEach(function(original, node){
+        if (node.isConnected) applyTextNode(node);
+        else nodeOriginals.delete(node);
+      });
+      attrOriginals.forEach(function(store, el){
+        if (el.isConnected) applyAttrs(el);
+        else attrOriginals.delete(el);
+      });
+      applyTree(document.body);
+    } finally {
+      startObserver();
+    }
+    syncToggle();
+  }
+  function setLang(next){
+    if (next !== "en" && next !== "id") return;
+    lang = next;
+    try { localStorage.setItem(STORAGE_KEY, lang); } catch (err) {}
+    applyAll();
+    try {
+      document.dispatchEvent(new CustomEvent("gerakfoto-lang",
+        { detail:{ lang:lang } }));
+    } catch (err) {}
+  }
+  document.querySelectorAll("[data-lang-set]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      setLang(btn.getAttribute("data-lang-set"));
+    });
+  });
+
+  window.GF_I18N = {
+    get lang(){ return lang; },
+    setLang:setLang,
+    /* Terjemahkan hanya bila mode EN aktif. */
+    t:function(s){ return lang === "en" ? translateText(s) : s; },
+    translate:translateText,
+    promptToIndonesian:promptToIndonesian,
+    /* Hasil generate lokal (judul/adegan/caption/naskah/ringkasan)
+       mengikuti bahasa terpilih. Keyword adegan ikut diterjemahkan
+       kata per kata; nama orang tidak dikenal kamus sehingga utuh. */
+    translateStoryResult:function(result){
+      if (!result || lang !== "en") return result;
+      ["title", "caption", "generatedScript", "promptSummary"]
+        .forEach(function(key){
+          if (result[key]) result[key] = translateText(result[key]);
+        });
+      (result.scenes || []).forEach(function(scene){
+        if (scene.text) scene.text = translateText(scene.text);
+        if (scene.keyword)
+          scene.keyword = translateText(scene.keyword).toUpperCase();
+        if (scene.effectText)
+          scene.effectText = translateText(scene.effectText);
+      });
+      return result;
+    }
+  };
+
+  if (lang === "en") applyAll();
+  else { startObserver(); syncToggle(); }
+
 })();
 </script>
 </body>
