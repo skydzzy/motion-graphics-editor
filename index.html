@@ -1782,12 +1782,81 @@
     background:linear-gradient(140deg,#ff3860,#c4003a 60%,#7a0030);
   }
   .home-search-send:disabled{opacity:.55}
+  /* Status model / mode lokal + kartu setup API inline */
+  .chat-mode-status{
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+    gap:.45rem;margin-top:.7rem;font-family:var(--font-mono);
+    font-size:.76rem;line-height:1.4;color:#8fb6dd;text-align:center;
+  }
+  .chat-mode-dot{width:8px;height:8px;border-radius:50%;flex:none;
+    background:var(--neon-yellow);box-shadow:0 0 9px rgba(255,230,0,.85)}
+  .chat-mode-status.is-ai .chat-mode-dot{background:#2dff8f;
+    box-shadow:0 0 9px rgba(45,255,143,.9)}
+  .chat-mode-status button{
+    min-height:36px;padding:.3rem .7rem;border-radius:999px;
+    border:1px solid rgba(255,46,136,.65);color:#ffe3f0;font-weight:800;
+    background:linear-gradient(120deg,rgba(255,46,136,.2),rgba(139,0,255,.2));
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  }
+  .chat-top-status{
+    font-family:var(--font-mono);font-size:.72rem;color:#8fb6dd;
+    min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  #btnChatDelete{
+    flex:none;min-height:42px;padding:.45rem .65rem;border-radius:8px;
+    border:1px solid rgba(0,234,255,.45);background:rgba(0,234,255,.06);
+    color:#bffcff;font-weight:800;font-size:.86rem;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  }
+  .chat-text p{margin:0 0 .55em}
+  .chat-text p:last-child{margin-bottom:0}
+  .chat-text ul,.chat-text ol{margin:.2em 0 .6em;padding-left:1.35em}
+  .chat-text li{margin:.18em 0}
+  .chat-text pre{
+    margin:.5em 0;padding:.65rem .75rem;border-radius:8px;overflow:auto;
+    background:rgba(0,0,0,.45);border:1px solid rgba(0,234,255,.3);
+    font-family:var(--font-mono);font-size:.84em;line-height:1.45;
+    white-space:pre-wrap;overflow-wrap:anywhere;
+  }
+  .chat-text pre code{background:none;border:0;padding:0;color:#d8f4ff}
+  .chat-setup{
+    margin-top:.8rem;padding:.85rem;border-radius:10px;
+    border:1px solid rgba(255,46,136,.55);
+    background:linear-gradient(150deg,rgba(255,46,136,.1),rgba(0,234,255,.06));
+  }
+  .chat-setup strong{color:#fff}
+  .chat-setup p{margin:.35rem 0 .65rem;font-size:.92rem;color:#d8f4ff}
+  .chat-setup label{display:block;font-size:.85rem;font-weight:800;
+    color:#bffcff;margin:.55rem 0 .3rem}
+  .chat-setup select,.chat-setup input{
+    width:100%;min-height:46px;padding:.55rem .7rem;border-radius:8px;
+    border:1px solid rgba(0,234,255,.5);background:rgba(2,4,20,.9);
+    color:#fff;font-size:1rem;
+  }
+  .chat-setup-row{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.7rem}
+  .chat-setup-row button{
+    min-height:46px;padding:.5rem .9rem;border-radius:999px;font-weight:800;
+    border:1px solid rgba(0,234,255,.55);background:rgba(0,234,255,.08);
+    color:#bffcff;-webkit-tap-highlight-color:transparent;
+    touch-action:manipulation;
+  }
+  .chat-setup-row button.primary{
+    border-color:rgba(255,190,225,.9);color:#fff;
+    background:linear-gradient(92deg,#e6006f,var(--neon-pink) 55%,var(--neon-violet));
+  }
+  .chat-setup-row button:disabled{opacity:.55}
+  .chat-setup-status{font-size:.88rem;font-weight:700;color:#ffe9a8;
+    margin-top:.55rem;overflow-wrap:anywhere}
   @media (max-width:560px){
     .chat-bubble{max-width:94%;padding:.72rem .82rem;font-size:.98rem}
     .chat-avatar{width:30px;height:30px;font-size:.66rem}
     .chat-action{min-height:44px;font-size:.88rem}
-    .chat-top-title{font-size:.58rem;letter-spacing:0}
-    #btnChatNew{min-height:44px;padding:.45rem .65rem;font-size:.86rem}
+    .chat-top{flex-wrap:wrap}
+    .chat-top-title{font-size:.72rem;letter-spacing:.02em;flex:1 1 auto}
+    .chat-top-status{order:3;flex:1 1 100%}
+    #btnChatNew{min-height:44px;padding:.45rem .65rem;font-size:.86rem;margin-left:0}
+    #btnChatDelete{min-height:44px}
+    .chat-setup-row button{flex:1 1 120px}
   }
   @media (prefers-reduced-motion:reduce){
     .chat-msg,.chat-dots i{animation:none}
@@ -1900,6 +1969,9 @@
     <div class="chat-shell" id="chatShell">
       <div class="chat-top" id="chatTop" hidden>
         <span class="chat-top-title">Asisten GerakFoto</span>
+        <span class="chat-top-status" id="chatTopStatus" aria-live="polite"></span>
+        <button id="btnChatDelete" type="button"
+          aria-label="Hapus riwayat percakapan">Hapus</button>
         <button id="btnChatNew" type="button">+ Percakapan baru</button>
       </div>
       <div class="chat-thread" id="chatThread" aria-live="polite" hidden></div>
@@ -1926,6 +1998,7 @@
           <button class="chat-chip" type="button" data-chat-chip="Buatkan caption video senja di pantai">Caption video senja</button>
           <button class="chat-chip" type="button" data-chat-chip="Bagaimana cara pakai aplikasi ini?">Cara pakai aplikasi</button>
         </div>
+        <div class="chat-mode-status" id="chatModeStatus" aria-live="polite"></div>
       </div>
     </div>
   </section>
@@ -2955,14 +3028,14 @@
         <h3>Tentang aplikasi</h3>
         <p>Editor Motion Graphics membantu membuat video animasi dari foto, video cerita Story Motion, template, kode HTML, dan aset microstock langsung dari browser. Versi aplikasi: 1.5.0.</p>
         <h3>Privasi</h3>
-        <p>Foto, logo, musik, naskah cerita, audio narasi, kode, dan file desain diproses lokal di perangkat ini. Aplikasi tidak mengunggah file tersebut ke server. Riwayat proyek disimpan di penyimpanan browser perangkat ini dan dapat dihapus dari menu Proyek. Pengecualian hanya bila kamu sendiri mengaktifkan <b>API AI Sendiri</b>: prompt video cerita yang kamu Generate dikirim ke penyedia API pilihanmu untuk dibuatkan storyboard JSON, dan pesan percakapanmu dengan asisten AI di Beranda (beserta konteks percakapan singkat sebelumnya) juga dikirim ke penyedia aktif yang sama untuk dijawab. Tanpa API aktif, asisten Beranda menjawab lokal di perangkat ini. Kunci API hanya disimpan lokal di browser perangkat ini, tidak ditampilkan penuh setelah disimpan, dan tidak masuk proyek, riwayat, checkpoint, ekspor, atau HTML Story.</p>
+        <p>Foto, logo, musik, naskah cerita, audio narasi, kode, dan file desain diproses lokal di perangkat ini. Aplikasi tidak mengunggah file tersebut ke server. Riwayat proyek dan riwayat percakapan Beranda disimpan di penyimpanan browser perangkat ini; riwayat proyek dapat dihapus dari menu Proyek, riwayat percakapan dari tombol Hapus / Percakapan baru di Beranda. Pengecualian hanya bila kamu sendiri mengaktifkan <b>API AI Sendiri</b>: prompt video cerita yang kamu Generate dikirim ke penyedia API pilihanmu untuk dibuatkan storyboard JSON, dan pesan percakapanmu dengan asisten AI di Beranda (beserta riwayat konteks percakapan ini) juga dikirim ke penyedia aktif pertama untuk dijawab mengalir, dengan fallback ke penyedia berikutnya bila kuota habis/error. Tanpa kunci AI aktif, Beranda berada di Mode lokal terbatas: hanya fungsi aplikasi yang berjalan lokal, dan kartu setup inline membantumu menghubungkan satu kunci AI gratis milikmu (ditempel langsung di aplikasi, jangan lewat chat) untuk bercakap bebas. Kunci API hanya disimpan lokal di browser perangkat ini, tidak ditampilkan penuh setelah disimpan, dan tidak masuk proyek, riwayat, checkpoint, ekspor, atau HTML Story.</p>
         <h3>Batas kemampuan</h3>
         <p>Ini motion graphics 2D, bukan AI generatif. Aplikasi menggerakkan kamera, cahaya, partikel, warna, teks, dan lapisan di atas foto; orang atau objek di dalam foto tidak bergerak realistis seperti video AI. Penerimaan aset microstock tidak dijamin oleh aplikasi.</p>
         <h3>Musik bawaan</h3>
         <p>Musik Tenang, Ceria, Sinematik, dan Lo-fi dihasilkan secara prosedural di perangkat dan boleh dipakai untuk video yang kamu buat dengan aplikasi ini. Musik yang kamu unggah tetap menjadi tanggung jawab lisensimu.</p>
         <h3>Cara memakai</h3>
         <ol>
-          <li>Di <b>Beranda</b>, ketik apa pun ke asisten AI GerakFoto: tanya cara pakai, minta naskah/caption/ide, minta video cerita (langsung digenerate di thread), atau minta efek foto. Lanjutan seperti “ganti jadi malam” juga dipahami.</li>
+          <li>Di <b>Beranda</b>, bercakaplah bebas seperti chat AI: dengan kunci AI gratis milikmu terhubung, asisten mengingat konteks (nama, topik, keputusan) dan menjawab pertanyaan apa pun secara mengalir; tanpa kunci, Mode lokal terbatas hanya menjalankan fungsi aplikasi. Minta video cerita/efek foto/naskah/caption/ide tetap dieksekusi langsung di thread, dan lanjutan seperti “ganti jadi malam” juga dipahami. Status model/mode tampil kecil di Beranda; riwayat percakapan tersimpan lokal dan bisa dilanjutkan atau dihapus.</li>
           <li>Atau pilih foto atau contoh siap coba di Foto Motion.</li>
           <li>Atur skala, format, FPS, dan durasi.</li>
           <li>Pilih gaya prompt otomatis atau tulis perintah sendiri.</li>
@@ -5509,7 +5582,8 @@ safe("asisten beranda", function(){
       shell = $("homeSearchShell"), thread = $("chatThread"),
       topBar = $("chatTop"), chipsBox = $("chatChips"),
       btnClear = $("btnHomeSearchClear"), btnSend = $("btnHomeSearchSend"),
-      btnNew = $("btnChatNew");
+      btnNew = $("btnChatNew"), btnDelete = $("btnChatDelete"),
+      modeStatus = $("chatModeStatus"), topStatus = $("chatTopStatus");
   if (!input || !form || !thread) return;
 
   var SEND_ICON = '<svg viewBox="0 0 24 24" fill="none" ' +
@@ -5527,6 +5601,8 @@ safe("asisten beranda", function(){
   var lastStoryPrompt = "";   /* prompt video terakhir untuk lanjutan */
   var lastTopic = "";
   var apiNoteShown = false;
+  var CHAT_STORAGE_KEY = "emg-chat-v1";
+  var setupCardShown = false;
 
   /* ---------- util teks ---------- */
   function norm(raw){
@@ -5544,15 +5620,59 @@ safe("asisten beranda", function(){
       .replace(/&/g, "&amp;").replace(/</g, "&lt;")
       .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
-  /* Markdown ringan yang aman: teks di-escape dulu, lalu **tebal**,
-     `kode`, dan tautan https dihidupkan. */
-  function fmtInto(el, text){
-    var html = esc(text)
+  /* Markdown sederhana yang aman: semua teks di-escape dulu, lalu
+     paragraf, daftar - / 1., **tebal**, `kode`, blok ```kode```,
+     dan tautan https dihidupkan. HTML dari model tidak pernah
+     dijalankan apa adanya. */
+  function fmtInline(escaped){
+    return escaped
       .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
       .replace(/`([^`]+)`/g, "<code>$1</code>")
-      .replace(/(https:\/\/[^\s<]+)/g,
-        '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
-    el.innerHTML = html;
+      .replace(/(https:\/\/[^\s<]+)/g, function(url){
+        var clean = url.replace(/[).,;:!?]+$/, "");
+        var tail = url.slice(clean.length);
+        return '<a href="' + clean + '" target="_blank" ' +
+          'rel="noopener noreferrer">' + clean + "</a>" + tail;
+      });
+  }
+  function fmtInto(el, text){
+    var lines = String(text == null ? "" : text).split("\n");
+    var html = "", para = [], listType = "", inCode = false, code = [];
+    function flushPara(){
+      if (para.length) {
+        html += "<p>" + fmtInline(esc(para.join("\n")))
+          .replace(/\n/g, "<br>") + "</p>";
+        para = [];
+      }
+    }
+    function flushList(){
+      if (listType) { html += "</" + listType + ">"; listType = ""; }
+    }
+    lines.forEach(function(line){
+      if (/^\s*```/.test(line)) {
+        if (inCode) {
+          html += "<pre><code>" + esc(code.join("\n")) + "</code></pre>";
+          code = []; inCode = false;
+        } else { flushPara(); flushList(); inCode = true; }
+        return;
+      }
+      if (inCode) { code.push(line); return; }
+      var bullet = line.match(/^\s*[-*•]\s+(.+)/);
+      var numbered = line.match(/^\s*\d+[.)]\s+(.+)/);
+      if (bullet || numbered) {
+        flushPara();
+        var want = bullet ? "ul" : "ol";
+        if (listType !== want) { flushList(); html += "<" + want + ">"; listType = want; }
+        html += "<li>" + fmtInline(esc((bullet || numbered)[1])) + "</li>";
+        return;
+      }
+      flushList();
+      if (!line.trim()) { flushPara(); return; }
+      para.push(line.replace(/^#{1,6}\s+/, ""));
+    });
+    if (inCode) html += "<pre><code>" + esc(code.join("\n")) + "</code></pre>";
+    flushPara(); flushList();
+    el.innerHTML = html || "<p></p>";
   }
   function truncate(s, n){
     s = String(s || "").replace(/\s+/g, " ").trim();
@@ -5617,9 +5737,40 @@ safe("asisten beranda", function(){
       }
     });
   }
+  /* Kunci API tidak boleh masuk riwayat: buang kemunculan kunci
+     terkonfigurasi dari teks yang disimpan/dikirim ulang. */
+  function scrubSecrets(text){
+    var out = String(text || "");
+    try {
+      if (typeof storyApiConfig !== "undefined" && storyApiConfig.providers) {
+        Object.keys(storyApiConfig.providers).forEach(function(id){
+          var key = storyApiConfig.providers[id].key;
+          if (key && key.length >= 8) out = out.split(key).join("[kunci disembunyikan]");
+        });
+      }
+    } catch (err) {}
+    return out;
+  }
+  function saveChatHistory(){
+    try {
+      localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify({
+        version:1, savedAt:Date.now(),
+        messages:history.slice(-60).map(function(m){
+          return { role:m.role, text:scrubSecrets(m.text).slice(0, 4000) };
+        }),
+        lastStoryPrompt:scrubSecrets(lastStoryPrompt).slice(0, 2000),
+        lastTopic:String(lastTopic || "").slice(0, 300)
+      }));
+    } catch (err) {}
+  }
+  function clearChatHistory(){
+    try { localStorage.removeItem(CHAT_STORAGE_KEY); } catch (err) {}
+  }
   function pushHistory(role, text){
-    history.push({ role:role, text:String(text || "").slice(0, 4000) });
-    if (history.length > 40) history = history.slice(-40);
+    history.push({ role:role,
+      text:scrubSecrets(String(text || "")).slice(0, 4000) });
+    if (history.length > 60) history = history.slice(-60);
+    saveChatHistory();
   }
   function addUser(text){
     activateChat();
@@ -5698,6 +5849,7 @@ safe("asisten beranda", function(){
       onClick:function(btn){ copyPlain(opts.copyText || text, btn); }
     });
     renderActions(bubble, actions);
+    if (opts.setupCard) bubble.appendChild(buildSetupCard());
     if (opts.foot) {
       var foot = document.createElement("p");
       foot.className = "chat-foot";
@@ -5735,6 +5887,10 @@ safe("asisten beranda", function(){
     line.appendChild(dots);
     line.appendChild(label);
     bubble.appendChild(line);
+    var streamBody = document.createElement("div");
+    streamBody.className = "chat-text";
+    streamBody.hidden = true;
+    bubble.appendChild(streamBody);
     var progress = document.createElement("div");
     progress.className = "progress chat-progress";
     progress.setAttribute("role", "progressbar");
@@ -5757,6 +5913,13 @@ safe("asisten beranda", function(){
     scrollChat();
     return {
       setText:function(next){ if (next) label.textContent = next; },
+      streamText:function(partial){
+        if (!partial) return;
+        streamBody.hidden = false;
+        fmtInto(streamBody, partial);
+        label.textContent = "Menulis jawaban…";
+        scrollChat();
+      },
       setProgress:function(pct){
         if (pct === null || pct === undefined) return;
         pct = Math.max(0, Math.min(100, Math.round(pct)));
@@ -5801,6 +5964,8 @@ safe("asisten beranda", function(){
     lastStoryPrompt = "";
     lastTopic = "";
     apiNoteShown = false;
+    setupCardShown = false;
+    clearChatHistory();
     thread.innerHTML = "";
     thread.hidden = true;
     if (topBar) topBar.hidden = true;
@@ -5809,6 +5974,187 @@ safe("asisten beranda", function(){
     clearSearch();
     window.scrollTo({ top:0, behavior:"auto" });
     input.focus();
+  }
+
+  /* ---------- status model & kartu setup API inline ---------- */
+  function activeApiLabel(){
+    try {
+      if (typeof storyApiConfig === "undefined" ||
+          typeof storyApiActiveProviders !== "function") return "";
+      var active = storyApiActiveProviders();
+      if (!active.length) return "";
+      var first = active[0];
+      return first.provider.name +
+        (first.cfg.model ? " · " + first.cfg.model : "");
+    } catch (err) { return ""; }
+  }
+  function updateModeStatus(){
+    var label = activeApiLabel();
+    var ready = false;
+    try {
+      ready = !!(typeof storyApiConfig !== "undefined" &&
+        storyApiConfig.master && label);
+    } catch (err) {}
+    var text = ready
+      ? "AI terhubung: " + label + " (kunci milikmu, tersimpan lokal)"
+      : label
+        ? "Mode lokal terbatas — kunci tersimpan tetapi API belum aktif"
+        : "Mode lokal terbatas — hubungkan kunci AI gratis untuk bercakap bebas";
+    if (topStatus) topStatus.textContent = ready ? label : "Mode lokal terbatas";
+    if (modeStatus) {
+      modeStatus.className = "chat-mode-status" + (ready ? " is-ai" : "");
+      modeStatus.innerHTML = "";
+      var dot = document.createElement("span");
+      dot.className = "chat-mode-dot";
+      dot.setAttribute("aria-hidden", "true");
+      var span = document.createElement("span");
+      span.textContent = text;
+      modeStatus.appendChild(dot);
+      modeStatus.appendChild(span);
+      if (!ready) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = label ? "Aktifkan AI" : "Hubungkan AI gratis";
+        btn.addEventListener("click", function(){
+          activateChat();
+          addAssistant(
+            "Untuk bercakap bebas seperti chat AI sungguhan — " +
+            "memahami konteks, mengingat nama/topik, menjawab " +
+            "pertanyaan apa pun — hubungkan satu kunci AI gratis " +
+            "milikmu sendiri di kartu ini. Kuncinya hanya tersimpan " +
+            "lokal di perangkat ini, tidak dikirim lewat chat, dan " +
+            "kuotanya tidak bentrok antar-pengguna.",
+            { setupCard:true, foot:"Mode lokal terbatas sampai AI terhubung." });
+          scrollChat();
+        });
+        modeStatus.appendChild(btn);
+      }
+    }
+  }
+  /* Kartu setup: pilih penyedia gratis, tempel kunci langsung di
+     aplikasi (bukan lewat chat), tes, lalu simpan lokal. Kunci tidak
+     pernah ditampilkan/diecho; input dikosongkan setelah proses. */
+  function buildSetupCard(){
+    setupCardShown = true;
+    var card = document.createElement("div");
+    card.className = "chat-setup";
+    var title = document.createElement("strong");
+    title.textContent = "Hubungkan AI gratis milikmu";
+    card.appendChild(title);
+    var intro = document.createElement("p");
+    intro.textContent = "Pilih penyedia, tempel kunci API milikmu " +
+      "langsung di kolom ini (jangan kirim lewat chat), lalu Tes & " +
+      "Simpan. Mulai dari satu kunci Gemini gratis saja sudah cukup. " +
+      "Kunci hanya disimpan lokal di perangkat ini.";
+    card.appendChild(intro);
+    var provLabel = document.createElement("label");
+    provLabel.textContent = "Penyedia AI";
+    var select = document.createElement("select");
+    select.setAttribute("aria-label", "Pilih penyedia AI");
+    [["gemini", "Gemini (gratis, disarankan)"],
+     ["groq", "Groq (gratis terbatas)"],
+     ["openrouter", "OpenRouter (model gratis)"]].forEach(function(opt){
+      var o = document.createElement("option");
+      o.value = opt[0]; o.textContent = opt[1];
+      select.appendChild(o);
+    });
+    card.appendChild(provLabel);
+    card.appendChild(select);
+    var keyLabel = document.createElement("label");
+    keyLabel.textContent = "Kunci API milikmu";
+    var keyInput = document.createElement("input");
+    keyInput.type = "password";
+    keyInput.autocomplete = "new-password";
+    keyInput.spellcheck = false;
+    keyInput.placeholder = "Tempel kunci di sini";
+    keyInput.setAttribute("aria-label", "Kunci API milikmu");
+    card.appendChild(keyLabel);
+    card.appendChild(keyInput);
+    var statusLine = document.createElement("p");
+    statusLine.className = "chat-setup-status";
+    statusLine.setAttribute("aria-live", "polite");
+    var row = document.createElement("div");
+    row.className = "chat-setup-row";
+    var testBtn = document.createElement("button");
+    testBtn.type = "button";
+    testBtn.className = "primary";
+    testBtn.textContent = "Tes & Simpan";
+    var saveBtn = document.createElement("button");
+    saveBtn.type = "button";
+    saveBtn.textContent = "Simpan saja";
+    row.appendChild(testBtn);
+    row.appendChild(saveBtn);
+    card.appendChild(row);
+    card.appendChild(statusLine);
+    function saveKey(id, key){
+      var cfg = storyApiConfig.providers[id];
+      cfg.key = key;
+      cfg.hint = storyApiMaskHint(key);
+      cfg.enabled = true;
+      if (!cfg.model) cfg.model = storyApiProvider(id).model || cfg.model;
+      storyApiConfig.master = true;
+      storyApiConfig.order = [id].concat(
+        storyApiConfig.order.filter(function(x){ return x !== id; }));
+      var ok = storyApiSaveConfig();
+      if (typeof renderStoryApiPanel === "function") renderStoryApiPanel();
+      updateModeStatus();
+      return ok;
+    }
+    function finishOk(id){
+      var name = storyApiProvider(id).name;
+      statusLine.textContent = "Terhubung ke " + name +
+        ". Sekarang kita bisa bercakap bebas.";
+      addAssistant("Siap, AI **" + name + "** sudah terhubung " +
+        "memakai kunci milikmu. Sekarang tanya atau ceritakan apa " +
+        "saja — aku mengingat konteks percakapan ini. Minta video, " +
+        "naskah, atau caption juga tetap bisa langsung dari sini.",
+        { foot:"AI terhubung: " + activeApiLabel() });
+      pushHistory("assistant", "AI " + name + " terhubung. " +
+        "Sekarang kita bisa bercakap bebas dengan konteks.");
+    }
+    testBtn.addEventListener("click", async function(){
+      var id = select.value;
+      var key = keyInput.value.trim();
+      if (key.length < 8) {
+        statusLine.textContent = "Tempel kunci API dulu (minimal 8 karakter).";
+        keyInput.focus();
+        return;
+      }
+      testBtn.disabled = true; saveBtn.disabled = true;
+      statusLine.textContent = "Mengetes koneksi " +
+        storyApiProvider(id).name + "…";
+      try {
+        await storyApiTestProvider(id, key);
+        keyInput.value = "";
+        if (saveKey(id, key)) finishOk(id);
+        else statusLine.textContent =
+          "Koneksi berhasil, tetapi penyimpanan lokal gagal (penuh/diblokir).";
+      } catch (err) {
+        keyInput.value = "";
+        var msg = typeof storyApiSanitizeError === "function"
+          ? storyApiSanitizeError(err && err.message, key)
+          : "koneksi gagal";
+        statusLine.textContent = "Tes gagal: " + msg +
+          ". Kunci tidak disimpan. Periksa kunci/model, atau " +
+          "pakai Simpan saja bila yakin kuncinya benar.";
+      } finally {
+        testBtn.disabled = false; saveBtn.disabled = false;
+      }
+    });
+    saveBtn.addEventListener("click", function(){
+      var id = select.value;
+      var key = keyInput.value.trim();
+      if (key.length < 8) {
+        statusLine.textContent = "Tempel kunci API dulu (minimal 8 karakter).";
+        keyInput.focus();
+        return;
+      }
+      keyInput.value = "";
+      if (saveKey(id, key)) finishOk(id);
+      else statusLine.textContent =
+        "Penyimpanan lokal gagal (penuh/diblokir), kunci tidak tersimpan.";
+    });
+    return card;
   }
 
   /* ---------- API AI Sendiri (kunci milik pengguna) ---------- */
@@ -5829,67 +6175,89 @@ safe("asisten beranda", function(){
     } catch (err) { return false; }
   }
   function apiFootNote(){
-    if (apiNoteShown) return "";
-    apiNoteShown = true;
     if (apiConfiguredButOff()) {
-      return "Mode lokal: kunci API-mu sudah tersimpan tetapi sakelar " +
-        "API AI Sendiri belum aktif. Aktifkan di Cerita → API AI " +
-        "Sendiri agar aku bisa menjawab dengan AI penuh.";
+      return "Mode lokal terbatas: kunci API-mu sudah tersimpan " +
+        "tetapi sakelar API AI Sendiri belum aktif. Aktifkan lewat " +
+        "kartu setup atau Cerita → API AI Sendiri agar kita bisa " +
+        "bercakap bebas.";
     }
-    return "Mode lokal: aku menjawab dari pengetahuan aplikasi dan " +
-      "generator lokal. Pasang satu kunci Gemini gratis di Cerita → " +
-      "API AI Sendiri bila ingin jawaban AI penuh untuk pertanyaan umum.";
+    return "Mode lokal terbatas: tanpa kunci AI, aku hanya bisa " +
+      "menjalankan fungsi aplikasi dan jawaban lokal. Hubungkan " +
+      "satu kunci Gemini gratis milikmu untuk bercakap bebas " +
+      "seperti chat AI sungguhan.";
   }
-  /* Kirim percakapan ke penyedia pertama, fallback bergantian.
-     Mengembalikan {text, provider, attempts} atau melempar
-     {stopped:true} bila dihentikan pengguna, atau null bila API
-     tidak aktif/tidak ada penyedia. */
+  function chatSystemPrompt(instruction){
+    var now = new Date();
+    return "Kamu adalah asisten AI di dalam aplikasi GerakFoto " +
+      "(Editor Motion Graphics), aplikasi gratis pembuat video " +
+      "motion graphics 2D dari foto dan video cerita dengan " +
+      "subtitle, musik, konverter file desain SVG/PNG/JPG ke " +
+      "EPS/PNG/JPG/PDF, template, paste kode HTML, dan microstock. " +
+      "Kamu bercakap bebas seperti asisten AI sungguhan: jawab " +
+      "pertanyaan apa pun, diskusikan ide, bantu berpikir, menulis, " +
+      "dan merencanakan — bukan hanya soal aplikasi. Jawab dalam " +
+      "Bahasa Indonesia yang hangat, natural, dan jelas, kecuali " +
+      "pengguna memakai bahasa lain. Ingat dan gunakan konteks " +
+      "percakapan sebelumnya: nama pengguna, topik, keputusan, dan " +
+      "permintaan yang sudah disebut — jangan meminta mengulang " +
+      "yang sudah jelas dari konteks. Bila pengguna meminta ide, " +
+      "naskah, prompt, caption, judul, atau hashtag, hasilkan " +
+      "teksnya langsung siap salin. Bila pengguna meminta video " +
+      "atau efek foto, aplikasi yang mengeksekusinya; jangan " +
+      "mengaku sudah membuat/mengirim file yang belum dibuat. " +
+      "Jangan meminta atau menampilkan kunci API. Jujur bila tidak " +
+      "tahu atau tidak bisa mengakses data real-time. Gunakan " +
+      "markdown sederhana seperlunya: paragraf, daftar dengan -, " +
+      "daftar bernomor, **tebal**, dan `kode`. Tanggal/waktu " +
+      "perangkat pengguna sekarang: " +
+      now.toLocaleString("id-ID") + "." +
+      (instruction ? "\nInstruksi khusus untuk jawaban ini: " +
+        instruction : "");
+  }
+  /* Kirim percakapan multi-turn sungguhan (system + riwayat role
+     user/assistant + pesan sekarang) ke penyedia pertama, fallback
+     bergantian saat kuota/error. Jawaban mengalir bertahap bila
+     penyedia mendukung streaming. Mengembalikan
+     {text, provider, model, attempts}, melempar {stopped:true}
+     bila dihentikan, atau null bila API tidak aktif. */
   async function apiChat(userText, status, instruction){
     if (!apiReady()) return null;
     var active = storyApiActiveProviders();
-    var transcript = history.slice(-10).map(function(msg){
-      return (msg.role === "user" ? "Pengguna: " : "Asisten: ") +
-        truncate(msg.text, 900);
-    }).join("\n");
-    var promptText =
-      "Kamu adalah asisten AI di dalam aplikasi GerakFoto (Editor " +
-      "Motion Graphics), aplikasi gratis pembuat video motion " +
-      "graphics 2D dari foto dan video cerita dengan subtitle, " +
-      "musik, konverter file desain SVG/PNG/JPG ke EPS/PNG/JPG/PDF, " +
-      "template, paste kode HTML, dan microstock. Jawab dalam " +
-      "Bahasa Indonesia yang ramah dan jelas, kecuali pengguna " +
-      "memakai bahasa lain. Bila pengguna meminta ide, naskah, " +
-      "prompt, caption, judul, atau hashtag, hasilkan teksnya " +
-      "langsung siap salin tanpa basa-basi panjang. Jangan mengaku " +
-      "sudah membuat/mengirim file video atau gambar; pembuatan " +
-      "video ditangani aplikasi. Jangan meminta atau menampilkan " +
-      "kunci API. Gunakan format sederhana: baris baru, daftar " +
-      "dengan tanda -, dan **tebal** seperlunya.\n" +
-      (instruction ? "\nInstruksi khusus: " + instruction + "\n" : "") +
-      "\nPercakapan sebelumnya:\n" + (transcript || "(belum ada)") +
-      "\n\nPesan pengguna sekarang:\n" + userText;
+    /* history sudah memuat pesan pengguna sekarang di ujungnya */
+    var messages = history.slice(-24).map(function(msg){
+      return { role:msg.role === "assistant" ? "assistant" : "user",
+        content:truncate(msg.text, 3000) };
+    });
+    if (!messages.length ||
+        messages[messages.length - 1].content !== truncate(userText, 3000)) {
+      messages.push({ role:"user", content:String(userText || "") });
+    }
     var attempts = [];
     for (var i = 0; i < active.length; i++) {
       if (stopRequested) throw { stopped:true };
       var item = active[i];
       if (status) {
         status.setText("Menghubungi " + item.provider.name +
-          " (API milikmu)…");
+          " (" + item.cfg.model + ")…");
       }
       apiAbort = typeof AbortController !== "undefined"
         ? new AbortController() : null;
       try {
         var text = await storyApiFetchText(item.provider, item.cfg,
-          promptText, 60000,
-          { json:false, signal:apiAbort ? apiAbort.signal : null });
+          userText, 90000, {
+            json:false, stream:true,
+            system:chatSystemPrompt(instruction),
+            messages:messages,
+            signal:apiAbort ? apiAbort.signal : null,
+            onDelta:function(partial){
+              if (status && status.streamText) status.streamText(partial);
+            }
+          });
         attempts.push(item.provider.name + " berhasil");
         return { text:text, provider:item.provider.name,
-          attempts:attempts };
+          model:item.cfg.model, attempts:attempts };
       } catch (err) {
-        if (stopRequested || (err && err.name === "AbortError" &&
-            stopRequested)) {
-          throw { stopped:true };
-        }
+        if (stopRequested) throw { stopped:true };
         var message = typeof storyApiSanitizeError === "function"
           ? storyApiSanitizeError(err && err.message, item.cfg.key)
           : String(err && err.message || err);
@@ -5902,24 +6270,27 @@ safe("asisten beranda", function(){
         apiAbort = null;
       }
     }
-    return { text:"", provider:"", attempts:attempts };
+    return { text:"", provider:"", model:"", attempts:attempts };
   }
-  /* Coba API dulu untuk teks bebas; kembalikan null bila tidak ada
-     API / semua gagal (pemanggil memakai jawaban lokal). */
+  /* API-first untuk teks bebas; null bila tidak ada API, objek
+     ber-teks kosong bila semua penyedia gagal (pemanggil memakai
+     jawaban lokal terbatas dan jujur soal kegagalannya). */
   async function tryApiAnswer(raw, status, instruction){
     var result = await apiChat(raw, status, instruction);
     if (!result) return null;
     if (result.text) {
       return {
         text:result.text,
-        foot:"Dijawab via " + result.provider +
+        foot:"Dijawab " + result.provider +
+          (result.model ? " · " + result.model : "") +
           " (API AI milikmu, kunci tetap lokal di perangkat ini)." +
           (result.attempts.length > 1
             ? " Fallback: " + result.attempts.join("; ") + "." : "")
       };
     }
     return { text:"", foot:"Semua API gagal (" +
-      result.attempts.join("; ") + "). Jawaban lokal dipakai." };
+      result.attempts.join("; ") +
+      "). Mode lokal terbatas dipakai untuk jawaban ini." };
   }
 
   /* ---------- pemahaman topik & generator lokal ---------- */
@@ -6142,10 +6513,11 @@ safe("asisten beranda", function(){
           "tidak bentrok antar-pengguna.\n\n" +
           "Cara paling gampang (Gemini gratis):\n" +
           "1. Buat kunci gratis di Google AI Studio.\n" +
-          "2. Di aplikasi ini buka **Cerita → API AI Sendiri**.\n" +
-          "3. Tempel kunci Gemini, ketuk **Simpan Kunci**, lalu " +
-          "**Tes Koneksi**.\n" +
-          "4. Aktifkan sakelar **Gunakan API AI Sendiri**.\n\n" +
+          "2. Tempel kuncinya di kartu setup di bawah ini (langsung " +
+          "di aplikasi, jangan lewat chat), lalu **Tes & Simpan**.\n" +
+          "3. Selesai — kita langsung bisa bercakap bebas dengan " +
+          "konteks. Pengaturan lanjutan (urutan fallback, penyedia " +
+          "lain) ada di **Cerita → API AI Sendiri**.\n\n" +
           "Kunci hanya tersimpan lokal di perangkat ini, tidak " +
           "ditampilkan penuh, dan tidak masuk proyek/ekspor. Jangan " +
           "kirim kunci lewat chat dan jangan tanam kuncimu di " +
@@ -6684,7 +7056,11 @@ safe("asisten beranda", function(){
     var textObjectFirst =
       /^\s*(tolong\s+)?(buatkan|buat|bikinkan|bikin|tuliskan|tulis|hasilkan|susun|kasih|beri|berikan)\s+(caption|naskah|prompt|ide|judul|hook|hashtag|metadata)\b/i
         .test(raw);
-    var wantsVideo = !!opts.forceVideo || (!textObjectFirst && (
+    var isHowQuestion =
+      /^\s*(bagaimana|gimana|apa cara|kenapa|mengapa|apa itu|apa bedanya|apa maksudnya)\b/i
+        .test(raw);
+    var wantsVideo = !!opts.forceVideo || (!textObjectFirst &&
+      !isHowQuestion && (
       looksLikeStoryboard(raw) ||
       /\b(buat|buatkan|bikin|bikinkan|generate|jadikan|render|hasilkan|ciptakan)\b[^.\n]{0,34}\b(video|animasi cerita|motion graphics?)\b/i
         .test(raw) ||
@@ -6767,12 +7143,121 @@ safe("asisten beranda", function(){
       return await generateStoryInChat(raw, status, {});
     }
 
-    /* Konverter / EPS */
-    if (hasAny(t, ["konverter","konversi","convert","converter","eps",
-        "ubah format"]) ||
-        (hasAny(t, ["svg","png","jpg","jpeg"]) &&
-         hasAny(t, ["ke eps","ke pdf","ke png","ke jpg","menjadi eps",
-           "menjadi pdf","jadi eps","jadi pdf"]))) {
+    /* ---------- gerbang percakapan: API-first ----------
+       Aksi aplikasi eksplisit (video, efek foto, konverter, ganti
+       musik, minta naskah/caption/ide/prompt) dieksekusi inline.
+       SEMUA percakapan lain — sapaan, pertanyaan umum, diskusi,
+       lanjutan konteks — dikirim ke model AI penyedia pertama
+       dengan riwayat multi-turn bila API aktif; jawaban template
+       lokal tidak didahulukan. Tanpa kunci, hanya fungsi aplikasi
+       yang dijawab lokal (berlabel Mode lokal terbatas) dan
+       percakapan bebas diarahkan jujur ke kartu setup inline. */
+    var converterMention = hasAny(t, ["konverter","konversi","convert",
+        "converter","eps","ubah format"]) ||
+      (hasAny(t, ["svg","png","jpg","jpeg"]) &&
+       hasAny(t, ["ke eps","ke pdf","ke png","ke jpg","menjadi eps",
+         "menjadi pdf","jadi eps","jadi pdf"]));
+    var converterAction = converterMention && !isHowQuestion &&
+      (words <= 7 || hasAny(t, ["konverter","konversi","convert",
+        "converter","ubah","buka","jadikan","tolong","minta"]));
+    var photoAction = !!opts.forcePhoto ||
+      (!isHowQuestion && hasAny(t, ["foto","gambar","photo"]) &&
+       (isEffectText(t) || hasAny(t, ["animasi","bergerak",
+         "jadi video","jadikan video","motion"]))) ||
+      (!isHowQuestion && isEffectText(t) && words <= 16 &&
+       !wantsVideo && hasSelectedPhoto());
+    var musicSetAction = hasAny(t, ["musik","audio","lagu","soundtrack",
+        "backsound"]) &&
+      hasAny(t, ["ganti","ubah","pakai","gunakan","jadikan","matikan",
+        "hilangkan","tanpa musik"]) &&
+      hasAny(t, ["tenang","calm","santai","ceria","cheerful","gembira",
+        "sinematik","cinematic","epik","lofi","lo fi","tanpa musik"]);
+    var creativeKindEarly = "";
+    if (has(t, "caption")) creativeKindEarly = "caption";
+    else if (hasAny(t, ["hashtag","tagar"])) creativeKindEarly = "hashtag";
+    else if (hasAny(t, ["hook","judul"])) creativeKindEarly = "hook";
+    else if (has(t, "ide")) creativeKindEarly = "ide";
+    else if (has(t, "prompt")) creativeKindEarly = "prompt";
+    else if (hasAny(t, ["naskah","cerita","dongeng"]) &&
+        hasAny(t, ["buatkan","buat","tuliskan","tulis","karang",
+          "ceritakan","bikinkan","bikin"])) creativeKindEarly = "naskah";
+    var creativeRequest = !!creativeKindEarly && !isHowQuestion &&
+      (hasAny(t, ["buatkan","buat","bikinkan","bikin","tuliskan",
+         "tulis","hasilkan","susun","kasih","beri","berikan","minta",
+         "tolong","karang","ceritakan"]) || words <= 6);
+    var sceneAction = false;
+    if (!wantsVideo && !creativeRequest && !isQuestion &&
+        words >= 3 && words <= 40) {
+      try {
+        sceneAction = typeof storySubjectDetect === "function" &&
+          !!storySubjectDetect(raw, {}) &&
+          hasAny(t, ["di","pada","saat","dengan","bermain","berlari",
+            "terbang","berenang","muncul","tiba","melintasi","hinggap",
+            "menunggu","berputar","memasak","menyiram","menjala",
+            "malam","pagi","siang","senja","hujan","taman","laut",
+            "gunung","kota","desa","hutan","sungai","pantai"]);
+      } catch (err) {}
+    }
+    var explicitAction = wantsVideo || photoAction || converterAction ||
+      musicSetAction || creativeRequest || sceneAction;
+    var apiFailFoot = "";
+    if (!explicitAction) {
+      if (apiReady()) {
+        var generalFirst = await tryApiAnswer(raw, status, "");
+        if (generalFirst && generalFirst.text) {
+          return { text:generalFirst.text, foot:generalFirst.foot };
+        }
+        apiFailFoot = generalFirst && generalFirst.foot
+          ? generalFirst.foot : "";
+        /* semua penyedia gagal: lanjut ke jawaban lokal terbatas
+           di bawah, dengan catatan kegagalan yang jujur */
+      } else {
+        var knownLocal = appAnswer(raw, t);
+        var smallTalk = hasAny(t, ["halo","hai","hello","hi","hei",
+            "assalamualaikum","selamat pagi","selamat siang",
+            "selamat sore","selamat malam","terima kasih","makasih",
+            "thanks","mantap","keren","siapa kamu","namamu siapa",
+            "nama kamu","kamu siapa","jam berapa","pukul berapa",
+            "tanggal berapa","hari apa","ibu kota indonesia",
+            "ibukota indonesia"]) ||
+          /^\s*(?:berapa\s+)?-?\d+(?:[.,]\d+)?\s*[+\-x×*\/:]\s*-?\d+/.test(raw);
+        var appTopic = !!knownLocal || smallTalk || converterMention ||
+          hasAny(t, ["microstock","metadata","template","templat",
+            "paste kode","tempel kode","kode html","generator kode",
+            "proyek","project","riwayat","musik","audio","lagu",
+            "desain teks","preset warna","font","logo","bantuan",
+            "help","privasi","panduan","story motion","foto motion",
+            "gerakfoto","aplikasi ini","tool","fitur"]);
+        if (!appTopic) {
+          return {
+            text:"Aku ingin bisa bercakap bebas denganmu seperti " +
+              "chat AI sungguhan — memahami konteks, mengingat " +
+              "nama dan topik, menjawab pertanyaan apa pun. Untuk " +
+              "itu aku perlu terhubung ke model AI lewat **satu " +
+              "kunci AI gratis milikmu sendiri** (misalnya Gemini " +
+              "gratis); tanpa itu, mode lokalku terbatas hanya " +
+              "untuk fungsi aplikasi dan aku tidak mau mengarang " +
+              "jawaban.\n\nHubungkan kuncimu di kartu di bawah — " +
+              "ditempel langsung di aplikasi, bukan dikirim lewat " +
+              "chat, dan hanya tersimpan lokal di perangkat ini. " +
+              "Setelah terhubung, tanya lagi apa pun di sini dan " +
+              "kita lanjut ngobrol dengan konteks yang sama.",
+            setupCard:true,
+            foot:apiFootNote()
+          };
+        }
+        if (knownLocal) {
+          knownLocal.foot = apiFootNote();
+          if (!setupCardShown) knownLocal.setupCard = true;
+          return knownLocal;
+        }
+        /* topik aplikasi lain dijawab blok lokal di bawah */
+      }
+    }
+
+    /* Konverter / EPS (aksi eksplisit, atau fallback lokal) */
+    if (converterMention &&
+        (converterAction || !apiReady() || apiFailFoot)) {
       var format = designFormatOf(t);
       return {
         text:"Bisa. **Konverter File Desain** mengubah SVG, PNG, " +
@@ -7043,7 +7528,7 @@ safe("asisten beranda", function(){
     else if (hasAny(t, ["naskah","cerita","dongeng"]) &&
         hasAny(t, ["buatkan","buat","tuliskan","tulis","karang",
           "ceritakan","bikinkan","bikin"])) creativeKind = "naskah";
-    if (creativeKind) {
+    if (creativeKind && creativeRequest) {
       if (topic) lastTopic = topic;
       var subject = topic || lastTopic || "";
       /* Caption/naskah dari video terakhir */
@@ -7292,14 +7777,14 @@ safe("asisten beranda", function(){
           "mengarang jawaban.\n\n" +
           "Yang bisa kulakukan sekarang juga: membuatkan video, " +
           "naskah, prompt, caption, ide konten, efek foto, dan " +
-          "menjelaskan semua tool GerakFoto. Untuk jawaban AI " +
-          "penuh atas pertanyaan apa pun, pasang satu kunci " +
-          "**Gemini gratis** milikmu di Cerita → API AI Sendiri — " +
-          "setelah itu tanya lagi di sini dan kujawab langsung.",
+          "menjelaskan semua tool GerakFoto. Untuk bercakap bebas " +
+          "dan jawaban AI penuh atas pertanyaan apa pun, hubungkan " +
+          "satu kunci **Gemini gratis** milikmu di kartu di bawah — " +
+          "setelah itu tanya lagi di sini dan kujawab langsung " +
+          "dengan konteks percakapan ini.",
         foot:generalFoot,
+        setupCard:!apiReady(),
         actions:[
-          openToolAction("Pasang kunci API gratis", "story",
-            { primary:true, openId:"storyApiDetails" }),
           sendAction("Buatkan ide konten", "Buatkan ide konten video pendek")
         ]
       };
@@ -7338,6 +7823,9 @@ safe("asisten beranda", function(){
     try {
       var result = await handleMessage(raw, status, opts);
       status.remove();
+      if (result && result.text && !result.foot && !apiReady()) {
+        result.foot = apiFootNote();
+      }
       if (result && result.text) {
         addAssistant(result.text, result);
         pushHistory("assistant", result.text);
@@ -7389,6 +7877,7 @@ safe("asisten beranda", function(){
     input.focus();
   });
   on(btnNew, "click", newChat);
+  on(btnDelete, "click", newChat);
   if (chipsBox) {
     chipsBox.querySelectorAll("[data-chat-chip]").forEach(function(chip){
       on(chip, "click", function(){
@@ -7396,12 +7885,45 @@ safe("asisten beranda", function(){
       });
     });
   }
+  /* Pulihkan percakapan tersimpan lokal agar bisa dilanjutkan;
+     kunci API tidak pernah ada di riwayat ini. */
+  (function restoreChat(){
+    try {
+      var rawSaved = localStorage.getItem(CHAT_STORAGE_KEY);
+      if (!rawSaved) return;
+      var data = JSON.parse(rawSaved);
+      if (!data || !Array.isArray(data.messages) ||
+          !data.messages.length) return;
+      history = data.messages.filter(function(m){
+        return m && (m.role === "user" || m.role === "assistant") &&
+          typeof m.text === "string" && m.text.trim();
+      }).slice(-60).map(function(m){
+        return { role:m.role, text:scrubSecrets(m.text).slice(0, 4000) };
+      });
+      lastStoryPrompt = scrubSecrets(data.lastStoryPrompt || "");
+      lastTopic = String(data.lastTopic || "");
+      if (!history.length) return;
+      activateChat();
+      history.forEach(function(m){
+        if (m.role === "user") addUser(m.text);
+        else addAssistant(m.text, {});
+      });
+    } catch (err) {}
+  })();
+  updateModeStatus();
+  document.addEventListener("DOMContentLoaded", updateModeStatus);
+  window.addEventListener("focus", updateModeStatus);
+  setInterval(updateModeStatus, 3000);
   /* Untuk pengujian otomatis; tidak menampilkan kunci apa pun. */
   window.GerakChat = {
     send:sendMessage,
     newChat:newChat,
     history:function(){ return history.slice(); },
-    busy:function(){ return busy; }
+    busy:function(){ return busy; },
+    mode:function(){
+      return { apiReady:apiReady(), label:activeApiLabel() };
+    },
+    refreshStatus:updateModeStatus
   };
   syncComposer();
 });
@@ -21732,16 +22254,43 @@ async function storyApiFetchText(provider, cfg, promptText, timeoutMs, opts){
   var wantJson = opts.json !== false;
   if (!cfg.key) throw new Error("Kunci API belum disimpan.");
   if (!cfg.model) throw new Error("Model belum diisi.");
-  var endpoint = provider.kind === "gemini"
-    ? "https://generativelanguage.googleapis.com/v1beta/models/" +
-      encodeURIComponent(cfg.model) + ":generateContent"
-    : storyApiValidateEndpoint(provider, cfg);
+  var wantStream = !!opts.stream && !wantJson &&
+    typeof ReadableStream !== "undefined";
+  var endpoint;
+  if (provider.kind === "gemini") {
+    endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" +
+      encodeURIComponent(cfg.model) +
+      (wantStream ? ":streamGenerateContent?alt=sse" : ":generateContent");
+  } else {
+    endpoint = storyApiValidateEndpoint(provider, cfg);
+  }
+  /* Pesan multi-turn sungguhan bila pemanggil memberikannya
+     (chat Beranda); selain itu satu pesan pengguna (storyboard/tes). */
+  var messages = Array.isArray(opts.messages) && opts.messages.length
+    ? opts.messages.filter(function(m){
+        return m && (m.role === "user" || m.role === "assistant") &&
+          String(m.content || "").trim();
+      }).map(function(m){
+        return { role:m.role, content:String(m.content).slice(0, 12000) };
+      })
+    : [{ role:"user", content:String(promptText || "") }];
+  if (!messages.length) {
+    messages = [{ role:"user", content:String(promptText || "") }];
+  }
+  var systemText = String(opts.system || (wantJson
+    ? "Balas hanya JSON valid sesuai instruksi pengguna."
+    : "Kamu asisten AI GerakFoto. Jawab dalam Bahasa Indonesia " +
+      "yang ramah dan jelas."));
   var headers = { "Content-Type":"application/json" };
   var body;
   if (provider.kind === "gemini") {
     headers["x-goog-api-key"] = cfg.key;
     body = {
-      contents:[{ role:"user", parts:[{ text:promptText }] }],
+      systemInstruction:{ parts:[{ text:systemText }] },
+      contents:messages.map(function(m){
+        return { role:m.role === "assistant" ? "model" : "user",
+          parts:[{ text:m.content }] };
+      }),
       generationConfig: wantJson ? {
         temperature:0.35, maxOutputTokens:8192,
         responseMimeType:"application/json"
@@ -21754,37 +22303,36 @@ async function storyApiFetchText(provider, cfg, promptText, timeoutMs, opts){
     headers["anthropic-version"] = "2023-06-01";
     headers["anthropic-dangerous-direct-browser-access"] = "true";
     body = {
-      model:cfg.model, max_tokens:8192, temperature:0.35,
-      messages:[{ role:"user", content:promptText }]
+      model:cfg.model, max_tokens:wantJson ? 8192 : 4096,
+      temperature:wantJson ? 0.35 : 0.7,
+      system:systemText,
+      messages:messages
     };
+    if (wantStream) body.stream = true;
   } else {
     headers.Authorization = "Bearer " + cfg.key;
-    body = wantJson ? {
-      model:cfg.model, temperature:0.35, max_tokens:8192,
-      response_format:{ type:"json_object" },
-      messages:[
-        { role:"system",
-          content:"Balas hanya JSON valid sesuai instruksi pengguna." },
-        { role:"user", content:promptText }
-      ]
-    } : {
-      model:cfg.model, temperature:0.7, max_tokens:4096,
-      messages:[
-        { role:"system",
-          content:"Kamu asisten AI GerakFoto. Jawab dalam Bahasa " +
-            "Indonesia yang ramah dan jelas." },
-        { role:"user", content:promptText }
-      ]
+    body = {
+      model:cfg.model,
+      temperature:wantJson ? 0.35 : 0.7,
+      max_tokens:wantJson ? 8192 : 4096,
+      messages:[{ role:"system", content:systemText }].concat(messages)
     };
+    if (wantJson) body.response_format = { type:"json_object" };
+    if (wantStream) body.stream = true;
     if (provider.id === "openrouter") {
-      headers["X-Title"] = "GerakFoto Story Motion";
+      headers["X-Title"] = "GerakFoto";
     }
   }
   var controller = typeof AbortController !== "undefined"
     ? new AbortController() : null;
-  var timer = controller ? setTimeout(function(){
-    controller.abort();
-  }, timeoutMs || 60000) : null;
+  var timer = null;
+  function armTimer(){
+    if (!controller) return;
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(function(){ controller.abort(); },
+      timeoutMs || 60000);
+  }
+  armTimer();
   if (controller && opts.signal) {
     if (opts.signal.aborted) controller.abort();
     else if (opts.signal.addEventListener) {
@@ -21792,6 +22340,35 @@ async function storyApiFetchText(provider, cfg, promptText, timeoutMs, opts){
         try { controller.abort(); } catch (err) {}
       });
     }
+  }
+  function extractText(data){
+    var text = "";
+    if (!data) return "";
+    if (provider.kind === "gemini") {
+      var candidate = data.candidates && data.candidates[0];
+      var parts = candidate && candidate.content && candidate.content.parts;
+      text = Array.isArray(parts)
+        ? parts.map(function(part){ return part.text || ""; }).join("") : "";
+    } else if (provider.kind === "anthropic") {
+      if (Array.isArray(data.content)) {
+        text = data.content.map(function(part){
+          return part && part.type === "text" ? part.text || "" : "";
+        }).join("");
+      } else if (data.delta && typeof data.delta.text === "string") {
+        text = data.delta.text;
+      }
+    } else {
+      var choice = data.choices && data.choices[0];
+      var message = choice && (choice.message || choice.delta);
+      if (message && typeof message.content === "string") {
+        text = message.content;
+      } else if (message && Array.isArray(message.content)) {
+        text = message.content.map(function(part){
+          return part && (part.text || part.content) || "";
+        }).join("");
+      }
+    }
+    return text;
   }
   var response;
   try {
@@ -21801,48 +22378,104 @@ async function storyApiFetchText(provider, cfg, promptText, timeoutMs, opts){
       referrerPolicy:"no-referrer"
     });
   } catch (err) {
+    if (timer) clearTimeout(timer);
+    if (opts.signal && opts.signal.aborted) throw err;
     if (err && err.name === "AbortError") {
       throw new Error("timeout setelah " +
         Math.round((timeoutMs || 60000) / 1000) + " detik");
     }
     throw new Error("koneksi/CORS gagal: " +
       storyApiSanitizeError(err && err.message, cfg.key));
+  }
+  var contentType = "";
+  try { contentType = response.headers.get("content-type") || ""; }
+  catch (err) {}
+  var isStream = wantStream && response.ok && response.body &&
+    typeof response.body.getReader === "function" &&
+    contentType.indexOf("text/event-stream") >= 0;
+  if (isStream) {
+    var reader = response.body.getReader();
+    var decoder = new TextDecoder();
+    var buffer = "", full = "";
+    try {
+      for (;;) {
+        var chunk = await reader.read();
+        if (chunk.done) break;
+        armTimer();
+        buffer += decoder.decode(chunk.value, { stream:true });
+        if (buffer.length > 900000) {
+          throw new Error("Respons penyedia terlalu besar.");
+        }
+        var lines = buffer.split("\n");
+        buffer = lines.pop();
+        for (var li = 0; li < lines.length; li++) {
+          var line = lines[li].trim();
+          if (line.indexOf("data:") !== 0) continue;
+          var payload = line.slice(5).trim();
+          if (!payload || payload === "[DONE]") continue;
+          var data = null;
+          try { data = JSON.parse(payload); } catch (err) {}
+          if (!data) continue;
+          if (data.error) {
+            throw storyApiHttpError(429, data, cfg.key);
+          }
+          var delta = extractText(data);
+          if (delta) {
+            full += delta;
+            if (opts.onDelta) {
+              try { opts.onDelta(full); } catch (err) {}
+            }
+          }
+        }
+      }
+    } catch (err) {
+      if (timer) clearTimeout(timer);
+      if (opts.signal && opts.signal.aborted) throw err;
+      if (err && err.name === "AbortError") {
+        throw new Error("timeout setelah " +
+          Math.round((timeoutMs || 60000) / 1000) + " detik");
+      }
+      throw err;
+    }
+    if (timer) clearTimeout(timer);
+    full = full.trim();
+    if (!full) throw new Error("Penyedia mengembalikan respons kosong.");
+    return full;
+  }
+  var rawText;
+  try {
+    rawText = await response.text();
   } finally {
     if (timer) clearTimeout(timer);
   }
-  var rawText = await response.text();
-  if (rawText.length > 600000) {
+  if (rawText.length > 900000) {
     throw new Error("Respons penyedia terlalu besar.");
   }
   var data = null;
   try { data = rawText ? JSON.parse(rawText) : null; } catch (err) {}
   if (!response.ok) throw storyApiHttpError(response.status, data, cfg.key);
-  if (!data) throw new Error("Respons penyedia bukan JSON.");
   var text = "";
-  if (provider.kind === "gemini") {
-    var candidate = data.candidates && data.candidates[0];
-    var parts = candidate && candidate.content && candidate.content.parts;
-    text = Array.isArray(parts)
-      ? parts.map(function(part){ return part.text || ""; }).join("") : "";
-    if (!text && data.promptFeedback && data.promptFeedback.blockReason) {
-      throw new Error("Prompt diblokir penyedia: " +
-        data.promptFeedback.blockReason);
+  if (!data && rawText.indexOf("data:") >= 0) {
+    /* SSE tanpa header text/event-stream yang rapi */
+    rawText.split("\n").forEach(function(line){
+      line = line.trim();
+      if (line.indexOf("data:") !== 0) return;
+      var payload = line.slice(5).trim();
+      if (!payload || payload === "[DONE]") return;
+      try { text += extractText(JSON.parse(payload)); } catch (err) {}
+    });
+    if (text.trim() && opts.onDelta) {
+      try { opts.onDelta(text.trim()); } catch (err) {}
     }
-  } else if (provider.kind === "anthropic") {
-    text = Array.isArray(data.content)
-      ? data.content.map(function(part){
-          return part && part.type === "text" ? part.text || "" : "";
-        }).join("") : "";
+  } else if (!data) {
+    throw new Error("Respons penyedia bukan JSON.");
   } else {
-    var choice = data.choices && data.choices[0];
-    var message = choice && choice.message;
-    if (message && typeof message.content === "string") {
-      text = message.content;
-    } else if (message && Array.isArray(message.content)) {
-      text = message.content.map(function(part){
-        return part && (part.text || part.content) || "";
-      }).join("");
-    }
+    text = extractText(data);
+  }
+  if (!text && provider.kind === "gemini" && data.promptFeedback &&
+      data.promptFeedback.blockReason) {
+    throw new Error("Prompt diblokir penyedia: " +
+      data.promptFeedback.blockReason);
   }
   text = String(text || "").trim();
   if (!text) throw new Error("Penyedia mengembalikan respons kosong.");
@@ -27386,7 +28019,9 @@ if (isTopLevel && window.origin !== "null" &&
   }
 }
 if (serviceWorker) {
-  serviceWorker.register("sw.js", { scope: "./" }).catch(function(){ /* editor tetap berjalan tanpa SW */ });
+  serviceWorker.register("sw.js", { scope: "./" }).catch(function(){
+    return serviceWorker.register("sw.js");
+  }).catch(function(){ /* editor tetap berjalan tanpa SW */ });
 }
 updateUI();
 })();
