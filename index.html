@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0b0e14">
-<meta name="description" content="Editor Motion Graphics gratis: ubah foto menjadi video animasi dengan prompt otomatis, musik bawaan, teks/logo, ekspor MP4/WebM, dan generator kode HTML mandiri. Semua diproses lokal di perangkat.">
+<meta name="description" content="GerakFoto Editor Motion Graphics gratis: ubah foto menjadi video animasi dan buat video cerita Story Motion dengan adegan, subtitle, narasi, musik, ekspor MP4/WebM, dan generator kode HTML mandiri. Semua diproses lokal di perangkat.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -258,6 +258,54 @@
     .transport{flex-wrap:wrap}.transport input[type="range"]{order:5;flex-basis:100%}
   }
 
+  /* Mode Foto / Story Motion */
+  .mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin-bottom:.85rem}
+  .mode-switch-btn{min-height:58px;padding:.55rem .7rem;border-radius:12px;
+    border:1px solid var(--line);background:var(--panel2);text-align:left;
+    font-weight:800;line-height:1.25}
+  .mode-switch-btn small{display:block;color:var(--muted);font-weight:500;
+    font-size:.78rem;margin-top:.15rem;line-height:1.35}
+  .mode-switch-btn.active{border-color:var(--accent);color:#fff;
+    background:linear-gradient(135deg,#0891b2,#7c3aed);
+    box-shadow:0 0 0 2px rgba(34,211,238,.35) inset}
+  .mode-switch-btn.active small{color:rgba(255,255,255,.88)}
+  body.story-mode .examples,body.story-mode .duration-step,
+  body.story-mode .command-step,body.story-mode #foldOverlay,
+  body.story-mode #foldPhotoFit,body.story-mode .html-gen,
+  body.story-mode #photoStepLabel,body.story-mode #btnPhoto{display:none!important}
+  .story-panel{margin-top:.85rem;border:1px solid rgba(34,211,238,.45);
+    border-radius:12px;padding:.85rem;background:rgba(23,30,45,.55)}
+  .story-panel h2{font-size:1.05rem;margin:0 0 .3rem}
+  .story-panel .hint{color:var(--muted);font-size:.88rem;line-height:1.55;margin:.2rem 0 .6rem}
+  .story-panel textarea,.story-panel input[type="text"],
+  .story-panel input[type="number"],.story-panel select{
+    width:100%;min-height:46px;padding:.55rem .7rem;border-radius:10px;
+    border:1px solid var(--line);background:var(--panel2);font-size:.95rem}
+  .story-panel textarea{resize:vertical;line-height:1.55}
+  .story-actions{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin-top:.65rem}
+  .story-actions .btn{min-height:50px;font-size:.92rem}
+  .story-summary{color:var(--accent);font-weight:800;font-size:.9rem;margin:.7rem 0 0;line-height:1.5}
+  .scene-list{display:grid;gap:.7rem;margin-top:.75rem}
+  .scene-card{border:1px solid var(--line);border-radius:12px;padding:.75rem;background:var(--panel)}
+  .scene-head{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .scene-head strong{font-size:.95rem}
+  .scene-head span{color:var(--muted);font-size:.8rem}
+  .scene-head .spacer{flex:1}
+  .scene-thumb{width:54px;height:72px;object-fit:cover;border-radius:8px;
+    border:1px solid var(--line);display:block}
+  .scene-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+  .scene-btns{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.65rem}
+  .scene-btns .btn{min-height:42px;font-size:.83rem;padding:.35rem .6rem;flex:1 1 auto}
+  .scene-btns .btn.danger{color:var(--danger)}
+  .story-sub{border-top:1px solid var(--line);margin-top:.85rem;padding-top:.75rem}
+  .story-sub h3{font-size:.98rem;margin:0 0 .3rem}
+  @media (max-width:560px){
+    .mode-switch{grid-template-columns:1fr 1fr;gap:.45rem}
+    .mode-switch-btn{font-size:.92rem;padding:.5rem .55rem}
+    .story-actions{grid-template-columns:1fr}
+    .scene-grid{grid-template-columns:1fr}
+  }
+
   /* Fitur Lanjutan */
   #btnAdvanced{width:100%;margin-top:1rem;min-height:58px;padding:.65rem .9rem;
     border-radius:var(--radius);border:1px solid var(--line);background:var(--panel);
@@ -391,13 +439,17 @@
     <ol>
       <li><b>Pilih foto</b> atau coba salah satu contoh.</li>
       <li><b>Pilih gaya animasi</b> yang dibuat otomatis, lalu edit bila mau.</li>
-      <li><b>Ketuk Buat &amp; Unduh Video.</b> Foto dan musikmu tetap diproses di perangkat ini.</li>
+      <li><b>Ketuk Buat &amp; Unduh Video.</b> Foto dan musikmu tetap diproses di perangkat ini. Mau video cerita? Ketuk mode <b>Story Motion</b> di atas.</li>
     </ol>
   </section>
 
   <!-- ===== Alur utama ===== -->
-  <section class="card" aria-label="Buat video dari foto">
-    <p class="step-label"><span class="num">1</span>Pilih Foto</p>
+  <section class="card" aria-label="Buat video dari foto atau cerita">
+    <div class="mode-switch" role="group" aria-label="Pilih mode pembuatan video">
+      <button class="mode-switch-btn active" type="button" data-app-mode="photo" aria-pressed="true">Foto Motion<small>Foto + perintah animasi</small></button>
+      <button class="mode-switch-btn" type="button" data-app-mode="story" aria-pressed="false">Story Motion<small>Video cerita: adegan, subtitle &amp; narasi</small></button>
+    </div>
+    <p class="step-label" id="photoStepLabel"><span class="num">1</span>Pilih Foto</p>
     <button id="btnPhoto" type="button" aria-label="Pilih foto yang akan dijadikan video">
       <img id="photoThumb" alt="">
       <span class="photo-text">
@@ -453,6 +505,96 @@
       </div>
     </div>
     <p id="resultInfo" aria-live="polite"></p>
+    <!-- ===== Story Motion ===== -->
+    <section class="story-panel" id="storyPanel" aria-label="Story Motion" hidden>
+      <h2>Story Motion</h2>
+      <p class="hint">Tulis judul dan naskah cerita Bahasa Indonesia, lalu ketuk <b>Bagi Jadi Adegan</b>. Setiap paragraf/kalimat menjadi adegan dengan latar prosedural atau fotomu, subtitle otomatis, kata kunci besar, dan transisi. Visualnya motion graphics 2D (foto/latar + gerakan kamera, cahaya, partikel), bukan video AI generatif. Skala, format, dan FPS mengikuti pilihan di atas — 9:16 cocok untuk Shorts/Reels/TikTok.</p>
+      <div class="field">
+        <label for="storyTitle">Judul cerita</label>
+        <input id="storyTitle" type="text" maxlength="90" placeholder="Contoh: Penjaga Mercusuar yang Mematikan Lampunya">
+      </div>
+      <div class="field">
+        <label for="storyScript">Naskah cerita</label>
+        <textarea id="storyScript" rows="7" placeholder="Tulis ceritamu di sini. Pisahkan adegan dengan baris kosong, atau tulis kalimat-kalimat berurutan dan aplikasi akan membaginya otomatis."></textarea>
+      </div>
+      <div class="story-actions">
+        <button class="btn primary" id="btnStorySplit" type="button">Bagi Jadi Adegan</button>
+        <button class="btn" id="btnStoryExample" type="button">Contoh: Penjaga Mercusuar</button>
+        <button class="btn" id="btnStoryAdd" type="button">+ Tambah Adegan</button>
+        <button class="btn" id="btnStoryPlay" type="button">Putar Cerita</button>
+      </div>
+      <p class="story-summary" id="storySummary" aria-live="polite"></p>
+      <div class="scene-list" id="storyScenes" aria-label="Daftar adegan cerita"></div>
+      <input id="storyPhotoInput" type="file" accept="image/*" hidden>
+
+      <div class="story-sub">
+        <h3>Tampilan cerita</h3>
+        <div class="inline-grid">
+          <div class="field">
+            <label for="storyTransition">Transisi antar adegan</label>
+            <select id="storyTransition">
+              <option value="fade" selected>Lembut (fade)</option>
+              <option value="zoom">Zoom menyatu</option>
+              <option value="none">Tanpa transisi</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="storySubtitleSize">Ukuran subtitle <output id="storySubtitleSizeOut">100%</output></label>
+            <input id="storySubtitleSize" type="range" min="70" max="140" step="5" value="100">
+          </div>
+        </div>
+        <label class="check"><input id="storySubtitles" type="checkbox" checked> Tampilkan subtitle otomatis dari narasi</label>
+        <label class="check"><input id="storyKeywords" type="checkbox" checked> Tampilkan kata kunci besar di setiap adegan</label>
+      </div>
+
+      <div class="story-sub">
+        <h3>Narasi &amp; musik</h3>
+        <p class="hint">Suara perangkat (TTS) bisa dipakai untuk pratinjau tanpa API berbayar. Catatan jujur: di kebanyakan browser, suara TTS <b>tidak bisa ikut terekspor</b> ke file video. Agar narasi ikut terekspor, unggah audio narasi rekamanmu sendiri; bila tidak, hasil ekspor tetap berisi musik + subtitle dan audio narasi bisa ditimpa di editor video mana pun. Musik dipilih di panel <b>Musik</b> di bawah panel ini.</p>
+        <div class="inline-grid">
+          <div class="field">
+            <label for="storyVoice">Suara narasi perangkat</label>
+            <select id="storyVoice"><option value="">Otomatis (Bahasa Indonesia bila ada)</option></select>
+          </div>
+          <div class="field">
+            <label for="storyRate">Kecepatan suara <output id="storyRateOut">1×</output></label>
+            <input id="storyRate" type="range" min="0.7" max="1.3" step="0.05" value="1">
+          </div>
+          <div class="field">
+            <label for="storyNarrationVolume">Volume narasi unggahan <output id="storyNarrationVolumeOut">100%</output></label>
+            <input id="storyNarrationVolume" type="range" min="0" max="100" step="5" value="100">
+          </div>
+          <div class="field">
+            <label for="storyMusicVolume">Volume musik latar <output id="storyMusicVolumeOut">35%</output></label>
+            <input id="storyMusicVolume" type="range" min="0" max="100" step="5" value="35">
+          </div>
+        </div>
+        <div class="story-actions">
+          <button class="btn" id="btnStoryTts" type="button">Putar Narasi Suara</button>
+          <button class="btn" id="btnStoryTtsStop" type="button">Stop Narasi</button>
+          <button class="btn" id="btnStoryNarrationUpload" type="button">Unggah Audio Narasi</button>
+          <button class="btn" id="btnStoryNarrationRemove" type="button">Hapus Audio Narasi</button>
+        </div>
+        <input id="storyNarrationInput" type="file" accept="audio/*" hidden>
+        <p class="status" id="storyNarrationStatus" aria-live="polite">Belum ada audio narasi unggahan. Pratinjau bisa memakai suara perangkat.</p>
+      </div>
+
+      <div class="story-sub">
+        <h3>Ekspor &amp; bagikan</h3>
+        <p class="hint">Ekspor video memakai tombol <b>Buat &amp; Unduh Video</b> di bawah pratinjau, dengan skala/FPS pilihanmu, progres, dan tombol batal. Proyek Story Motion tersimpan otomatis di riwayat lokal (Fitur Lanjutan → Proyek).</p>
+        <div class="story-actions">
+          <button class="btn" id="btnStorySrt" type="button">Unduh Subtitle .srt</button>
+          <button class="btn" id="btnStoryCaption" type="button">Salin Caption + Hashtag</button>
+          <button class="btn" id="btnStoryCopyHtml" type="button">Salin Kode HTML Story</button>
+          <button class="btn" id="btnStoryDownloadHtml" type="button">Unduh HTML Story</button>
+        </div>
+        <div class="field">
+          <label for="storyCaption">Caption siap salin (bisa diedit)</label>
+          <textarea id="storyCaption" rows="4"></textarea>
+        </div>
+        <p class="status" id="storyStatus" aria-live="polite"></p>
+      </div>
+    </section>
+
 
     <div class="duration-step">
       <p class="step-label" id="durationLabel"><span class="num">5</span>Durasi</p>
@@ -693,7 +835,7 @@
   <button id="btnAdvanced" type="button" aria-expanded="false" aria-controls="advancedPanel">
     <span>
       <strong>Fitur Lanjutan</strong>
-      <span>Template, paste kode HTML, microstock, konverter file desain, riwayat proyek, bantuan, privasi, dan instal aplikasi.</span>
+      <span>Template, paste kode HTML, microstock, konverter file desain, riwayat proyek (termasuk Story Motion), bantuan, privasi, dan instal aplikasi.</span>
     </span>
     <span class="chev" aria-hidden="true">▾</span>
   </button>
@@ -1054,9 +1196,9 @@
       </button>
       <div class="acc-body help-copy" id="accHelp" hidden>
         <h3>Tentang aplikasi</h3>
-        <p>Editor Motion Graphics membantu membuat video animasi dari foto, template, kode HTML, dan aset microstock langsung dari browser. Versi aplikasi: 1.1.0.</p>
+        <p>Editor Motion Graphics membantu membuat video animasi dari foto, video cerita Story Motion, template, kode HTML, dan aset microstock langsung dari browser. Versi aplikasi: 1.2.0.</p>
         <h3>Privasi</h3>
-        <p>Foto, logo, musik, kode, dan file desain diproses lokal di perangkat ini. Aplikasi tidak mengunggah file tersebut ke server. Riwayat proyek disimpan di penyimpanan browser perangkat ini dan dapat dihapus dari menu Proyek.</p>
+        <p>Foto, logo, musik, naskah cerita, audio narasi, kode, dan file desain diproses lokal di perangkat ini. Aplikasi tidak mengunggah file tersebut ke server. Riwayat proyek disimpan di penyimpanan browser perangkat ini dan dapat dihapus dari menu Proyek.</p>
         <h3>Batas kemampuan</h3>
         <p>Ini motion graphics 2D, bukan AI generatif. Aplikasi menggerakkan kamera, cahaya, partikel, warna, teks, dan lapisan di atas foto; orang atau objek di dalam foto tidak bergerak realistis seperti video AI. Penerimaan aset microstock tidak dijamin oleh aplikasi.</p>
         <h3>Musik bawaan</h3>
@@ -1070,6 +1212,8 @@
           <li>Periksa pratinjau, lalu buat dan unduh video.</li>
         </ol>
         <h3>Pertanyaan umum</h3>
+        <details><summary>Bagaimana cara membuat video cerita Story Motion?</summary><p>Ketuk mode Story Motion di layar utama, tulis judul dan naskah, ketuk Bagi Jadi Adegan, lalu edit teks, kata kunci, durasi, latar/foto, dan efek tiap adegan. Subtitle dibuat otomatis dari narasi. Pratinjau memakai tombol Putar Cerita; ekspor memakai tombol Buat &amp; Unduh Video di bawah pratinjau.</p></details>
+        <details><summary>Apakah suara narasi ikut terekspor?</summary><p>Suara perangkat (text-to-speech) hanya untuk pratinjau dan di kebanyakan browser tidak bisa direkam ke file video. Unggah audio narasi rekamanmu agar ikut terekspor bersama musik latar, atau timpa audio narasi ke hasil ekspor di editor video lain. Subtitle .srt juga bisa diunduh terpisah.</p></details>
         <details><summary>Mengapa hasil saya WebM, bukan MP4?</summary><p>Format bergantung pada dukungan browser. Aplikasi memilih MP4 bila tersedia; bila tidak, WebM dipakai agar ekspor tetap berhasil. Coba Chrome atau Edge terbaru untuk peluang MP4 lebih besar.</p></details>
         <details><summary>Mengapa ekspor 4K atau 60 fps lama?</summary><p>Jumlah piksel dan frame sangat besar. Untuk HP, mulai dari 1080p dan 30 fps. Kualitas Rendah juga dapat mempercepat dan memperkecil file.</p></details>
         <details><summary>Apakah foto saya dikirim ke internet?</summary><p>Tidak untuk proses editor ini. Foto dibaca dan dirender lokal. Bila kamu membagikan hasil video atau file HTML, file itu tentu berpindah sesuai tujuan yang kamu pilih.</p></details>
@@ -1170,7 +1314,13 @@ var S = {
              logoSize:18 },
   fit: "cover",
   focusX: 50,
-  focusY: 50
+  focusY: 50,
+  story: {
+    title: "", script: "", scenes: [],
+    transition: "fade", subtitles: true, subtitleSize: 100,
+    keywords: true, voiceURI: "", rate: 1,
+    musicVolume: 35, narrationVolume: 100, narrationName: ""
+  }
 };
 if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   S.playing = false;
@@ -1203,6 +1353,14 @@ function mimeCandidates(kind, withAudio){
   return mimeCandidates("mp4", withAudio).concat(mimeCandidates("webm", withAudio));
 }
 function musicSelected(){ return S.music && S.music !== "none"; }
+function narrationSelected(){
+  return S.mode === "story" && typeof storyNarrationBuffer !== "undefined" &&
+    !!storyNarrationBuffer;
+}
+function audioSelected(){ return musicSelected() || narrationSelected(); }
+function effectiveDuration(){
+  return S.mode === "story" ? Math.max(1, storyTotal()) : S.duration;
+}
 function qualityFactor(){
   return S.quality === "low" ? 0.065 : S.quality === "high" ? 0.23 : 0.14;
 }
@@ -1211,17 +1369,18 @@ function estimatedBitrate(size, fps){
     Math.max(1800000, size.w * size.h * fps * qualityFactor())));
 }
 function estimatedFileSize(size, fps){
-  var bytes = estimatedBitrate(size, fps) * S.duration / 8;
-  if (musicSelected()) bytes += 128000 * S.duration / 8;
+  var dur = effectiveDuration();
+  var bytes = estimatedBitrate(size, fps) * dur / 8;
+  if (audioSelected()) bytes += 128000 * dur / 8;
   return bytes;
 }
 function pickMime(){
   if (typeof MediaRecorder === "undefined" || !MediaRecorder.isTypeSupported) return null;
   var want = $("selFileFormat") ? $("selFileFormat").value : "auto";
   var transparent = $("chkTransparent") && $("chkTransparent").checked &&
-                    S.mode !== "photo";
-  var list = transparent ? mimeCandidates("webm", musicSelected())
-                         : mimeCandidates(want, musicSelected());
+                    S.mode !== "photo" && S.mode !== "story";
+  var list = transparent ? mimeCandidates("webm", audioSelected())
+                         : mimeCandidates(want, audioSelected());
   for (var i = 0; i < list.length; i++) {
     try {
       if (MediaRecorder.isTypeSupported(list[i])) {
@@ -1233,7 +1392,7 @@ function pickMime(){
 }
 function browserSupports(kind){
   if (typeof MediaRecorder === "undefined" || !MediaRecorder.isTypeSupported) return false;
-  var list = mimeCandidates(kind, musicSelected());
+  var list = mimeCandidates(kind, audioSelected());
   for (var i = 0; i < list.length; i++) {
     try { if (MediaRecorder.isTypeSupported(list[i])) return true; } catch (err) {}
   }
@@ -1266,21 +1425,30 @@ function refreshResultInfo(){
   var picked = pickMime();
   var fpsNow = parseInt($("selFps").value, 10) || 30;
   var heavy = parseInt($("selScale").value, 10) >= 2160 || fpsNow >= 60;
+  var durNow = effectiveDuration();
+  var durText = (Math.round(durNow * 10) / 10).toString().replace(".", ",");
   $("resultInfo").innerHTML = "Hasil: <b>" + s.w + " × " + s.h + " piksel</b> • " +
-    S.duration + " detik • " + fpsNow + " fps • perkiraan <b>" +
+    durText + " detik • " + fpsNow + " fps • perkiraan <b>" +
     formatFileSize(estimatedFileSize(s, fpsNow)) + "</b>" +
+    (S.mode === "story" ? " • <b>Story Motion</b> " +
+      (S.story.scenes ? S.story.scenes.length : 0) + " adegan" : "") +
     (musicSelected() ? " • musik aktif" : "") +
+    (narrationSelected() ? " • narasi unggahan aktif" : "") +
     (picked ? " • file <b>" + picked.ext.toUpperCase() + "</b>"
             : " • <b>format file terpilih belum didukung browser ini</b>") +
     (heavy ? "<br><b>Perhatian:</b> 4K/60 fps berat untuk banyak HP. " +
-      "Bila ekspor gagal atau sangat lama, turunkan ke 1080p/30 fps." : "");
+      "Bila ekspor gagal atau sangat lama, turunkan ke 1080p/30 fps." : "") +
+    (S.mode === "story" && durNow > 60 &&
+     parseInt($("selScale").value, 10) >= 1440
+      ? "<br><b>Perhatian:</b> cerita panjang di skala besar lama diekspor. " +
+        "Untuk HP, 1080p/30 fps biasanya paling aman." : "");
   var sup = $("supportInfo");
   if (sup) {
     sup.textContent = "Dukungan browser ini: MP4 " +
       (browserSupports("mp4") ? "didukung" : "tidak didukung") + " • WebM " +
       (browserSupports("webm") ? "didukung" : "tidak didukung") +
       (picked ? ". Ekspor berikutnya: " + picked.ext.toUpperCase() + " " +
-        s.w + "×" + s.h + " • " + $("selFps").value + " fps • " + S.duration + " dtk."
+        s.w + "×" + s.h + " • " + $("selFps").value + " fps • " + durText + " dtk."
               : ". Pilih format Otomatis atau browser lain.");
   }
   var chips = document.querySelectorAll("#ratioChips .chip");
@@ -1397,7 +1565,8 @@ function parseCommand(text){
     bubbles:false, lightning:false, aurora:false, confetti:false,
     ripple:false, kaleidoscope:false, shake:false, dolly:false,
     orbit:false, diagonal:false, focusBlur:false, vignettePulse:false,
-    sparkle:false, meteors:false, fireflies:false, grain:false, fairyLights:false,
+    sparkle:false, meteors:false, fireflies:false, grain:false,
+    fairy:false,
     grade:"", speed:1, amp:1, dramatic:false, labels:[], recognized:false
   };
   /* --- Gerakan kamera --- */
@@ -1429,8 +1598,8 @@ function parseCommand(text){
   fx.bubbles = has("gelembung","bubble");
   fx.confetti = has("konfeti","confetti");
   fx.fireflies = has("kunang");
-  fx.fairyLights = has("fairy lights","fairy light","string lights","lampu gantung","lampu hias","lampu kecil berkelip","lampu natal","lentera","lilin");
-  if (fx.fairyLights && !has("bintang")) fx.stars = false;
+  fx.fairy = has("fairy lights","fairy light","lampu hias","lampu gantung",
+    "lampu natal","lampu berkelip","lentera","lilin","string lights");
   fx.sparkle = has("sparkle","kilau","berkilau","gemerlap","glitter");
   fx.meteors = has("meteor","bintang jatuh");
   fx.aurora = has("aurora","cahaya utara");
@@ -1517,7 +1686,7 @@ function parseCommand(text){
     fx.petals || fx.bubbles || fx.lightning || fx.aurora || fx.confetti ||
     fx.ripple || fx.kaleidoscope || fx.shake || fx.dolly || fx.orbit ||
     fx.diagonal || fx.focusBlur || fx.vignettePulse || fx.sparkle ||
-    fx.meteors || fx.fireflies || fx.grain || fx.fairyLights || !!fx.grade ||
+    fx.meteors || fx.fireflies || fx.grain || fx.fairy || !!fx.grade ||
     fx.dramatic || fx.speed !== 1 || fx.amp !== 1;
   if (!fx.recognized) { fx.zoomIn = true; fx.glow = true; fx.amp = 0.7; }
   /* --- Label efek aktif: semua yang benar-benar dirender --- */
@@ -1545,7 +1714,7 @@ function parseCommand(text){
   if (fx.bokeh) fx.labels.push("bokeh debu cahaya");
   if (fx.sparkle) fx.labels.push("kilau sparkle");
   if (fx.fireflies) fx.labels.push("kunang-kunang");
-  if (fx.fairyLights) fx.labels.push("fairy lights hangat");
+  if (fx.fairy) fx.labels.push("fairy lights berkelip");
   if (fx.petals) fx.labels.push("kelopak beterbangan");
   if (fx.leaves) fx.labels.push("daun beterbangan");
   if (fx.bubbles) fx.labels.push("gelembung naik");
@@ -1577,7 +1746,7 @@ function refreshEffects(){
   if (text && !effects.recognized) {
     $("effectStatus").innerHTML = "Perintah belum dikenali, memakai animasi bawaan. " +
       "Coba kata seperti: <b>sinematik, seperti mimpi, fantasi magis, romantis, " +
-      "horor, ceria, mewah emas, cyberpunk, retro film lama, bawah laut, " +
+      "horor, ceria, mewah emas, cyberpunk, retro film lama, bawah laut, fairy lights, " +
       "luar angkasa, hutan, senja, badai petir, kelopak beterbangan, " +
       "kunang-kunang, aurora, bokeh, sinar cahaya, gelembung, konfeti, " +
       "kamera berputar, guncangan, zoom dramatis, hujan, salju, lambat, cepat</b>.";
@@ -1920,7 +2089,7 @@ function applyPromptText(prompt, statusText){
   dispatchCommandEvents();
   try { refreshEffects(); } catch (err) {}
   markActiveChoice();
-  if (S.mode !== "photo") setMode("photo");
+  if (S.mode !== "photo" && S.mode !== "story") setMode("photo");
   else drawFrame();
 }
 function applyPromptChoice(idx){
@@ -2254,6 +2423,48 @@ function drawFeatherBand(c, src, dx, dy, dw, dh, w, h,
     c.globalAlpha = a;
     c.drawImage(src, 0, sy, srcW, sh, dx, iy0, dw, (iy1 - iy0) + 1);
   }
+  c.restore();
+}
+/* Fairy lights: untaian lampu hias melengkung yang berkelip hangat.
+   Dipakai mode foto (perintah fairy lights/lentera/lilin) dan Story Motion. */
+function drawFairyLights(c, w, h, t){
+  var minSide = Math.min(w, h);
+  var colors = ["255,205,110","255,170,90","255,225,160","255,190,120"];
+  var rows = [
+    { y:0.045, sag:0.075, n:13, ph:0 },
+    { y:0.115, sag:0.065, n:11, ph:1.7 },
+    { y:0.02,  sag:0.11,  n:15, ph:3.4 }
+  ];
+  c.save();
+  rows.forEach(function(row, ri){
+    var pts = [];
+    for (var i = 0; i <= row.n; i++) {
+      var fx2 = i / row.n;
+      var x = fx2 * w;
+      var y = h * row.y + Math.sin(fx2 * Math.PI) * h * row.sag +
+        Math.sin(t * 0.7 + row.ph + fx2 * 4) * minSide * 0.004;
+      pts.push({ x:x, y:y });
+    }
+    c.strokeStyle = "rgba(40,26,14,0.55)";
+    c.lineWidth = Math.max(1, minSide * 0.0022);
+    c.beginPath();
+    pts.forEach(function(pt, i2){
+      if (i2 === 0) c.moveTo(pt.x, pt.y); else c.lineTo(pt.x, pt.y);
+    });
+    c.stroke();
+    pts.forEach(function(pt, i2){
+      if (i2 === 0 || i2 === pts.length - 1) return;
+      var tw = 0.55 + 0.45 * Math.sin(t * 2.6 + row.ph + i2 * 1.93 + ri * 2.1);
+      var col = colors[(i2 + ri) % colors.length];
+      var r = minSide * (0.0075 + 0.0035 * tw);
+      c.fillStyle = "rgba(" + col + "," + (0.16 * tw).toFixed(3) + ")";
+      c.beginPath(); c.arc(pt.x, pt.y + r * 1.6, r * 4.2, 0, Math.PI * 2); c.fill();
+      c.fillStyle = "rgba(" + col + "," + (0.35 + 0.6 * tw).toFixed(3) + ")";
+      c.beginPath(); c.arc(pt.x, pt.y + r * 1.6, r, 0, Math.PI * 2); c.fill();
+      c.fillStyle = "rgba(255,250,235," + (0.5 + 0.5 * tw).toFixed(3) + ")";
+      c.beginPath(); c.arc(pt.x, pt.y + r * 1.6, r * 0.42, 0, Math.PI * 2); c.fill();
+    });
+  });
   c.restore();
 }
 function drawPhotoScene(c, w, h, t){
@@ -2681,46 +2892,6 @@ function drawPhotoScene(c, w, h, t){
     c.beginPath();
     c.arc(x, y, (1.1 + it.r*1.6)*minSide/540, 0, Math.PI*2); c.fill();
   }
-  /* Fairy lights: dua untaian lampu gantung hangat yang melengkung,
-     berkelip bergantian (tidak serentak) dengan glow emas lembut. */
-  if (fx.fairyLights) {
-    c.save();
-    try { c.globalCompositeOperation = "screen"; } catch (err) {}
-    for (var strand = 0; strand < 2; strand++) {
-      var topY = h * (0.04 + strand * 0.13);
-      var sag = h * (0.075 + strand * 0.02);
-      var bulbs = 13;
-      c.strokeStyle = "rgba(60,40,20,0.35)";
-      c.lineWidth = Math.max(1, minSide * 0.002);
-      c.beginPath();
-      for (var sx = 0; sx <= 40; sx++) {
-        var fxr = sx / 40;
-        var sy = topY + Math.sin(fxr * Math.PI) * sag +
-          Math.sin(p * Math.PI * 2 + strand * 1.7) * minSide * 0.004;
-        if (sx === 0) c.moveTo(fxr * w, sy); else c.lineTo(fxr * w, sy);
-      }
-      c.stroke();
-      for (var b = 0; b < bulbs; b++) {
-        var bxr = (b + 0.5) / bulbs;
-        var bx2 = bxr * w;
-        var by2 = topY + Math.sin(bxr * Math.PI) * sag +
-          Math.sin(p * Math.PI * 2 + strand * 1.7) * minSide * 0.004 +
-          minSide * 0.012;
-        var tw = 0.45 + 0.55 * (0.5 + 0.5 *
-          Math.sin(p * Math.PI * 6 + b * 1.93 + strand * 2.4));
-        var br = minSide * (0.008 + 0.004 * tw);
-        var bg = c.createRadialGradient(bx2, by2, 0, bx2, by2, br * 4.2);
-        bg.addColorStop(0, "rgba(255,214,140," + (0.85 * tw).toFixed(3) + ")");
-        bg.addColorStop(0.35, "rgba(255,170,70," + (0.38 * tw).toFixed(3) + ")");
-        bg.addColorStop(1, "rgba(255,150,50,0)");
-        c.fillStyle = bg;
-        c.beginPath(); c.arc(bx2, by2, br * 4.2, 0, Math.PI * 2); c.fill();
-        c.fillStyle = "rgba(255,240,205," + (0.55 + 0.45 * tw).toFixed(3) + ")";
-        c.beginPath(); c.arc(bx2, by2, br, 0, Math.PI * 2); c.fill();
-      }
-    }
-    c.restore();
-  }
   /* Kilau sparkle: bintang empat sudut berkelip. */
   if (fx.sparkle) for (i = 0; i < F.sparkles.length; i++) {
     it = F.sparkles[i];
@@ -2788,6 +2959,7 @@ function drawPhotoScene(c, w, h, t){
   vg.addColorStop(1, "rgba(0,0,0," +
     clamp((fx.dramatic ? 0.52 : 0.3) + vgPulse, 0.12, 0.72).toFixed(3) + ")");
   c.fillStyle = vg; c.fillRect(0, 0, w, h);
+  if (fx.fairy) drawFairyLights(c, w, h, t);
   drawOverlay(c, w, h, t);
 }
 
@@ -3212,7 +3384,8 @@ function drawMicroScene(c, w, h, t, transparent){
 
 function renderScene(c, w, h, t, transparent){
   if (transparent) c.clearRect(0, 0, w, h);
-  if (S.mode === "template") drawTemplateScene(c, w, h, t, transparent);
+  if (S.mode === "story") drawStoryScene(c, w, h, t);
+  else if (S.mode === "template") drawTemplateScene(c, w, h, t, transparent);
   else if (S.mode === "micro") {
     drawMicroScene(c, w, h, t, transparent);
     drawOverlay(c, w, h, t);
@@ -3227,12 +3400,25 @@ function drawFrame(){
 /* ---------- Mode & navigasi ---------- */
 var MODE_LABELS = {
   photo: "Foto + Perintah", template: "Template Editor",
-  micro: "Microstock", paste: "Paste Kode HTML"
+  micro: "Microstock", paste: "Paste Kode HTML", story: "Story Motion"
 };
 function setMode(mode, detail){
+  var previousMode = S.mode;
   S.mode = mode;
   $("modeLabel").textContent = MODE_LABELS[mode] + (detail ? " — " + detail : "");
   $("btnBackPhoto").hidden = mode === "photo";
+  document.body.classList.toggle("story-mode", mode === "story");
+  if ($("storyPanel")) $("storyPanel").hidden = mode !== "story";
+  document.querySelectorAll("[data-app-mode]").forEach(function(btn){
+    var active = btn.getAttribute("data-app-mode") === mode ||
+      (btn.getAttribute("data-app-mode") === "photo" && mode !== "story");
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+  if (previousMode === "story" && mode !== "story" &&
+      typeof stopStoryAudioPreview === "function") stopStoryAudioPreview();
+  if (mode === "story" && typeof syncStoryUI === "function") syncStoryUI();
+  S.time = Math.min(S.time, Math.max(0, effectiveDuration() - 0.001));
   var isPaste = mode === "paste";
   pasteFrame.hidden = !isPaste;
   canvas.hidden = isPaste;
@@ -3267,6 +3453,17 @@ safe("navigasi", function(){
     });
   });
   on($("btnBackPhoto"), "click", function(){ setMode("photo"); });
+  document.querySelectorAll("[data-app-mode]").forEach(function(btn){
+    on(btn, "click", function(){
+      var target = btn.getAttribute("data-app-mode");
+      if (target === "story") {
+        setMode("story");
+        $("storyPanel").scrollIntoView({ behavior:"smooth", block:"start" });
+      } else {
+        setMode("photo");
+      }
+    });
+  });
 });
 
 /* ---------- Foto / gambar ---------- */
@@ -3447,13 +3644,17 @@ function syncDuration(value, source){
   $("pasteDurationOut").textContent = S.duration + " dtk";
   $("scrubber").max = S.duration * 100;
   $("pasteScrubber").max = S.duration * 100;
-  if ($("mainScrubber")) $("mainScrubber").max = S.duration * 100;
+  if ($("mainScrubber") && S.mode !== "story") {
+    $("mainScrubber").max = S.duration * 100;
+  }
   document.querySelectorAll(".duration-btn[data-duration]").forEach(function(btn){
     var active = parseInt(btn.getAttribute("data-duration"), 10) === S.duration;
     btn.classList.toggle("active", active);
     btn.setAttribute("aria-pressed", active ? "true" : "false");
   });
-  S.time = Math.min(S.time, S.duration - 0.001);
+  if (S.mode !== "story") {
+    S.time = Math.min(S.time, S.duration - 0.001);
+  }
   refreshResultInfo();
   refreshPrompt();
   drawFrame();
@@ -3485,7 +3686,7 @@ safe("kontrol utama", function(){
         "kecuali kamu ganti foto atau menekan Buat Ulang Prompt Otomatis.");
     }
     refreshEffects();
-    if (S.mode !== "photo") setMode("photo");
+    if (S.mode !== "photo" && S.mode !== "story") setMode("photo");
     else drawFrame();
   });
   on($("btnPlay"), "click", function(){
@@ -4092,8 +4293,10 @@ var musicPreviewCtx = null, musicPreviewHandle = null, musicPreviewTimer = null;
 function musicSettings(){
   return {
     track: S.music,
-    duration: S.duration,
-    volume: ($("musicVolume") ? parseInt($("musicVolume").value, 10) : 70) / 100,
+    duration: effectiveDuration(),
+    volume: S.mode === "story"
+      ? clamp((S.story.musicVolume === undefined ? 35 : S.story.musicVolume) / 100, 0, 1)
+      : ($("musicVolume") ? parseInt($("musicVolume").value, 10) : 70) / 100,
     fade: $("musicFade") ? parseFloat($("musicFade").value) : 1,
     buffer: S.music === "upload" ? S.musicBuffer : null
   };
@@ -4201,8 +4404,10 @@ safe("musik", function(){
       musicPreviewHandle = scheduleMusic(musicPreviewCtx,
         musicPreviewCtx.destination, settings);
       this.textContent = "Stop Musik";
-      setMusicStatus("Memutar pratinjau musik selama " + S.duration + " detik…");
-      musicPreviewTimer = setTimeout(stopMusicPreview, S.duration * 1000 + 250);
+      setMusicStatus("Memutar pratinjau musik selama " +
+        Math.round(effectiveDuration()) + " detik…");
+      musicPreviewTimer = setTimeout(stopMusicPreview,
+        effectiveDuration() * 1000 + 250);
     } catch (err) {
       stopMusicPreview();
       setMusicStatus("Pratinjau musik gagal dimulai di browser ini.", "err");
@@ -4448,6 +4653,9 @@ safe("kontrol rilis", function(){
   });
   on($("btnRestartMain"), "click", function(){
     S.time = 0; drawFrame();
+    if (S.mode === "story" && typeof stopStoryAudioPreview === "function") {
+      stopStoryAudioPreview();
+    }
     if (S.mode === "paste") requestPasteRender(0, false);
   });
   on($("mainScrubber"), "input", function(){
@@ -4564,7 +4772,7 @@ function buildGeneratedHtml(){
   var configJson = JSON.stringify(config, null, 2).replace(/</g, "\\u003c");
   var engine = [frac, clamp, mulberry32, makeField, parseCommand,
     wrapLines, roundRect, softBlob, drawPlaceholder, drawOverlay,
-    blurredPhotoSource, drawFeatherBand, drawPhotoScene]
+    blurredPhotoSource, drawFeatherBand, drawFairyLights, drawPhotoScene]
     .map(function(fn){ return fn.toString(); }).join("\n\n");
   var musicEngine = "var MUSIC_TRACKS = " +
     JSON.stringify(MUSIC_TRACKS).replace(/</g, "\\u003c") + ";\n" +
@@ -4990,6 +5198,1810 @@ safe("generator kode html", function(){
   });
 });
 
+/* ================= Story Motion =================
+   Mode video cerita: naskah Bahasa Indonesia dibagi menjadi adegan,
+   tiap adegan memakai foto pengguna atau latar prosedural bawaan
+   (malam, kota, alam, laut, senja, horor, fantasi) dengan efek motion
+   yang sama seperti mode foto, subtitle otomatis, kata kunci besar,
+   progress bar, dan transisi. Narasi pratinjau memakai speechSynthesis
+   perangkat (tanpa API berbayar); audio narasi unggahan ikut terekspor,
+   suara TTS umumnya tidak bisa direkam browser ke file video. */
+var storyImages = {};
+var storyNarrationBuffer = null;
+var storyNarrationUrl = "";
+var storyAudioEl = null;
+var storyMusicCtx = null, storyMusicHandle = null, storyMusicTimer = null;
+var storyTtsActive = false, storyTtsIndex = -1;
+var storyPhotoTargetId = "";
+var storyCaptionEdited = false;
+var STORY_BGS = [
+  ["malam","Malam — bulan & bintang"],
+  ["kota","Kota — gedung & lampu"],
+  ["alam","Alam — gunung & hutan"],
+  ["laut","Laut — ombak & mercusuar"],
+  ["senja","Senja — matahari terbenam"],
+  ["horor","Horor — kabut & pohon mati"],
+  ["fantasi","Fantasi — aurora & istana"],
+  ["photo","Foto saya untuk adegan ini"]
+];
+var STORY_EFFECTS = [
+  ["Sinematik","sinematik, parallax kedalaman, vignette berdenyut, zoom pelan"],
+  ["Malam Berbintang","bintang berkelip, cahaya bulan berdenyut, awan bergerak perlahan, zoom pelan"],
+  ["Senja Romantis","romantis senja, kelopak bunga beterbangan, bokeh lembut, warna hangat, zoom pelan"],
+  ["Horor Kabut","horor, kabut berlapis, petir sesekali, vignette berdenyut, guncangan kamera halus"],
+  ["Fantasi Magis","fantasi magis, kunang-kunang beterbangan, kilau sparkle, aurora bergelombang, zoom pelan"],
+  ["Fairy Lights Hangat","fairy lights hangat berkelip, bokeh emas, cahaya lentera berdenyut, warna hangat, zoom pelan"],
+  ["Hujan Dramatis","hujan deras, awan bergerak, kabut berlapis, guncangan kamera halus, zoom dramatis"],
+  ["Bawah Laut","bawah laut, gelembung naik, ripple gelombang air, sinar cahaya dari atas, warna dingin"],
+  ["Ceria Konfeti","ceria, konfeti berjatuhan, bokeh warna-warni, cahaya lembut, zoom pelan"],
+  ["Zoom Dramatis","zoom dramatis, sinar cahaya, vignette berdenyut, parallax kedalaman"]
+];
+function storyId(){
+  return "sc" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+function storyTotal(){
+  var scenes = (S.story && S.story.scenes) || [];
+  var total = 0;
+  scenes.forEach(function(sc){ total += clamp(Number(sc.duration) || 5, 1, 30); });
+  return total || 8;
+}
+function storyStarts(){
+  var starts = [], acc = 0;
+  ((S.story && S.story.scenes) || []).forEach(function(sc){
+    starts.push(acc);
+    acc += clamp(Number(sc.duration) || 5, 1, 30);
+  });
+  return starts;
+}
+function storySceneAt(t){
+  var scenes = (S.story && S.story.scenes) || [];
+  if (!scenes.length) return null;
+  var starts = storyStarts();
+  var total = storyTotal();
+  var tt = ((t % total) + total) % total;
+  for (var i = scenes.length - 1; i >= 0; i--) {
+    if (tt >= starts[i]) {
+      return { index:i, scene:scenes[i], start:starts[i],
+               local:tt - starts[i],
+               duration:clamp(Number(scenes[i].duration) || 5, 1, 30) };
+    }
+  }
+  return { index:0, scene:scenes[0], start:0, local:tt,
+           duration:clamp(Number(scenes[0].duration) || 5, 1, 30) };
+}
+function storyWords(text){
+  return String(text || "").trim().split(/\s+/).filter(Boolean);
+}
+function storyEstimateDuration(text){
+  return Math.round(clamp(storyWords(text).length / 2.3, 3, 12) * 2) / 2;
+}
+var STORY_STOPWORDS = ("yang dan di ke dari itu ini dengan untuk tidak ada " +
+  "adalah pada akan sudah juga karena saat ketika lalu kemudian tetapi namun " +
+  "ia dia mereka kami kita aku kamu seorang sebuah para sangat lebih hanya " +
+  "bisa dapat telah masih dalam atas bawah antara tentang seperti menjadi " +
+  "punya oleh bagi sejak hingga sampai sebelum sesudah setiap semua orang").split(" ");
+function storyInferKeyword(text){
+  var quoted = String(text || "").match(/["“]([^"”]{2,40})["”]/);
+  if (quoted) return quoted[1].trim().toUpperCase();
+  var words = String(text || "").replace(/[^A-Za-zÀ-ÿ0-9\s-]/g, " ")
+    .split(/\s+/).filter(Boolean);
+  var best = "", bestScore = -1;
+  words.forEach(function(word, idx){
+    var lower = word.toLowerCase();
+    if (STORY_STOPWORDS.indexOf(lower) >= 0) return;
+    var score = word.length;
+    if (/^[A-ZÀ-Þ]/.test(word) && idx > 0) score += 6;
+    if (/\d/.test(word)) score += 5;
+    if (score > bestScore) { bestScore = score; best = word; }
+  });
+  return (best || "CERITA").toUpperCase();
+}
+function storyInferBg(text){
+  var t = " " + String(text || "").toLowerCase() + " ";
+  function has(){
+    for (var i = 0; i < arguments.length; i++) {
+      if (t.indexOf(arguments[i]) >= 0) return true;
+    }
+    return false;
+  }
+  if (has("hantu","horor","seram","menakutkan","kuburan","makam","gelap gulita","bayangan hitam")) return "horor";
+  if (has("laut","pantai","kapal","perahu","ombak","mercusuar","dermaga","nelayan","samudra","pulau")) return "laut";
+  if (has("senja","matahari terbenam","sunset","jingga","sore hari")) return "senja";
+  if (has("kota","gedung","jalan raya","lampu kota","kantor","kereta","stasiun","pasar")) return "kota";
+  if (has("peri","ajaib","kerajaan","istana","naga","sihir","fantasi","putri","pangeran")) return "fantasi";
+  if (has("hutan","gunung","pohon","desa","sawah","sungai","danau","taman","bunga","alam")) return "alam";
+  if (has("malam","bulan","bintang","tengah malam","tidur","mimpi")) return "malam";
+  return "malam";
+}
+function storyDefaultEffect(bg){
+  var map = {
+    malam:"bintang berkelip, cahaya bulan berdenyut, awan bergerak perlahan, zoom pelan",
+    kota:"sinematik, bokeh debu cahaya, parallax kedalaman, geser kanan perlahan",
+    alam:"sinar cahaya dari atas, daun beterbangan, kabut berlapis, zoom pelan",
+    laut:"ombak, ripple gelombang air, sinar cahaya, warna dingin, zoom pelan",
+    senja:"romantis senja, kelopak bunga beterbangan, bokeh lembut, warna hangat, zoom pelan",
+    horor:"horor, kabut berlapis, petir sesekali, vignette berdenyut, guncangan kamera halus",
+    fantasi:"fantasi magis, kunang-kunang beterbangan, kilau sparkle, aurora bergelombang, zoom pelan",
+    photo:"sinematik, parallax kedalaman, cahaya lembut, zoom pelan"
+  };
+  return map[bg] || map.malam;
+}
+function makeStoryScene(text){
+  var clean = String(text || "").trim();
+  var bg = storyInferBg(clean);
+  return {
+    id: storyId(), text: clean,
+    keyword: storyInferKeyword(clean),
+    duration: storyEstimateDuration(clean),
+    bg: bg, effect: storyDefaultEffect(bg),
+    photoDataUrl: "", photoName: ""
+  };
+}
+function splitStoryScript(script){
+  var text = String(script || "").trim();
+  if (!text) return [];
+  var paragraphs = text.split(/\n\s*\n/).map(function(x){ return x.trim(); })
+    .filter(Boolean);
+  var parts = [];
+  paragraphs.forEach(function(par){
+    var sentences = par.replace(/\s+/g, " ")
+      .match(/[^.!?…]+[.!?…]+["”']?|[^.!?…]+$/g) || [par];
+    sentences = sentences.map(function(x){ return x.trim(); }).filter(Boolean);
+    if (par.length <= 190 || sentences.length <= 1) {
+      parts.push(par.replace(/\s+/g, " "));
+      return;
+    }
+    var buf = "";
+    sentences.forEach(function(sent){
+      if (buf && (buf + " " + sent).length > 170) {
+        parts.push(buf); buf = sent;
+      } else {
+        buf = buf ? buf + " " + sent : sent;
+      }
+    });
+    if (buf) parts.push(buf);
+  });
+  /* Gabungkan potongan sangat pendek dengan tetangganya. */
+  var merged = [];
+  parts.forEach(function(part){
+    if (merged.length && storyWords(part).length < 5 &&
+        storyWords(merged[merged.length - 1]).length < 26) {
+      merged[merged.length - 1] += " " + part;
+    } else merged.push(part);
+  });
+  return merged.slice(0, 40).map(makeStoryScene);
+}
+var STORY_EXAMPLE = {
+  title: "Penjaga Mercusuar yang Mematikan Lampunya",
+  scenes: [
+    ["Di ujung dermaga yang sepi, Raka menjaga mercusuar tua sendirian. Setiap malam ia menyalakan lampu besar agar kapal-kapal pulang dengan selamat.", "LAMPU TERAKHIR", "laut"],
+    ["Warga desa menganggap Raka aneh. Ia jarang bicara, dan selalu menolak ketika mercusuar itu hendak diganti lampu otomatis.", "DIANGGAP ANEH", "kota"],
+    ["Suatu malam badai datang lebih cepat dari perkiraan. Ombak menghantam karang, dan satu kapal nelayan kehilangan arah di tengah gelap.", "BADAI DATANG", "laut"],
+    ["Raka memutar lampu mercusuar mengikuti pola lama yang diajarkan ayahnya: tiga kilatan pendek, lalu satu kilatan panjang.", "TIGA KILATAN", "malam"],
+    ["Kapten kapal mengenali pola itu. Dulu, pola yang sama pernah menyelamatkan ayahnya dari karang yang sama.", "POLA LAMA", "laut"],
+    ["Kapal itu berbelok tepat sebelum menghantam karang. Di dermaga, warga yang menunggu akhirnya memahami alasan Raka bertahan.", "SELAMAT", "senja"],
+    ["Pagi harinya, Raka mematikan lampu untuk terakhir kali. Bukan karena menyerah, tetapi karena tugasnya sudah selesai.", "TUGAS SELESAI", "senja"],
+    ["Mercusuar itu kini menjadi museum kecil. Dan di pintunya tertulis: cahaya yang dijaga dengan setia tidak pernah benar-benar padam.", "TIDAK PERNAH PADAM", "fantasi"]
+  ]
+};
+function loadStoryExample(announce){
+  S.story.title = STORY_EXAMPLE.title;
+  S.story.scenes = STORY_EXAMPLE.scenes.map(function(cfg){
+    var sc = makeStoryScene(cfg[0]);
+    sc.keyword = cfg[1];
+    sc.bg = cfg[2];
+    sc.effect = storyDefaultEffect(cfg[2]);
+    return sc;
+  });
+  S.story.script = S.story.scenes.map(function(sc){ return sc.text; }).join("\n\n");
+  storyCaptionEdited = false;
+  S.time = 0;
+  syncStoryUI(true);
+  drawFrame();
+  if (announce) {
+    setStoryStatus("Contoh cerita siap: " + S.story.scenes.length +
+      " adegan, total " + Math.round(storyTotal()) +
+      " detik. Ketuk Putar Cerita untuk pratinjau, atau edit adegannya.", "ok");
+  }
+}
+function setStoryStatus(msg, cls){
+  var el = $("storyStatus");
+  if (!el) return;
+  el.textContent = msg;
+  el.className = "status" + (cls ? " " + cls : "");
+}
+function fmtClock(sec){
+  sec = Math.max(0, Math.round(sec));
+  var m = Math.floor(sec / 60), s2 = sec % 60;
+  return m + ":" + String(s2).padStart(2, "0");
+}
+function ensureStoryImages(){
+  (S.story.scenes || []).forEach(function(sc){
+    if (sc.photoDataUrl && !storyImages[sc.id]) {
+      var img = new Image();
+      img.onload = function(){ drawFrame(); };
+      img.src = sc.photoDataUrl;
+      storyImages[sc.id] = img;
+    }
+  });
+}
+function storyCaptionText(){
+  var title = (S.story.title || "Cerita Motion").trim();
+  var first = S.story.scenes && S.story.scenes[0]
+    ? S.story.scenes[0].text : "";
+  var hook = first.length > 140 ? first.slice(0, 137).trim() + "…" : first;
+  var tags = ["#StoryMotion","#CeritaPendek","#MotionGraphics","#GerakFoto",
+    "#VideoCerita","#Shorts","#Reels","#TikTokIndonesia"];
+  var bgs = {};
+  (S.story.scenes || []).forEach(function(sc){ bgs[sc.bg] = true; });
+  if (bgs.laut) tags.push("#Laut","#Mercusuar");
+  if (bgs.horor) tags.push("#CeritaHoror");
+  if (bgs.fantasi) tags.push("#Fantasi");
+  if (bgs.senja) tags.push("#Senja");
+  return title + "\n\n" + hook +
+    "\n\nTonton sampai akhir, ada pesan di adegan terakhir.\n\n" +
+    tags.join(" ");
+}
+function syncStoryUI(renderScenes){
+  if (!$("storyPanel")) return;
+  if (document.activeElement !== $("storyTitle")) {
+    $("storyTitle").value = S.story.title || "";
+  }
+  if (document.activeElement !== $("storyScript")) {
+    $("storyScript").value = S.story.script || "";
+  }
+  $("storyTransition").value = S.story.transition || "fade";
+  $("storySubtitles").checked = S.story.subtitles !== false;
+  $("storyKeywords").checked = S.story.keywords !== false;
+  $("storySubtitleSize").value = S.story.subtitleSize || 100;
+  $("storySubtitleSizeOut").textContent = (S.story.subtitleSize || 100) + "%";
+  $("storyRate").value = S.story.rate || 1;
+  $("storyRateOut").textContent =
+    String(S.story.rate || 1).replace(".", ",") + "×";
+  $("storyMusicVolume").value =
+    S.story.musicVolume === undefined ? 35 : S.story.musicVolume;
+  $("storyMusicVolumeOut").textContent = $("storyMusicVolume").value + "%";
+  $("storyNarrationVolume").value =
+    S.story.narrationVolume === undefined ? 100 : S.story.narrationVolume;
+  $("storyNarrationVolumeOut").textContent =
+    $("storyNarrationVolume").value + "%";
+  var total = storyTotal();
+  $("storySummary").textContent = (S.story.scenes || []).length +
+    " adegan • total " + fmtClock(total) + " (" + Math.round(total) +
+    " detik) • subtitle otomatis • " +
+    (storyNarrationBuffer ? "narasi unggahan siap terekspor"
+      : "narasi suara perangkat untuk pratinjau");
+  if ($("mainScrubber") && S.mode === "story") {
+    $("mainScrubber").max = Math.round(total * 100);
+  }
+  if (!storyCaptionEdited && document.activeElement !== $("storyCaption")) {
+    $("storyCaption").value = storyCaptionText();
+  }
+  ensureStoryImages();
+  if (renderScenes) renderStoryEditor();
+  refreshResultInfo();
+}
+function storySceneOptions(selected){
+  return STORY_BGS.map(function(cfg){
+    return '<option value="' + cfg[0] + '"' +
+      (cfg[0] === selected ? " selected" : "") + ">" +
+      escapeHtmlText(cfg[1]) + "</option>";
+  }).join("");
+}
+function storyEffectOptions(current){
+  var opts = STORY_EFFECTS.map(function(cfg){
+    return '<option value="' + escapeHtmlText(cfg[1]) + '"' +
+      (cfg[1] === current ? " selected" : "") + ">" +
+      escapeHtmlText(cfg[0]) + "</option>";
+  }).join("");
+  return '<option value="">Pilih preset efek…</option>' + opts;
+}
+function renderStoryEditor(){
+  var box = $("storyScenes");
+  if (!box) return;
+  var starts = storyStarts();
+  box.innerHTML = "";
+  (S.story.scenes || []).forEach(function(sc, idx){
+    var card = document.createElement("article");
+    card.className = "scene-card";
+    card.setAttribute("data-scene-card", sc.id);
+    var end = starts[idx] + clamp(Number(sc.duration) || 5, 1, 30);
+    card.innerHTML =
+      '<div class="scene-head"><strong>Adegan ' + (idx + 1) + "</strong>" +
+      "<span>" + fmtClock(starts[idx]) + "–" + fmtClock(end) + "</span>" +
+      '<span class="spacer"></span>' +
+      (sc.photoDataUrl
+        ? '<img class="scene-thumb" alt="" src="' + sc.photoDataUrl + '">'
+        : "") +
+      "</div>" +
+      '<div class="field"><label>Narasi / subtitle</label>' +
+      '<textarea rows="3" aria-label="Narasi adegan ' + (idx + 1) + '" data-scene-field="text" data-scene-id="' + sc.id +
+      '">' + escapeHtmlText(sc.text) + "</textarea></div>" +
+      '<div class="scene-grid">' +
+      '<div class="field"><label>Kata kunci besar</label>' +
+      '<input type="text" maxlength="42" aria-label="Kata kunci adegan ' + (idx + 1) + '" data-scene-field="keyword" data-scene-id="' +
+      sc.id + '" value="' + escapeHtmlText(sc.keyword || "") + '"></div>' +
+      '<div class="field"><label>Durasi (detik)</label>' +
+      '<input type="number" min="2" max="20" step="0.5" aria-label="Durasi adegan ' + (idx + 1) + ' dalam detik" data-scene-field="duration" data-scene-id="' +
+      sc.id + '" value="' + (Number(sc.duration) || 5) + '"></div>' +
+      '<div class="field"><label>Latar adegan</label>' +
+      '<select aria-label="Latar adegan ' + (idx + 1) + '" data-scene-field="bg" data-scene-id="' + sc.id + '">' +
+      storySceneOptions(sc.bg) + "</select></div>" +
+      '<div class="field"><label>Preset efek motion</label>' +
+      '<select aria-label="Preset efek adegan ' + (idx + 1) + '" data-scene-action-select="effectPreset" data-scene-id="' + sc.id +
+      '">' + storyEffectOptions(sc.effect) + "</select></div>" +
+      "</div>" +
+      '<div class="field"><label>Perintah efek (bisa diedit bebas)</label>' +
+      '<input type="text" aria-label="Perintah efek adegan ' + (idx + 1) + '" data-scene-field="effect" data-scene-id="' + sc.id +
+      '" value="' + escapeHtmlText(sc.effect || "") + '"></div>' +
+      '<div class="scene-btns">' +
+      '<button class="btn small" type="button" data-scene-action="preview" data-scene-id="' + sc.id + '">Pratinjau</button>' +
+      '<button class="btn small" type="button" data-scene-action="photo" data-scene-id="' + sc.id + '">' +
+      (sc.photoDataUrl ? "Ganti Foto" : "Foto Adegan") + "</button>" +
+      (sc.photoDataUrl
+        ? '<button class="btn small" type="button" data-scene-action="removePhoto" data-scene-id="' + sc.id + '">Hapus Foto</button>'
+        : "") +
+      '<button class="btn small" type="button" data-scene-action="up" data-scene-id="' + sc.id + '" aria-label="Pindah adegan ke atas">↑ Naik</button>' +
+      '<button class="btn small" type="button" data-scene-action="down" data-scene-id="' + sc.id + '" aria-label="Pindah adegan ke bawah">↓ Turun</button>' +
+      '<button class="btn small" type="button" data-scene-action="duplicate" data-scene-id="' + sc.id + '">Duplikat</button>' +
+      '<button class="btn small danger" type="button" data-scene-action="delete" data-scene-id="' + sc.id + '">Hapus</button>' +
+      "</div>";
+    box.appendChild(card);
+  });
+  if (!(S.story.scenes || []).length) {
+    box.innerHTML = '<p class="status">Belum ada adegan. Tulis naskah lalu ketuk Bagi Jadi Adegan, atau pakai contoh Penjaga Mercusuar.</p>';
+  }
+}
+function findStoryScene(id){
+  var scenes = S.story.scenes || [];
+  for (var i = 0; i < scenes.length; i++) {
+    if (scenes[i].id === id) return { scene:scenes[i], index:i };
+  }
+  return null;
+}
+function storyChanged(structural){
+  S.story.script = (S.story.scenes || [])
+    .map(function(sc){ return sc.text; }).join("\n\n");
+  if (document.activeElement !== $("storyScript")) {
+    $("storyScript").value = S.story.script;
+  }
+  storyCaptionEdited = false;
+  syncStoryUI(!!structural);
+  drawFrame();
+  if (typeof markProjectDirty === "function") markProjectDirty();
+}
+
+/* ---------- Renderer Story Motion ---------- */
+function storyChunks(text){
+  var words = storyWords(text);
+  var chunks = [];
+  for (var i = 0; i < words.length; i += 7) {
+    chunks.push(words.slice(i, i + 7));
+  }
+  return chunks.length ? chunks : [[]];
+}
+function drawStoryEffects(c, w, h, fx, p, t){
+  var minSide = Math.min(w, h), i, it, x, y, a;
+  if (fx.stars) for (i = 0; i < F.stars.length; i++) {
+    it = F.stars[i];
+    a = 0.35 + 0.65 * Math.abs(Math.sin(t * 1.4 + it.ph));
+    c.fillStyle = "rgba(255,252,230," + (a * 0.9).toFixed(3) + ")";
+    c.beginPath();
+    c.arc(it.x * w, it.y * h * 0.62, Math.max(1, it.r * minSide * 0.004), 0, Math.PI * 2);
+    c.fill();
+  }
+  if (fx.aurora) for (var ab = 0; ab < 3; ab++) {
+    c.save();
+    c.globalAlpha = 0.16;
+    c.fillStyle = ["#34d399","#22d3ee","#a78bfa"][ab];
+    c.beginPath();
+    c.moveTo(0, h * (0.12 + ab * 0.07));
+    for (var ax = 0; ax <= 10; ax++) {
+      c.lineTo(ax / 10 * w,
+        h * (0.12 + ab * 0.07) + Math.sin(ax * 1.1 + t * 0.7 + ab) * h * 0.035);
+    }
+    c.lineTo(w, 0); c.lineTo(0, 0); c.closePath(); c.fill();
+    c.restore();
+  }
+  if (fx.rays) {
+    c.save();
+    c.globalAlpha = 0.10 + 0.04 * Math.sin(t * 0.8);
+    c.fillStyle = "#ffe9b0";
+    for (i = 0; i < 4; i++) {
+      var rx = w * (0.18 + i * 0.22) + Math.sin(t * 0.4 + i) * w * 0.02;
+      c.beginPath();
+      c.moveTo(rx, 0); c.lineTo(rx + w * 0.07, 0);
+      c.lineTo(rx + w * 0.22, h); c.lineTo(rx + w * 0.02, h);
+      c.closePath(); c.fill();
+    }
+    c.restore();
+  }
+  if (fx.fog) for (i = 0; i < 7; i++) {
+    x = (frac(i * 0.23 + p * (0.05 + i * 0.012) * (i % 2 ? 1 : -1) + 1) * 1.4 - 0.2) * w;
+    softBlob(c, x, h * (0.58 + (i % 3) * 0.13), w * 0.42, h * 0.07,
+      "rgba(210,225,240,0.16)");
+  }
+  if (fx.smoke) for (i = 0; i < F.smoke.length; i++) {
+    it = F.smoke[i];
+    var rise = frac(it.y + p * 0.7 * it.s);
+    softBlob(c, it.x * w + Math.sin(t + it.ph) * w * 0.02,
+      h * (1 - rise * 0.75), minSide * (0.05 + rise * 0.1),
+      minSide * (0.04 + rise * 0.07), "rgba(235,240,250,0.13)");
+  }
+  if (fx.rain) {
+    c.strokeStyle = "rgba(180,215,255,0.55)";
+    c.lineWidth = Math.max(1, minSide * 0.0025);
+    c.beginPath();
+    for (i = 0; i < F.rain.length; i++) {
+      it = F.rain[i];
+      var len = minSide * 0.05;
+      x = it.x * w; y = frac(it.y + p * 2.6 * it.s) * (h + len) - len;
+      c.moveTo(x, y); c.lineTo(x - len * 0.18, y + len);
+    }
+    c.stroke();
+  }
+  if (fx.snow) for (i = 0; i < F.snow.length; i++) {
+    it = F.snow[i];
+    x = (it.x + Math.sin(t * 0.8 + it.ph) * 0.02) * w;
+    y = frac(it.y + p * 0.35 * it.s) * h;
+    c.fillStyle = "rgba(255,255,255,0.85)";
+    c.beginPath(); c.arc(x, y, 1 + it.r * minSide * 0.006, 0, Math.PI * 2); c.fill();
+  }
+  var fallFields = [
+    [fx.petals, F.petals, "rgba(249,168,212,0.9)", 0.26],
+    [fx.leaves, F.leaves, "rgba(120,200,110,0.9)", 0.3],
+    [fx.confetti, F.confetti, null, 0.45]
+  ];
+  fallFields.forEach(function(cfg){
+    if (!cfg[0]) return;
+    var field = cfg[1];
+    for (var j = 0; j < field.length; j++) {
+      var jt = field[j];
+      var jx = (jt.x + Math.sin(t * 1.1 + jt.ph) * 0.03) * w;
+      var jy = frac(jt.y + p * cfg[3] * jt.s) * h * 1.1 - h * 0.05;
+      c.save();
+      c.translate(jx, jy);
+      c.rotate(t * 1.6 + jt.ph);
+      c.fillStyle = cfg[2] ||
+        ["#f472b6","#facc15","#22d3ee","#a78bfa","#34d399"][j % 5];
+      var sz = minSide * (0.008 + jt.r * 0.012);
+      c.fillRect(-sz, -sz * 0.45, sz * 2, sz * 0.9);
+      c.restore();
+    }
+  });
+  if (fx.bubbles) for (i = 0; i < F.bubbles.length; i++) {
+    it = F.bubbles[i];
+    var riseB = frac(it.y + p * 0.4 * it.s);
+    c.strokeStyle = "rgba(190,235,255,0.75)";
+    c.lineWidth = Math.max(1, minSide * 0.002);
+    c.beginPath();
+    c.arc(it.x * w + Math.sin(t * 1.3 + it.ph) * w * 0.012,
+      h * (1 - riseB), minSide * (0.008 + it.r * 0.02), 0, Math.PI * 2);
+    c.stroke();
+  }
+  if (fx.bokeh) for (i = 0; i < F.bokeh.length; i++) {
+    it = F.bokeh[i];
+    y = frac(it.y - p * 0.1 * it.s + 1) * h;
+    softBlob(c, it.x * w, y, minSide * (0.03 + it.r * 0.07),
+      minSide * (0.03 + it.r * 0.07), "rgba(255,220,160,0.20)");
+  }
+  if (fx.fireflies) for (i = 0; i < F.fireflies.length; i++) {
+    it = F.fireflies[i];
+    a = 0.3 + 0.7 * Math.abs(Math.sin(t * 1.8 + it.ph));
+    x = (it.x + Math.sin(t * 0.5 + it.ph) * 0.04) * w;
+    y = (it.y + Math.cos(t * 0.4 + it.ph) * 0.03) * h;
+    softBlob(c, x, y, minSide * 0.035, minSide * 0.035,
+      "rgba(190,255,140," + (0.35 * a).toFixed(3) + ")");
+    c.fillStyle = "rgba(230,255,190," + a.toFixed(3) + ")";
+    c.beginPath(); c.arc(x, y, Math.max(1.2, minSide * 0.004), 0, Math.PI * 2); c.fill();
+  }
+  if (fx.sparkle) for (i = 0; i < F.sparkles.length; i++) {
+    it = F.sparkles[i];
+    a = Math.pow(Math.abs(Math.sin(t * 1.6 + it.ph)), 3);
+    if (a < 0.1) continue;
+    var ss = minSide * (0.01 + it.r * 0.018) * (0.5 + a);
+    c.save(); c.translate(it.x * w, it.y * h); c.rotate(it.ph + t * 0.4);
+    c.fillStyle = "rgba(255,230,160," + (a * 0.95).toFixed(3) + ")";
+    c.beginPath();
+    c.moveTo(0, -ss); c.quadraticCurveTo(0, 0, ss, 0);
+    c.quadraticCurveTo(0, 0, 0, ss); c.quadraticCurveTo(0, 0, -ss, 0);
+    c.quadraticCurveTo(0, 0, 0, -ss);
+    c.fill(); c.restore();
+  }
+  if (fx.lightning && frac(t * 0.23) < 0.045) {
+    c.fillStyle = "rgba(220,235,255,0.28)";
+    c.fillRect(0, 0, w, h);
+  }
+  if (fx.fairy) drawFairyLights(c, w, h, t);
+}
+function drawStoryBackground(c, w, h, scene, local, idx){
+  var bg = scene.bg || "malam";
+  var dur = clamp(Number(scene.duration) || 5, 1, 30);
+  var p = clamp(local / dur, 0, 1);
+  var minSide = Math.min(w, h);
+  var palettes = {
+    malam:["#0b1238","#26336f","#0a1024"],
+    kota:["#1b2340","#4a2c5a","#141021"],
+    alam:["#7dd3fc","#38b26a","#14532d"],
+    laut:["#0e2a52","#155e7a","#06283d"],
+    senja:["#3b1d5a","#c2410c","#7c2d12"],
+    horor:["#111827","#1f2a24","#050807"],
+    fantasi:["#1e1b4b","#5b21b6","#170f33"]
+  };
+  var pal = palettes[bg] || palettes.malam;
+  var zoom = 1.04 + 0.055 * p;
+  var panX = (idx % 2 ? -1 : 1) * (p - 0.5) * w * 0.025;
+  c.save();
+  c.translate(w / 2 + panX, h / 2);
+  c.scale(zoom, zoom);
+  c.translate(-w / 2, -h / 2);
+  var g = c.createLinearGradient(0, -h * 0.08, 0, h * 1.08);
+  g.addColorStop(0, pal[0]); g.addColorStop(0.58, pal[1]); g.addColorStop(1, pal[2]);
+  c.fillStyle = g;
+  c.fillRect(-w * 0.1, -h * 0.1, w * 1.2, h * 1.2);
+  var rng = mulberry32(1000 + idx * 977 + bg.length * 131);
+  var i, x, y;
+  if (bg === "malam" || bg === "horor" || bg === "fantasi" || bg === "laut") {
+    for (i = 0; i < 130; i++) {
+      var sx = rng() * w, sy = rng() * h * 0.55;
+      var tw = 0.35 + 0.65 * Math.abs(Math.sin(local * 1.3 + i * 1.7));
+      c.fillStyle = "rgba(255,252,230," + (tw * 0.85).toFixed(3) + ")";
+      c.beginPath(); c.arc(sx, sy, Math.max(1, rng() * minSide * 0.004), 0, Math.PI * 2); c.fill();
+    }
+  }
+  if (bg === "senja" || bg === "alam") {
+    var sunX = w * 0.72, sunY = bg === "senja" ? h * 0.52 : h * 0.2;
+    var sunR = minSide * (bg === "senja" ? 0.17 : 0.1);
+    softBlob(c, sunX, sunY, sunR * 3.4, sunR * 3.4, "rgba(255,190,90,0.55)");
+    c.fillStyle = bg === "senja" ? "#ffb35c" : "#fff3c4";
+    c.beginPath(); c.arc(sunX, sunY, sunR, 0, Math.PI * 2); c.fill();
+  } else {
+    var moonX = w * 0.74, moonY = h * 0.18, moonR = minSide * 0.085;
+    softBlob(c, moonX, moonY, moonR * 3.6, moonR * 3.6,
+      bg === "horor" ? "rgba(200,220,210,0.35)" : "rgba(210,230,255,0.5)");
+    c.fillStyle = bg === "horor" ? "#d8e2d8" : "#eef4ff";
+    c.beginPath(); c.arc(moonX, moonY, moonR, 0, Math.PI * 2); c.fill();
+    c.fillStyle = "rgba(150,170,205,0.45)";
+    c.beginPath(); c.arc(moonX - moonR * 0.3, moonY - moonR * 0.15, moonR * 0.18, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(moonX + moonR * 0.35, moonY + moonR * 0.3, moonR * 0.13, 0, Math.PI * 2); c.fill();
+  }
+  function hillLayer(baseY, amp, color, drift){
+    c.fillStyle = color;
+    c.beginPath();
+    c.moveTo(-w * 0.1, h * 1.1);
+    c.quadraticCurveTo(w * 0.25 + drift, baseY - amp, w * 0.55, baseY);
+    c.quadraticCurveTo(w * 0.82 - drift, baseY + amp * 0.5, w * 1.1, baseY - amp * 0.4);
+    c.lineTo(w * 1.1, h * 1.1);
+    c.closePath(); c.fill();
+  }
+  function pine(x2, baseY, size, color){
+    c.fillStyle = color;
+    c.fillRect(x2 - size * 0.05, baseY - size * 0.25, size * 0.1, size * 0.25);
+    for (var k = 0; k < 3; k++) {
+      var ww = size * (0.62 - k * 0.15), yy = baseY - size * (0.2 + k * 0.26);
+      c.beginPath();
+      c.moveTo(x2 - ww / 2, yy); c.lineTo(x2, yy - size * 0.42);
+      c.lineTo(x2 + ww / 2, yy); c.closePath(); c.fill();
+    }
+  }
+  var textAll = ((scene.text || "") + " " + (scene.keyword || "") + " " +
+    (S.story.title || "")).toLowerCase();
+  if (bg === "kota") {
+    for (var layer = 0; layer < 2; layer++) {
+      var bx = -w * 0.05;
+      var seedRng = mulberry32(500 + layer * 77 + idx * 31);
+      while (bx < w * 1.05) {
+        var bw = w * (0.09 + seedRng() * 0.1);
+        var bh = h * (layer === 0 ? 0.3 + seedRng() * 0.28
+                                  : 0.2 + seedRng() * 0.3);
+        var by = h * 0.92 - bh;
+        c.fillStyle = layer === 0 ? "rgba(16,20,38,0.85)" : "#0a0e1c";
+        c.fillRect(bx, by, bw, bh + h * 0.1);
+        var cols = Math.max(2, Math.floor(bw / (minSide * 0.045)));
+        var rowsN = Math.max(3, Math.floor(bh / (minSide * 0.06)));
+        for (var cx2 = 0; cx2 < cols; cx2++) {
+          for (var cy2 = 0; cy2 < rowsN; cy2++) {
+            if (seedRng() > 0.42) continue;
+            var lit = 0.55 + 0.45 * Math.sin(local * 0.9 + cx2 * 3 + cy2 * 7 + layer);
+            c.fillStyle = "rgba(255,205,110," + (0.35 + 0.55 * lit).toFixed(3) + ")";
+            c.fillRect(bx + bw * (0.12 + cx2 * 0.76 / cols),
+              by + bh * (0.08 + cy2 * 0.84 / rowsN),
+              minSide * 0.016, minSide * 0.022);
+          }
+        }
+        bx += bw + w * 0.012;
+      }
+    }
+    c.fillStyle = "#070a14"; c.fillRect(-w * 0.1, h * 0.92, w * 1.2, h * 0.18);
+    softBlob(c, w * 0.5, h * 0.94, w * 0.55, h * 0.06, "rgba(255,180,90,0.25)");
+  } else if (bg === "laut") {
+    hillLayer(h * 0.66, h * 0.05, "rgba(10,40,70,0.8)", Math.sin(local * 0.3) * w * 0.01);
+    var sea = c.createLinearGradient(0, h * 0.62, 0, h);
+    sea.addColorStop(0, "#14607f"); sea.addColorStop(1, "#04263a");
+    c.fillStyle = sea; c.fillRect(-w * 0.1, h * 0.64, w * 1.2, h * 0.46);
+    c.strokeStyle = "rgba(190,235,255,0.5)";
+    for (i = 0; i < 16; i++) {
+      y = h * (0.67 + i * 0.021);
+      c.lineWidth = Math.max(1, minSide * 0.0025);
+      c.beginPath();
+      for (x = -w * 0.05; x <= w * 1.05; x += w * 0.05) {
+        var wy = y + Math.sin(x / w * 9 + local * 1.6 + i) * minSide * 0.006;
+        if (x === -w * 0.05) c.moveTo(x, wy); else c.lineTo(x, wy);
+      }
+      c.stroke();
+    }
+    /* Perahu kecil berayun */
+    var boatX = w * (0.3 + 0.05 * Math.sin(local * 0.25));
+    var boatY = h * 0.74 + Math.sin(local * 1.4) * minSide * 0.008;
+    c.save(); c.translate(boatX, boatY);
+    c.rotate(Math.sin(local * 1.4) * 0.05);
+    c.fillStyle = "#0b1626";
+    c.beginPath();
+    c.moveTo(-minSide * 0.11, 0); c.lineTo(minSide * 0.11, 0);
+    c.lineTo(minSide * 0.07, minSide * 0.045); c.lineTo(-minSide * 0.07, minSide * 0.045);
+    c.closePath(); c.fill();
+    c.fillRect(-minSide * 0.004, -minSide * 0.16, minSide * 0.008, minSide * 0.16);
+    c.fillStyle = "rgba(240,246,255,0.92)";
+    c.beginPath();
+    c.moveTo(minSide * 0.012, -minSide * 0.155);
+    c.lineTo(minSide * 0.012, -minSide * 0.01);
+    c.lineTo(minSide * 0.095, -minSide * 0.01);
+    c.closePath(); c.fill();
+    c.restore();
+    if (textAll.indexOf("mercusuar") >= 0) {
+      var lx = w * 0.8, ly = h * 0.88, lh = h * 0.34, lw = minSide * 0.085;
+      c.fillStyle = "#0a1220";
+      c.beginPath();
+      c.moveTo(lx - lw * 1.5, ly); c.lineTo(lx + lw * 1.5, ly);
+      c.lineTo(lx + lw * 0.8, ly - lh * 0.12); c.lineTo(lx - lw * 0.8, ly - lh * 0.12);
+      c.closePath(); c.fill();
+      for (i = 0; i < 5; i++) {
+        c.fillStyle = i % 2 ? "#e8eef7" : "#c73e4e";
+        var segY = ly - lh * 0.12 - (i + 1) * lh * 0.15;
+        var segW = lw * (1 - i * 0.09);
+        c.fillRect(lx - segW / 2, segY, segW, lh * 0.15);
+      }
+      var lampY = ly - lh * 0.12 - 5 * lh * 0.15;
+      c.fillStyle = "#111827";
+      c.fillRect(lx - lw * 0.42, lampY - lh * 0.07, lw * 0.84, lh * 0.07);
+      c.beginPath();
+      c.moveTo(lx - lw * 0.55, lampY - lh * 0.07);
+      c.lineTo(lx, lampY - lh * 0.16);
+      c.lineTo(lx + lw * 0.55, lampY - lh * 0.07);
+      c.closePath(); c.fill();
+      var beamA = Math.sin(local * 0.55) * 0.5;
+      c.save();
+      c.translate(lx, lampY - lh * 0.035);
+      c.rotate(beamA);
+      var beam = c.createLinearGradient(0, 0, -w * 0.75, 0);
+      beam.addColorStop(0, "rgba(255,240,180,0.5)");
+      beam.addColorStop(1, "rgba(255,240,180,0)");
+      c.fillStyle = beam;
+      c.beginPath();
+      c.moveTo(0, 0); c.lineTo(-w * 0.75, -h * 0.07); c.lineTo(-w * 0.75, h * 0.07);
+      c.closePath(); c.fill();
+      c.restore();
+      softBlob(c, lx, lampY - lh * 0.035, minSide * 0.09, minSide * 0.09,
+        "rgba(255,240,180,0.8)");
+    }
+  } else if (bg === "fantasi") {
+    hillLayer(h * 0.78, h * 0.08, "rgba(46,16,101,0.85)", Math.sin(local * 0.3) * w * 0.012);
+    hillLayer(h * 0.9, h * 0.06, "#170f33", -Math.sin(local * 0.3) * w * 0.01);
+    /* Istana siluet */
+    var castleX = w * 0.5, castleY = h * 0.82, cs = minSide;
+    c.fillStyle = "#120a2a";
+    c.fillRect(castleX - cs * 0.16, castleY - cs * 0.22, cs * 0.32, cs * 0.22);
+    [[-0.19,0.34],[-0.02,0.44],[0.15,0.34]].forEach(function(tw2){
+      var tx = castleX + cs * tw2[0], th = cs * tw2[1];
+      c.fillRect(tx - cs * 0.045, castleY - th, cs * 0.09, th);
+      c.beginPath();
+      c.moveTo(tx - cs * 0.065, castleY - th);
+      c.lineTo(tx, castleY - th - cs * 0.11);
+      c.lineTo(tx + cs * 0.065, castleY - th);
+      c.closePath(); c.fill();
+      c.fillStyle = "rgba(255,215,130,0.95)";
+      c.fillRect(tx - cs * 0.012, castleY - th + cs * 0.05, cs * 0.024, cs * 0.04);
+      c.fillStyle = "#120a2a";
+    });
+    for (i = 0; i < 7; i++) {
+      pine(w * (0.06 + i * 0.15), h * 0.94, minSide * (0.14 + (i % 3) * 0.04), "#0d0722");
+    }
+  } else if (bg === "horor") {
+    hillLayer(h * 0.8, h * 0.07, "rgba(17,24,39,0.9)", 0);
+    hillLayer(h * 0.93, h * 0.05, "#050807", 0);
+    /* Rumah tua */
+    var hx = w * 0.62, hy = h * 0.86, hs = minSide;
+    c.fillStyle = "#0a0f0d";
+    c.fillRect(hx - hs * 0.17, hy - hs * 0.24, hs * 0.34, hs * 0.24);
+    c.beginPath();
+    c.moveTo(hx - hs * 0.21, hy - hs * 0.24);
+    c.lineTo(hx, hy - hs * 0.42);
+    c.lineTo(hx + hs * 0.21, hy - hs * 0.24);
+    c.closePath(); c.fill();
+    var flicker = (Math.sin(local * 7) > -0.7) ? 0.9 : 0.25;
+    c.fillStyle = "rgba(255,190,90," + flicker.toFixed(2) + ")";
+    c.fillRect(hx - hs * 0.1, hy - hs * 0.17, hs * 0.055, hs * 0.075);
+    c.fillStyle = "rgba(255,190,90,0.35)";
+    c.fillRect(hx + hs * 0.055, hy - hs * 0.17, hs * 0.055, hs * 0.075);
+    /* Pohon mati */
+    [0.16, 0.86].forEach(function(fx3, ti){
+      var tx2 = w * fx3, ty = h * 0.95, th2 = h * (0.34 + ti * 0.05);
+      c.strokeStyle = "#050807";
+      c.lineCap = "round";
+      c.lineWidth = minSide * 0.018;
+      c.beginPath(); c.moveTo(tx2, ty);
+      c.quadraticCurveTo(tx2 + minSide * 0.03, ty - th2 * 0.55,
+        tx2 - minSide * 0.02, ty - th2);
+      c.stroke();
+      c.lineWidth = minSide * 0.009;
+      for (var b = 0; b < 5; b++) {
+        var by2 = ty - th2 * (0.45 + b * 0.12);
+        var dir = b % 2 ? 1 : -1;
+        c.beginPath(); c.moveTo(tx2, by2);
+        c.quadraticCurveTo(tx2 + dir * minSide * 0.09, by2 - minSide * 0.05,
+          tx2 + dir * minSide * 0.15, by2 - minSide * 0.13);
+        c.stroke();
+      }
+    });
+  } else {
+    var farColor = bg === "alam" ? "rgba(21,101,52,0.75)"
+      : bg === "senja" ? "rgba(88,28,60,0.85)" : "rgba(22,35,77,0.9)";
+    var nearColor = bg === "alam" ? "#14532d"
+      : bg === "senja" ? "#431407" : "#0a142f";
+    hillLayer(h * 0.72, h * 0.11, farColor, Math.sin(local * 0.3) * w * 0.012);
+    hillLayer(h * 0.88, h * 0.07, nearColor, -Math.sin(local * 0.3) * w * 0.01);
+    for (i = 0; i < 9; i++) {
+      pine(w * (0.04 + i * 0.12), h * (0.93 + (i % 2) * 0.03),
+        minSide * (0.13 + (i % 3) * 0.05), nearColor);
+    }
+    if (bg === "senja") {
+      c.strokeStyle = "rgba(40,16,40,0.8)";
+      c.lineWidth = Math.max(1.5, minSide * 0.004);
+      for (i = 0; i < 5; i++) {
+        var birdX = frac(0.15 + i * 0.17 + local * 0.008) * w;
+        var birdY = h * (0.2 + (i % 3) * 0.05) + Math.sin(local * 2 + i) * minSide * 0.008;
+        var flap = Math.sin(local * 6 + i * 2) * minSide * 0.012;
+        c.beginPath();
+        c.moveTo(birdX - minSide * 0.03, birdY + flap);
+        c.quadraticCurveTo(birdX, birdY - minSide * 0.012, birdX + minSide * 0.03, birdY + flap);
+        c.stroke();
+      }
+    }
+  }
+  c.restore();
+  /* Grade lembut + vignette agar teks terbaca */
+  var vg = c.createRadialGradient(w / 2, h / 2, minSide * 0.4, w / 2, h / 2,
+    Math.max(w, h) * 0.8);
+  vg.addColorStop(0, "rgba(0,0,0,0)");
+  vg.addColorStop(1, "rgba(0,0,0,0.42)");
+  c.fillStyle = vg; c.fillRect(0, 0, w, h);
+}
+function drawStoryBase(c, w, h, scene, local, idx){
+  var fx = parseCommand(scene.effect || "");
+  var img = storyImages[scene.id];
+  if (scene.bg === "photo" && ((img && img.naturalWidth) || S.photo)) {
+    var savedPhoto = S.photo, savedDuration = S.duration;
+    var savedEffects = effects, savedOverlayText = S.overlay.text;
+    S.photo = (img && img.naturalWidth) ? img : S.photo;
+    S.duration = clamp(Number(scene.duration) || 5, 1, 30);
+    effects = fx;
+    S.overlay.text = "";
+    try { drawPhotoScene(c, w, h, local); }
+    finally {
+      S.photo = savedPhoto; S.duration = savedDuration;
+      effects = savedEffects; S.overlay.text = savedOverlayText;
+    }
+    var shade = c.createLinearGradient(0, h * 0.45, 0, h);
+    shade.addColorStop(0, "rgba(0,0,0,0)");
+    shade.addColorStop(1, "rgba(0,0,0,0.55)");
+    c.fillStyle = shade; c.fillRect(0, 0, w, h);
+    return;
+  }
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.globalAlpha = 1;
+  c.globalCompositeOperation = "source-over";
+  try { c.filter = "none"; } catch (err) {}
+  drawStoryBackground(c, w, h, scene.bg === "photo"
+    ? Object.assign({}, scene, { bg:"malam" }) : scene, local, idx);
+  var dur = clamp(Number(scene.duration) || 5, 1, 30);
+  drawStoryEffects(c, w, h, fx, clamp(local / dur, 0, 1), local + idx * 7.3);
+}
+function drawStoryText(c, w, h, info, t){
+  var scene = info.scene, local = info.local, dur = info.duration;
+  var minSide = Math.min(w, h);
+  var portrait = h >= w;
+  var fadeIn = clamp(local / 0.45, 0, 1);
+  var fadeOut = clamp((dur - local) / 0.35, 0, 1);
+  var alpha = Math.min(fadeIn, fadeOut);
+  c.save();
+  c.textAlign = "center";
+  c.textBaseline = "middle";
+  /* Judul pembuka di adegan pertama */
+  if (info.index === 0 && S.story.title && local < Math.min(3, dur)) {
+    var titleAlpha = clamp(local / 0.5, 0, 1) *
+      clamp((Math.min(3, dur) - local) / 0.5, 0, 1);
+    var titleSize = minSide * 0.075;
+    c.font = "900 " + titleSize + "px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
+    var titleLines = wrapLines(c, S.story.title, w * 0.84).slice(0, 3);
+    c.globalAlpha = titleAlpha;
+    titleLines.forEach(function(line, li){
+      var y = h * (portrait ? 0.16 : 0.2) + li * titleSize * 1.18;
+      c.lineWidth = Math.max(2, titleSize * 0.14);
+      c.strokeStyle = "rgba(0,0,0,0.75)";
+      c.lineJoin = "round";
+      c.strokeText(line, w / 2, y);
+      c.fillStyle = "#ffffff";
+      c.fillText(line, w / 2, y);
+    });
+    c.fillStyle = "#22d3ee";
+    var barW = minSide * 0.22 * clamp(local / 0.8, 0, 1);
+    roundRect(c, w / 2 - barW / 2,
+      h * (portrait ? 0.16 : 0.2) + titleLines.length * titleSize * 1.18,
+      barW, Math.max(3, minSide * 0.008), minSide * 0.004);
+    c.fill();
+  }
+  /* Kata kunci besar */
+  if (S.story.keywords !== false && scene.keyword) {
+    var kw = String(scene.keyword).trim().toUpperCase();
+    if (kw) {
+      var kwSize = minSide * 0.105;
+      c.font = "900 " + kwSize + "px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
+      while (c.measureText(kw).width > w * 0.86 && kwSize > minSide * 0.04) {
+        kwSize *= 0.92;
+        c.font = "900 " + kwSize + "px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
+      }
+      var pop = 1 - Math.pow(1 - clamp(local / 0.55, 0, 1), 3);
+      var kwY = h * (portrait ? 0.34 : 0.38) +
+        Math.sin(local * 1.4) * minSide * 0.006;
+      c.save();
+      c.translate(w / 2, kwY);
+      c.scale(0.82 + 0.18 * pop, 0.82 + 0.18 * pop);
+      c.globalAlpha = alpha;
+      c.lineWidth = Math.max(2, kwSize * 0.16);
+      c.strokeStyle = "rgba(0,0,0,0.8)";
+      c.lineJoin = "round";
+      c.strokeText(kw, 0, 0);
+      var kwGrad = c.createLinearGradient(0, -kwSize / 2, 0, kwSize / 2);
+      kwGrad.addColorStop(0, "#ffffff");
+      kwGrad.addColorStop(1, "#fde68a");
+      c.fillStyle = kwGrad;
+      c.fillText(kw, 0, 0);
+      c.fillStyle = "#22d3ee";
+      var kwBar = Math.min(w * 0.5, c.measureText(kw).width * 0.72) * pop;
+      roundRect(c, -kwBar / 2, kwSize * 0.62, kwBar,
+        Math.max(3, minSide * 0.009), minSide * 0.005);
+      c.fill();
+      c.restore();
+    }
+  }
+  /* Subtitle otomatis: potongan kata mengikuti waktu adegan */
+  if (S.story.subtitles !== false && scene.text) {
+    var chunks = storyChunks(scene.text);
+    var totalWords = Math.max(1, storyWords(scene.text).length);
+    var wordPos = clamp(local / dur, 0, 0.999) * totalWords;
+    var acc = 0, chunkText = chunks[chunks.length - 1].join(" ");
+    for (var i = 0; i < chunks.length; i++) {
+      if (wordPos < acc + chunks[i].length) {
+        chunkText = chunks[i].join(" ");
+        break;
+      }
+      acc += chunks[i].length;
+    }
+    var subSize = minSide * 0.046 *
+      clamp((S.story.subtitleSize || 100) / 100, 0.6, 1.6);
+    c.font = "800 " + subSize + "px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
+    var lines = wrapLines(c, chunkText, w * 0.84).slice(0, 3);
+    var lineH = subSize * 1.22;
+    var blockH = lines.length * lineH;
+    var cy = h * (portrait ? 0.845 : 0.86);
+    var maxLine = 0;
+    lines.forEach(function(line){
+      maxLine = Math.max(maxLine, c.measureText(line).width);
+    });
+    c.globalAlpha = Math.max(alpha, 0.001);
+    c.fillStyle = "rgba(3,7,18,0.62)";
+    roundRect(c, w / 2 - maxLine / 2 - subSize * 0.6,
+      cy - blockH / 2 - subSize * 0.45,
+      maxLine + subSize * 1.2, blockH + subSize * 0.9, subSize * 0.42);
+    c.fill();
+    lines.forEach(function(line, li){
+      var y = cy - blockH / 2 + lineH * (li + 0.5);
+      c.lineWidth = Math.max(2, subSize * 0.13);
+      c.strokeStyle = "rgba(0,0,0,0.85)";
+      c.lineJoin = "round";
+      c.strokeText(line, w / 2, y);
+      c.fillStyle = "#ffffff";
+      c.fillText(line, w / 2, y);
+    });
+  }
+  c.restore();
+  /* Progress bar + nomor adegan */
+  var total = storyTotal();
+  var prog = clamp(t / total, 0, 1);
+  c.save();
+  c.fillStyle = "rgba(255,255,255,0.22)";
+  c.fillRect(0, 0, w, Math.max(3, minSide * 0.009));
+  var pg = c.createLinearGradient(0, 0, w, 0);
+  pg.addColorStop(0, "#22d3ee"); pg.addColorStop(1, "#a78bfa");
+  c.fillStyle = pg;
+  c.fillRect(0, 0, w * prog, Math.max(3, minSide * 0.009));
+  var counter = (info.index + 1) + "/" + (S.story.scenes || []).length;
+  var cSize = minSide * 0.032;
+  c.font = "800 " + cSize + "px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
+  var cWidth = c.measureText(counter).width + cSize * 1.1;
+  c.fillStyle = "rgba(3,7,18,0.55)";
+  roundRect(c, w - cWidth - minSide * 0.035, minSide * 0.035,
+    cWidth, cSize * 1.7, cSize * 0.85);
+  c.fill();
+  c.fillStyle = "#ffffff";
+  c.textAlign = "center"; c.textBaseline = "middle";
+  c.fillText(counter, w - cWidth / 2 - minSide * 0.035,
+    minSide * 0.035 + cSize * 0.88);
+  c.restore();
+}
+function drawStoryScene(c, w, h, t){
+  var info = storySceneAt(t);
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.globalAlpha = 1;
+  c.globalCompositeOperation = "source-over";
+  c.shadowBlur = 0; c.shadowOffsetX = 0; c.shadowOffsetY = 0;
+  try { c.filter = "none"; } catch (err) {}
+  c.fillStyle = "#000"; c.fillRect(0, 0, w, h);
+  if (!info) {
+    drawPlaceholder(c, w, h, frac(t / 8));
+    return;
+  }
+  drawStoryBase(c, w, h, info.scene, info.local, info.index);
+  var transition = S.story.transition || "fade";
+  var remain = info.duration - info.local;
+  var scenes = S.story.scenes || [];
+  if (transition !== "none" && remain < 0.45 &&
+      info.index < scenes.length - 1) {
+    var next = scenes[info.index + 1];
+    var mixAmt = clamp(1 - remain / 0.45, 0, 1);
+    mixAmt = mixAmt * mixAmt * (3 - 2 * mixAmt);
+    c.save();
+    c.globalAlpha = mixAmt;
+    if (transition === "zoom") {
+      var zScale = 1.06 - 0.06 * mixAmt;
+      c.translate(w / 2, h / 2);
+      c.scale(zScale, zScale);
+      c.translate(-w / 2, -h / 2);
+    }
+    drawStoryBase(c, w, h, next, 0.45 - remain, info.index + 1);
+    c.restore();
+  }
+  drawStoryText(c, w, h, info, ((t % storyTotal()) + storyTotal()) % storyTotal());
+}
+
+/* ---------- Narasi: TTS perangkat & audio unggahan ---------- */
+function populateStoryVoices(){
+  var select = $("storyVoice");
+  if (!select || !window.speechSynthesis) return;
+  var voices = [];
+  try { voices = window.speechSynthesis.getVoices() || []; } catch (err) {}
+  var current = S.story.voiceURI || select.value || "";
+  select.innerHTML = '<option value="">Otomatis (Bahasa Indonesia bila ada)</option>';
+  voices.slice().sort(function(a, b){
+    var ai = /^id/i.test(a.lang) ? 0 : 1, bi = /^id/i.test(b.lang) ? 0 : 1;
+    return ai - bi || a.name.localeCompare(b.name);
+  }).forEach(function(voice){
+    var opt = document.createElement("option");
+    opt.value = voice.voiceURI;
+    opt.textContent = voice.name + " (" + voice.lang + ")" +
+      (/^id/i.test(voice.lang) ? " — Indonesia" : "");
+    select.appendChild(opt);
+  });
+  select.value = current;
+}
+function pickStoryVoice(){
+  if (!window.speechSynthesis) return null;
+  var voices = [];
+  try { voices = window.speechSynthesis.getVoices() || []; } catch (err) {}
+  if (S.story.voiceURI) {
+    for (var i = 0; i < voices.length; i++) {
+      if (voices[i].voiceURI === S.story.voiceURI) return voices[i];
+    }
+  }
+  for (var j = 0; j < voices.length; j++) {
+    if (/^id/i.test(voices[j].lang)) return voices[j];
+  }
+  return voices[0] || null;
+}
+function stopStoryTts(){
+  storyTtsActive = false;
+  storyTtsIndex = -1;
+  if (window.speechSynthesis) {
+    try { window.speechSynthesis.cancel(); } catch (err) {}
+  }
+}
+function speakStoryFrom(index){
+  if (!window.speechSynthesis ||
+      typeof SpeechSynthesisUtterance === "undefined") {
+    setStoryStatus("Browser ini belum mendukung suara narasi perangkat. " +
+      "Unggah audio narasi rekamanmu, atau coba Chrome/Edge/Safari terbaru.", "err");
+    return false;
+  }
+  var scenes = S.story.scenes || [];
+  if (!scenes.length) return false;
+  stopStoryTts();
+  storyTtsActive = true;
+  var starts = storyStarts();
+  function speakAt(i){
+    if (!storyTtsActive || i >= scenes.length) {
+      storyTtsActive = false;
+      storyTtsIndex = -1;
+      return;
+    }
+    storyTtsIndex = i;
+    S.time = starts[i] + 0.01;
+    S.playing = true;
+    refreshPlayBtn();
+    drawFrame();
+    var utter = new SpeechSynthesisUtterance(scenes[i].text);
+    utter.lang = "id-ID";
+    utter.rate = clamp(Number(S.story.rate) || 1, 0.6, 1.5);
+    var voice = pickStoryVoice();
+    if (voice) utter.voice = voice;
+    utter.onend = function(){ if (storyTtsActive) speakAt(i + 1); };
+    utter.onerror = function(){
+      if (storyTtsActive) speakAt(i + 1);
+    };
+    try { window.speechSynthesis.speak(utter); }
+    catch (err) { storyTtsActive = false; }
+  }
+  speakAt(clamp(index || 0, 0, scenes.length - 1));
+  return true;
+}
+function stopStoryMusicPreview(){
+  if (storyMusicTimer) clearTimeout(storyMusicTimer);
+  storyMusicTimer = null;
+  if (storyMusicHandle) storyMusicHandle.stop();
+  storyMusicHandle = null;
+  if (storyMusicCtx) {
+    var ctxToClose = storyMusicCtx;
+    storyMusicCtx = null;
+    if (ctxToClose.close) ctxToClose.close().catch(function(){});
+  }
+}
+function stopStoryAudioPreview(){
+  stopStoryTts();
+  stopStoryMusicPreview();
+  if (storyAudioEl && !storyAudioEl.paused) storyAudioEl.pause();
+  var btn = $("btnStoryPlay");
+  if (btn) btn.textContent = "Putar Cerita";
+}
+function startStoryMusicPreview(){
+  if (!musicSelected()) return;
+  if (S.music === "upload" && !S.musicBuffer) return;
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  try {
+    stopStoryMusicPreview();
+    storyMusicCtx = new AC();
+    if (storyMusicCtx.resume) storyMusicCtx.resume();
+    var settings = musicSettings();
+    settings.duration = Math.max(0.5, storyTotal() - S.time);
+    settings.startAt = storyMusicCtx.currentTime + 0.05;
+    storyMusicHandle = scheduleMusic(storyMusicCtx,
+      storyMusicCtx.destination, settings);
+    storyMusicTimer = setTimeout(stopStoryMusicPreview,
+      settings.duration * 1000 + 300);
+  } catch (err) { stopStoryMusicPreview(); }
+}
+function playStoryPreview(){
+  if (!(S.story.scenes || []).length) {
+    setStoryStatus("Buat adegan dulu: tulis naskah lalu ketuk Bagi Jadi Adegan, atau pakai contoh.", "err");
+    return;
+  }
+  var isPlayingAudio = storyTtsActive ||
+    (storyAudioEl && !storyAudioEl.paused) || !!storyMusicHandle;
+  if (S.playing && isPlayingAudio) {
+    S.playing = false;
+    refreshPlayBtn();
+    stopStoryAudioPreview();
+    return;
+  }
+  if (S.time >= storyTotal() - 0.05) S.time = 0;
+  S.playing = true;
+  refreshPlayBtn();
+  $("btnStoryPlay").textContent = "Jeda Cerita";
+  startStoryMusicPreview();
+  if (storyNarrationBuffer && storyAudioEl) {
+    try {
+      storyAudioEl.currentTime = Math.min(S.time,
+        Math.max(0, (storyAudioEl.duration || S.time) - 0.05));
+      storyAudioEl.volume = clamp(
+        (S.story.narrationVolume === undefined ? 100 : S.story.narrationVolume) / 100, 0, 1);
+      var played = storyAudioEl.play();
+      if (played && played.catch) played.catch(function(){});
+    } catch (err) {}
+    setStoryStatus("Memutar cerita dengan audio narasi unggahan dan musik latar.", "ok");
+  } else {
+    var info = storySceneAt(S.time);
+    var started = speakStoryFrom(info ? info.index : 0);
+    setStoryStatus(started
+      ? "Memutar cerita dengan suara perangkat. Ingat: suara ini untuk pratinjau dan umumnya tidak ikut terekspor; unggah audio narasi agar ikut ke file video."
+      : "Memutar pratinjau visual cerita.", started ? "ok" : "");
+  }
+  stage.scrollIntoView({ behavior:"smooth", block:"center" });
+}
+function storyPreviewTick(){
+  if (S.mode !== "story") return;
+  var btn = $("btnStoryPlay");
+  if (!S.playing) {
+    if (storyTtsActive || (storyAudioEl && !storyAudioEl.paused) ||
+        storyMusicHandle) {
+      stopStoryAudioPreview();
+    }
+    if (btn) btn.textContent = "Putar Cerita";
+    return;
+  }
+  if (storyAudioEl && !storyAudioEl.paused &&
+      isFinite(storyAudioEl.currentTime)) {
+    S.time = Math.min(storyAudioEl.currentTime, storyTotal() - 0.001);
+  }
+  if (btn && (storyTtsActive || storyMusicHandle ||
+      (storyAudioEl && !storyAudioEl.paused))) {
+    btn.textContent = "Jeda Cerita";
+  }
+}
+
+/* ---------- Ekspor teks: SRT, caption, HTML ---------- */
+function srtTime(sec){
+  sec = Math.max(0, sec);
+  var ms = Math.round((sec - Math.floor(sec)) * 1000);
+  var totalSec = Math.floor(sec);
+  if (ms === 1000) { ms = 0; totalSec++; }
+  var h = Math.floor(totalSec / 3600);
+  var m = Math.floor((totalSec % 3600) / 60);
+  var s2 = totalSec % 60;
+  function pad(n, l){ return String(n).padStart(l || 2, "0"); }
+  return pad(h) + ":" + pad(m) + ":" + pad(s2) + "," + pad(ms, 3);
+}
+function buildStorySrt(){
+  var starts = storyStarts();
+  var cues = [], n = 1;
+  (S.story.scenes || []).forEach(function(sc, idx){
+    var dur = clamp(Number(sc.duration) || 5, 1, 30);
+    var chunks = storyChunks(sc.text);
+    var totalWords = Math.max(1, storyWords(sc.text).length);
+    var acc = 0;
+    chunks.forEach(function(chunk){
+      var cueStart = starts[idx] + dur * acc / totalWords;
+      acc += chunk.length;
+      var cueEnd = starts[idx] + dur * acc / totalWords;
+      cues.push(n++ + "\n" + srtTime(cueStart) + " --> " + srtTime(cueEnd) +
+        "\n" + chunk.join(" "));
+    });
+  });
+  return cues.join("\n\n") + "\n";
+}
+function downloadTextFile(text, filename, type){
+  var blob = new Blob([text], { type:type || "text/plain;charset=utf-8" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+}
+function storySlug(){
+  return String(S.story.title || "story-motion").toLowerCase()
+    .normalize("NFKD").replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "").slice(0, 48) || "story-motion";
+}
+/* Player mandiri untuk file HTML Story: fungsi ini tidak dijalankan di
+   aplikasi, hanya disematkan sebagai teks ke file hasil generator. */
+function storyStandalonePlayer(){
+  var data = window.STORY_DATA;
+  var canvas = document.getElementById("scene");
+  var ctx = canvas.getContext("2d");
+  var btnPlay = document.getElementById("btnPlay");
+  var btnVoice = document.getElementById("btnVoice");
+  var btnRecord = document.getElementById("btnRecord");
+  var scrub = document.getElementById("scrub");
+  var label = document.getElementById("timeLabel");
+  var status = document.getElementById("status");
+  var images = {};
+  data.scenes.forEach(function(sc){
+    if (sc.photo) {
+      var img = new Image();
+      img.src = sc.photo;
+      images[sc.id] = img;
+    }
+  });
+  var total = data.scenes.reduce(function(a, sc){ return a + sc.duration; }, 0);
+  var starts = [], acc = 0;
+  data.scenes.forEach(function(sc){ starts.push(acc); acc += sc.duration; });
+  var time = 0, playing = true, last = null;
+  function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+  function sceneAt(t){
+    var tt = ((t % total) + total) % total;
+    for (var i = data.scenes.length - 1; i >= 0; i--) {
+      if (tt >= starts[i]) {
+        return { index:i, scene:data.scenes[i], local:tt - starts[i] };
+      }
+    }
+    return { index:0, scene:data.scenes[0], local:tt };
+  }
+  function wrap(text, maxWidth){
+    var words = String(text).split(/\s+/).filter(Boolean);
+    var lines = [], line = "";
+    words.forEach(function(word){
+      if (!line || ctx.measureText(line + " " + word).width <= maxWidth) {
+        line = line ? line + " " + word : word;
+      } else { lines.push(line); line = word; }
+    });
+    if (line) lines.push(line);
+    return lines;
+  }
+  function roundRect(x, y, w, h, r){
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  var palettes = {
+    malam:["#0b1238","#26336f","#0a1024"], kota:["#1b2340","#4a2c5a","#141021"],
+    alam:["#7dd3fc","#38b26a","#14532d"], laut:["#0e2a52","#155e7a","#06283d"],
+    senja:["#3b1d5a","#c2410c","#7c2d12"], horor:["#111827","#1f2a24","#050807"],
+    fantasi:["#1e1b4b","#5b21b6","#170f33"], photo:["#0b1238","#26336f","#0a1024"]
+  };
+  function drawBase(info, w, h){
+    var sc = info.scene, p = clamp(info.local / sc.duration, 0, 1);
+    var img = images[sc.id];
+    if (sc.bg === "photo" && img && img.naturalWidth) {
+      var scale = Math.max(w / img.naturalWidth, h / img.naturalHeight) *
+        (1.04 + 0.07 * p);
+      var dw = img.naturalWidth * scale, dh = img.naturalHeight * scale;
+      ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+    } else {
+      var pal = palettes[sc.bg] || palettes.malam;
+      var g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, pal[0]); g.addColorStop(0.58, pal[1]); g.addColorStop(1, pal[2]);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "rgba(238,244,255,0.95)";
+      ctx.beginPath();
+      ctx.arc(w * 0.74, h * 0.18, Math.min(w, h) * 0.08, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "rgba(5,10,24,0.88)";
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      ctx.quadraticCurveTo(w * 0.3, h * 0.7, w * 0.6, h * 0.82);
+      ctx.quadraticCurveTo(w * 0.85, h * 0.9, w, h * 0.84);
+      ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
+      for (var i = 0; i < 40; i++) {
+        var fx = ((i * 137.5) % 100) / 100 * w;
+        var fy = ((i * 89.3) % 55) / 100 * h;
+        var tw = 0.35 + 0.65 * Math.abs(Math.sin(info.local * 1.5 + i));
+        ctx.fillStyle = "rgba(255,240,190," + (tw * 0.9).toFixed(3) + ")";
+        ctx.beginPath();
+        ctx.arc(fx, fy + Math.sin(info.local + i) * 4, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    var shade = ctx.createLinearGradient(0, h * 0.45, 0, h);
+    shade.addColorStop(0, "rgba(0,0,0,0)");
+    shade.addColorStop(1, "rgba(0,0,0,0.55)");
+    ctx.fillStyle = shade; ctx.fillRect(0, 0, w, h);
+  }
+  function draw(t){
+    var w = canvas.width, h = canvas.height, minSide = Math.min(w, h);
+    var info = sceneAt(t), sc = info.scene;
+    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, w, h);
+    drawBase(info, w, h);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    if (info.index === 0 && data.title && info.local < 3) {
+      ctx.font = "900 " + minSide * 0.075 + "px system-ui,sans-serif";
+      wrap(data.title, w * 0.84).slice(0, 3).forEach(function(line, li){
+        var y = h * 0.16 + li * minSide * 0.09;
+        ctx.lineWidth = 6; ctx.strokeStyle = "rgba(0,0,0,0.75)";
+        ctx.lineJoin = "round"; ctx.strokeText(line, w / 2, y);
+        ctx.fillStyle = "#fff"; ctx.fillText(line, w / 2, y);
+      });
+    }
+    if (sc.keyword) {
+      var kwSize = minSide * 0.1;
+      ctx.font = "900 " + kwSize + "px system-ui,sans-serif";
+      while (ctx.measureText(sc.keyword).width > w * 0.86 && kwSize > 18) {
+        kwSize *= 0.92;
+        ctx.font = "900 " + kwSize + "px system-ui,sans-serif";
+      }
+      ctx.lineWidth = Math.max(2, kwSize * 0.16);
+      ctx.strokeStyle = "rgba(0,0,0,0.8)"; ctx.lineJoin = "round";
+      ctx.strokeText(sc.keyword, w / 2, h * 0.36);
+      ctx.fillStyle = "#fde68a";
+      ctx.fillText(sc.keyword, w / 2, h * 0.36);
+    }
+    var words = String(sc.text).split(/\s+/).filter(Boolean);
+    var chunks = [];
+    for (var i = 0; i < words.length; i += 7) chunks.push(words.slice(i, i + 7));
+    var pos = clamp(info.local / sc.duration, 0, 0.999) * words.length;
+    var acc2 = 0, chunk = chunks[chunks.length - 1].join(" ");
+    for (var j = 0; j < chunks.length; j++) {
+      if (pos < acc2 + chunks[j].length) { chunk = chunks[j].join(" "); break; }
+      acc2 += chunks[j].length;
+    }
+    var subSize = minSide * 0.046;
+    ctx.font = "800 " + subSize + "px system-ui,sans-serif";
+    var lines = wrap(chunk, w * 0.84).slice(0, 3);
+    var lineH = subSize * 1.22, blockH = lines.length * lineH;
+    var maxLine = 0;
+    lines.forEach(function(line){
+      maxLine = Math.max(maxLine, ctx.measureText(line).width);
+    });
+    ctx.fillStyle = "rgba(3,7,18,0.62)";
+    roundRect(w / 2 - maxLine / 2 - subSize * 0.6,
+      h * 0.845 - blockH / 2 - subSize * 0.45,
+      maxLine + subSize * 1.2, blockH + subSize * 0.9, subSize * 0.42);
+    ctx.fill();
+    lines.forEach(function(line, li){
+      var y = h * 0.845 - blockH / 2 + lineH * (li + 0.5);
+      ctx.lineWidth = Math.max(2, subSize * 0.13);
+      ctx.strokeStyle = "rgba(0,0,0,0.85)"; ctx.lineJoin = "round";
+      ctx.strokeText(line, w / 2, y);
+      ctx.fillStyle = "#fff"; ctx.fillText(line, w / 2, y);
+    });
+    ctx.fillStyle = "rgba(255,255,255,0.22)";
+    ctx.fillRect(0, 0, w, Math.max(3, minSide * 0.009));
+    ctx.fillStyle = "#22d3ee";
+    ctx.fillRect(0, 0, w * clamp(t / total, 0, 1), Math.max(3, minSide * 0.009));
+  }
+  function loop(stamp){
+    requestAnimationFrame(loop);
+    if (last === null) last = stamp;
+    var dt = Math.min(0.1, (stamp - last) / 1000);
+    last = stamp;
+    if (playing) time = (time + dt) % total;
+    draw(time);
+    label.textContent = time.toFixed(1).replace(".", ",") + " / " +
+      Math.round(total) + " dtk";
+    if (document.activeElement !== scrub) scrub.value = Math.round(time * 100);
+  }
+  btnPlay.addEventListener("click", function(){
+    playing = !playing;
+    btnPlay.textContent = playing ? "Jeda" : "Putar";
+  });
+  scrub.addEventListener("input", function(){
+    time = Number(scrub.value) / 100;
+    draw(time);
+  });
+  btnVoice.addEventListener("click", function(){
+    if (!window.speechSynthesis) {
+      status.textContent = "Browser ini belum mendukung suara narasi perangkat.";
+      return;
+    }
+    window.speechSynthesis.cancel();
+    playing = true; btnPlay.textContent = "Jeda";
+    data.scenes.forEach(function(sc, idx){
+      var utter = new SpeechSynthesisUtterance(sc.text);
+      utter.lang = "id-ID";
+      utter.onstart = function(){ time = starts[idx] + 0.01; };
+      window.speechSynthesis.speak(utter);
+    });
+    status.textContent = "Memutar narasi suara perangkat (pratinjau).";
+  });
+  btnRecord.addEventListener("click", function(){
+    if (!canvas.captureStream || typeof MediaRecorder === "undefined") {
+      status.textContent = "Browser ini belum mendukung perekaman canvas.";
+      return;
+    }
+    var stream = canvas.captureStream(30);
+    var chunks = [];
+    var recorder = new MediaRecorder(stream);
+    recorder.ondataavailable = function(e){ if (e.data.size) chunks.push(e.data); };
+    recorder.onstop = function(){
+      var blob = new Blob(chunks, { type:recorder.mimeType || "video/webm" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "story-motion.webm";
+      a.textContent = "Unduh WebM";
+      a.className = "btn";
+      document.getElementById("controls").appendChild(a);
+      status.textContent = "Rekaman selesai. Ketuk Unduh WebM.";
+    };
+    time = 0; playing = true; btnPlay.textContent = "Jeda";
+    recorder.start(250);
+    status.textContent = "Merekam " + Math.round(total) + " detik…";
+    setTimeout(function(){ recorder.stop(); }, total * 1000 + 150);
+  });
+  scrub.max = Math.round(total * 100);
+  requestAnimationFrame(loop);
+}
+function buildStoryHtml(){
+  var size = outputSize();
+  var data = {
+    title: S.story.title || "Story Motion",
+    scenes: (S.story.scenes || []).map(function(sc){
+      return {
+        id: sc.id, text: sc.text, keyword: sc.keyword || "",
+        duration: clamp(Number(sc.duration) || 5, 1, 30),
+        bg: sc.bg || "malam", effect: sc.effect || "",
+        photo: sc.bg === "photo" ? (sc.photoDataUrl || "") : ""
+      };
+    })
+  };
+  var lines = [
+    "<!doctype html>",
+    "<!-- Story Motion dibuat dengan GerakFoto Editor Motion Graphics.",
+    "     Visual motion graphics 2D: latar prosedural/foto, kata kunci,",
+    "     subtitle otomatis, dan progress bar. Suara narasi perangkat",
+    "     hanya untuk pratinjau dan tidak ikut terekam. -->",
+    '<html lang="id"><head><meta charset="utf-8">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    "<title>" + escapeHtmlText(data.title) + "</title>",
+    "<style>*{box-sizing:border-box}body{margin:0;background:#0b0e14;color:#eef2ff;" +
+      "font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}" +
+      "main{max-width:760px;margin:0 auto;padding:16px;display:flex;" +
+      "flex-direction:column;align-items:center;gap:12px}" +
+      "canvas{display:block;width:min(100%,440px);height:auto;background:#000;" +
+      "border-radius:10px;box-shadow:0 18px 50px rgba(0,0,0,.55)}" +
+      "#controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;" +
+      "width:min(100%,560px)}button,a.btn{min-height:44px;padding:.5rem .9rem;" +
+      "border-radius:11px;border:1px solid #26314a;background:#171e2d;color:#eef2ff;" +
+      "font:inherit;font-weight:800;cursor:pointer;text-decoration:none;" +
+      "display:inline-flex;align-items:center}" +
+      "input[type=range]{flex:1 1 120px;min-height:36px;accent-color:#22d3ee}" +
+      "output,p{color:#9aa7c2;font-size:.9rem;line-height:1.55;margin:0}</style>",
+    "</head><body><main>",
+    '<canvas id="scene" width="' + size.w + '" height="' + size.h +
+      '" aria-label="Pratinjau Story Motion"></canvas>',
+    '<div id="controls"><button id="btnPlay" type="button">Jeda</button>',
+    '<input id="scrub" type="range" min="0" max="100" value="0" aria-label="Posisi waktu cerita">',
+    '<output id="timeLabel">0,0 dtk</output>',
+    '<button id="btnVoice" type="button">Putar Narasi Suara</button>',
+    '<button id="btnRecord" type="button">Rekam WebM</button></div>',
+    '<p id="status" aria-live="polite"></p>',
+    "<p>" + escapeHtmlText(data.title) + " • " + data.scenes.length +
+      " adegan • " + Math.round(storyTotal()) + " detik • " +
+      size.w + "×" + size.h + "</p>",
+    "</main>",
+    "<script>",
+    '"use strict";',
+    "window.STORY_DATA = " +
+      JSON.stringify(data).replace(/</g, "\\u003c") + ";",
+    "(" + storyStandalonePlayer.toString() + ")();",
+    "<\/script></body></html>"
+  ];
+  return lines.join("\n");
+}
+
+/* ---------- Wiring Story Motion ---------- */
+safe("story motion", function(){
+  if (!(S.story.scenes || []).length) loadStoryExample(false);
+  populateStoryVoices();
+  if (window.speechSynthesis && window.speechSynthesis.addEventListener) {
+    window.speechSynthesis.addEventListener("voiceschanged", populateStoryVoices);
+  }
+  on($("storyTitle"), "input", function(){
+    S.story.title = this.value;
+    storyCaptionEdited = false;
+    syncStoryUI(false);
+    drawFrame();
+    if (typeof markProjectDirty === "function") markProjectDirty();
+  });
+  on($("storyScript"), "input", function(){
+    S.story.script = this.value;
+    if (typeof markProjectDirty === "function") markProjectDirty();
+  });
+  on($("btnStorySplit"), "click", function(){
+    var scenes = splitStoryScript($("storyScript").value);
+    if (!scenes.length) {
+      setStoryStatus("Tulis naskah ceritanya dulu, lalu ketuk Bagi Jadi Adegan.", "err");
+      $("storyScript").focus();
+      return;
+    }
+    S.story.title = $("storyTitle").value.trim();
+    S.story.scenes = scenes;
+    S.time = 0;
+    storyChanged(true);
+    setStoryStatus("Naskah dibagi menjadi " + scenes.length +
+      " adegan, total " + fmtClock(storyTotal()) +
+      ". Latar, kata kunci, dan durasi dibuat otomatis dan bisa kamu edit per adegan.", "ok");
+    stage.scrollIntoView({ behavior:"smooth", block:"center" });
+  });
+  on($("btnStoryExample"), "click", function(){
+    loadStoryExample(true);
+    if (typeof markProjectDirty === "function") markProjectDirty();
+  });
+  on($("btnStoryAdd"), "click", function(){
+    var sc = makeStoryScene("Tulis narasi adegan baru di sini.");
+    sc.keyword = "ADEGAN BARU";
+    S.story.scenes.push(sc);
+    storyChanged(true);
+    setStoryStatus("Adegan " + S.story.scenes.length +
+      " ditambahkan di akhir. Edit narasi, kata kunci, durasi, latar, dan efeknya.", "ok");
+  });
+  on($("btnStoryPlay"), "click", playStoryPreview);
+  on($("storyTransition"), "change", function(){
+    S.story.transition = this.value;
+    drawFrame();
+    if (typeof markProjectDirty === "function") markProjectDirty();
+  });
+  on($("storySubtitles"), "change", function(){
+    S.story.subtitles = this.checked; drawFrame();
+    if (typeof markProjectDirty === "function") markProjectDirty();
+  });
+  on($("storyKeywords"), "change", function(){
+    S.story.keywords = this.checked; drawFrame();
+    if (typeof markProjectDirty === "function") markProjectDirty();
+  });
+  on($("storySubtitleSize"), "input", function(){
+    S.story.subtitleSize = parseInt(this.value, 10) || 100;
+    $("storySubtitleSizeOut").textContent = this.value + "%";
+    drawFrame();
+    if (typeof markProjectDirty === "function") markProjectDirty();
+  });
+  on($("storyVoice"), "change", function(){
+    S.story.voiceURI = this.value;
+    if (typeof markProjectDirty === "function") markProjectDirty();
+  });
+  on($("storyRate"), "input", function(){
+    S.story.rate = parseFloat(this.value) || 1;
+    $("storyRateOut").textContent = String(S.story.rate).replace(".", ",") + "×";
+    if (typeof markProjectDirty === "function") markProjectDirty();
+  });
+  on($("storyMusicVolume"), "input", function(){
+    S.story.musicVolume = parseInt(this.value, 10);
+    $("storyMusicVolumeOut").textContent = this.value + "%";
+    if (typeof markProjectDirty === "function") markProjectDirty();
+  });
+  on($("storyNarrationVolume"), "input", function(){
+    S.story.narrationVolume = parseInt(this.value, 10);
+    $("storyNarrationVolumeOut").textContent = this.value + "%";
+    if (storyAudioEl) storyAudioEl.volume = S.story.narrationVolume / 100;
+    if (typeof markProjectDirty === "function") markProjectDirty();
+  });
+  on($("btnStoryTts"), "click", function(){
+    var info = storySceneAt(S.time);
+    if (speakStoryFrom(info ? info.index : 0)) {
+      startStoryMusicPreview();
+      setStoryStatus("Memutar narasi suara perangkat dari adegan " +
+        ((info ? info.index : 0) + 1) +
+        ". Suara ini untuk pratinjau dan umumnya tidak ikut terekspor.", "ok");
+    }
+  });
+  on($("btnStoryTtsStop"), "click", function(){
+    stopStoryAudioPreview();
+    setStoryStatus("Narasi dihentikan.");
+  });
+  on($("btnStoryNarrationUpload"), "click", function(){
+    $("storyNarrationInput").click();
+  });
+  on($("storyNarrationInput"), "change", function(){
+    var file = this.files && this.files[0];
+    this.value = "";
+    if (!file) return;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) {
+      $("storyNarrationStatus").textContent =
+        "Browser ini belum mendukung pemrosesan audio. Coba browser lain.";
+      $("storyNarrationStatus").className = "status err";
+      return;
+    }
+    $("storyNarrationStatus").textContent = "Membaca audio narasi " + file.name + "…";
+    file.arrayBuffer().then(function(buf){
+      var actx = new AC();
+      return actx.decodeAudioData(buf.slice(0)).then(function(decoded){
+        storyNarrationBuffer = decoded;
+        S.story.narrationName = file.name;
+        if (actx.close) actx.close().catch(function(){});
+        if (storyNarrationUrl) URL.revokeObjectURL(storyNarrationUrl);
+        storyNarrationUrl = URL.createObjectURL(file);
+        storyAudioEl = new Audio(storyNarrationUrl);
+        storyAudioEl.preload = "auto";
+        var diff = Math.abs(decoded.duration - storyTotal());
+        $("storyNarrationStatus").textContent =
+          "Audio narasi aktif: " + file.name + " (" +
+          fmtClock(decoded.duration) + "). Narasi ini ikut terekspor bersama musik latar." +
+          (diff > 3
+            ? " Perhatian: durasinya berbeda " + Math.round(diff) +
+              " detik dari total cerita (" + fmtClock(storyTotal()) +
+              "); sesuaikan durasi adegan agar sinkron."
+            : " Durasinya cocok dengan total cerita.");
+        $("storyNarrationStatus").className = "status ok";
+        syncStoryUI(false);
+        if (typeof markProjectDirty === "function") markProjectDirty();
+      });
+    }).catch(function(){
+      storyNarrationBuffer = null;
+      S.story.narrationName = "";
+      $("storyNarrationStatus").textContent =
+        "File audio narasi tidak bisa dibaca. Coba MP3, M4A, WAV, atau OGG lain.";
+      $("storyNarrationStatus").className = "status err";
+      syncStoryUI(false);
+    });
+  });
+  on($("btnStoryNarrationRemove"), "click", function(){
+    stopStoryAudioPreview();
+    storyNarrationBuffer = null;
+    S.story.narrationName = "";
+    storyAudioEl = null;
+    if (storyNarrationUrl) URL.revokeObjectURL(storyNarrationUrl);
+    storyNarrationUrl = "";
+    $("storyNarrationStatus").textContent =
+      "Audio narasi unggahan dihapus. Pratinjau bisa memakai suara perangkat; ekspor berisi musik + subtitle.";
+    $("storyNarrationStatus").className = "status";
+    syncStoryUI(false);
+    if (typeof markProjectDirty === "function") markProjectDirty();
+  });
+  on($("storyCaption"), "input", function(){ storyCaptionEdited = true; });
+  on($("btnStorySrt"), "click", function(){
+    if (!(S.story.scenes || []).length) {
+      setStoryStatus("Buat adegan dulu sebelum mengunduh subtitle.", "err");
+      return;
+    }
+    downloadTextFile(buildStorySrt(), storySlug() + ".srt",
+      "application/x-subrip;charset=utf-8");
+    setStoryStatus("Subtitle .srt diunduh: " + storySlug() +
+      ".srt, selaras dengan waktu tiap adegan.", "ok");
+  });
+  on($("btnStoryCaption"), "click", function(){
+    copyText($("storyCaption").value, $("storyStatus"),
+      "Caption + hashtag tersalin. Tempel di TikTok/Reels/Shorts saat posting.");
+  });
+  on($("btnStoryCopyHtml"), "click", function(){
+    if (!(S.story.scenes || []).length) {
+      setStoryStatus("Buat adegan dulu sebelum membuat kode HTML Story.", "err");
+      return;
+    }
+    copyText(buildStoryHtml(), $("storyStatus"),
+      "Kode HTML Story tersalin. Tempel ke file .html untuk memutar cerita ini secara mandiri.");
+  });
+  on($("btnStoryDownloadHtml"), "click", function(){
+    if (!(S.story.scenes || []).length) {
+      setStoryStatus("Buat adegan dulu sebelum mengunduh HTML Story.", "err");
+      return;
+    }
+    downloadTextFile(buildStoryHtml(), storySlug() + ".html",
+      "text/html;charset=utf-8");
+    setStoryStatus("File HTML Story diunduh: " + storySlug() + ".html", "ok");
+  });
+  /* Editor adegan: delegasi event */
+  var scenesBox = $("storyScenes");
+  on(scenesBox, "input", function(event){
+    var el = event.target;
+    var field = el.getAttribute && el.getAttribute("data-scene-field");
+    if (!field) return;
+    var found = findStoryScene(el.getAttribute("data-scene-id"));
+    if (!found) return;
+    if (field === "duration") {
+      found.scene.duration = clamp(parseFloat(el.value) || 5, 2, 20);
+    } else if (field === "keyword") {
+      found.scene.keyword = el.value.toUpperCase();
+    } else {
+      found.scene[field] = el.value;
+    }
+    storyChanged(false);
+  });
+  on(scenesBox, "change", function(event){
+    var el = event.target;
+    var preset = el.getAttribute && el.getAttribute("data-scene-action-select");
+    if (preset === "effectPreset" && el.value) {
+      var found = findStoryScene(el.getAttribute("data-scene-id"));
+      if (found) {
+        found.scene.effect = el.value;
+        storyChanged(true);
+      }
+      return;
+    }
+    var field = el.getAttribute && el.getAttribute("data-scene-field");
+    if (field === "bg" || field === "duration") {
+      var found2 = findStoryScene(el.getAttribute("data-scene-id"));
+      if (!found2) return;
+      if (field === "bg") {
+        found2.scene.bg = el.value;
+        if (el.value === "photo" && !found2.scene.photoDataUrl && !S.photo) {
+          setStoryStatus("Adegan " + (found2.index + 1) +
+            " memakai latar foto, tetapi fotonya belum dipilih. Ketuk Foto Adegan pada adegan itu; sementara pratinjau memakai latar malam.", "err");
+        }
+      } else {
+        found2.scene.duration = clamp(parseFloat(el.value) || 5, 2, 20);
+      }
+      storyChanged(true);
+    }
+  });
+  on(scenesBox, "click", function(event){
+    var btn = event.target.closest("[data-scene-action]");
+    if (!btn) return;
+    var action = btn.getAttribute("data-scene-action");
+    var found = findStoryScene(btn.getAttribute("data-scene-id"));
+    if (!found) return;
+    var scenes = S.story.scenes, idx = found.index;
+    if (action === "preview") {
+      S.time = storyStarts()[idx] + 0.01;
+      S.playing = true;
+      refreshPlayBtn();
+      drawFrame();
+      stage.scrollIntoView({ behavior:"smooth", block:"center" });
+    } else if (action === "photo") {
+      storyPhotoTargetId = found.scene.id;
+      $("storyPhotoInput").click();
+    } else if (action === "removePhoto") {
+      found.scene.photoDataUrl = "";
+      found.scene.photoName = "";
+      delete storyImages[found.scene.id];
+      if (found.scene.bg === "photo") found.scene.bg = "malam";
+      storyChanged(true);
+    } else if (action === "up" && idx > 0) {
+      scenes.splice(idx, 1);
+      scenes.splice(idx - 1, 0, found.scene);
+      storyChanged(true);
+    } else if (action === "down" && idx < scenes.length - 1) {
+      scenes.splice(idx, 1);
+      scenes.splice(idx + 1, 0, found.scene);
+      storyChanged(true);
+    } else if (action === "duplicate") {
+      var copy = JSON.parse(JSON.stringify(found.scene));
+      copy.id = storyId();
+      if (storyImages[found.scene.id]) {
+        storyImages[copy.id] = storyImages[found.scene.id];
+      }
+      scenes.splice(idx + 1, 0, copy);
+      storyChanged(true);
+    } else if (action === "delete") {
+      if (scenes.length <= 1) {
+        setStoryStatus("Cerita harus punya minimal satu adegan.", "err");
+        return;
+      }
+      scenes.splice(idx, 1);
+      delete storyImages[found.scene.id];
+      S.time = Math.min(S.time, Math.max(0, storyTotal() - 0.01));
+      storyChanged(true);
+      setStoryStatus("Adegan dihapus. Tersisa " + scenes.length + " adegan.", "ok");
+    }
+  });
+  on($("storyPhotoInput"), "change", function(){
+    var file = this.files && this.files[0];
+    this.value = "";
+    var found = findStoryScene(storyPhotoTargetId);
+    if (!file || !found) return;
+    if (file.type && file.type.indexOf("image/") !== 0) {
+      setStoryStatus("File itu bukan gambar. Pilih foto JPG, PNG, atau WebP.", "err");
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        var maxSide = 1080;
+        var scale = Math.min(1,
+          maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+        var cv = document.createElement("canvas");
+        cv.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        cv.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        var cx = cv.getContext("2d");
+        cx.fillStyle = "#0b0e14"; cx.fillRect(0, 0, cv.width, cv.height);
+        cx.drawImage(img, 0, 0, cv.width, cv.height);
+        found.scene.photoDataUrl = cv.toDataURL("image/jpeg", 0.82);
+        found.scene.photoName = file.name;
+        found.scene.bg = "photo";
+        var stored = new Image();
+        stored.onload = function(){ drawFrame(); };
+        stored.src = found.scene.photoDataUrl;
+        storyImages[found.scene.id] = stored;
+        S.time = storyStarts()[found.index] + 0.01;
+        storyChanged(true);
+        setStoryStatus("Foto adegan " + (found.index + 1) +
+          " aktif: " + file.name + ". Efek motion adegan ini berlaku di atas foto.", "ok");
+      };
+      img.onerror = function(){
+        setStoryStatus("Foto adegan tidak bisa dibuka. Coba JPG, PNG, atau WebP lain.", "err");
+      };
+      img.src = String(reader.result || "");
+    };
+    reader.readAsDataURL(file);
+  });
+  syncStoryUI(true);
+});
+
 /* ---------- Ekspor video & PNG ---------- */
 var resultUrl = null, resultBlob = null, resultFileName = "";
 function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
@@ -5011,7 +7023,9 @@ function setControlsEnabled(onState){
   });
   document.querySelectorAll(
     ".scale-btn[data-scale],.duration-btn[data-duration]," +
-    ".quality-btn[data-quality],.music-btn[data-music],[data-sample]")
+    ".quality-btn[data-quality],.music-btn[data-music],[data-sample]," +
+    "[data-app-mode],#storyPanel button,#storyPanel input," +
+    "#storyPanel select,#storyPanel textarea")
   .forEach(function(btn){ btn.disabled = !onState; });
 }
 function exportFileName(size, fps, ext){
@@ -5019,11 +7033,14 @@ function exportFileName(size, fps, ext){
   function pad(n){ return String(n).padStart(2, "0"); }
   var stamp = now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) +
     "-" + pad(now.getHours()) + pad(now.getMinutes());
-  var base = ($("projectName") && $("projectName").value.trim()) ||
-    (S.mode === "photo" ? $("command").value : S.mode);
+  var base = S.mode === "story"
+    ? ((S.story.title || "").trim() || "story-motion")
+    : (($("projectName") && $("projectName").value.trim()) ||
+       (S.mode === "photo" ? $("command").value : S.mode));
   var slug = base.toLowerCase().normalize("NFKD")
     .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 42) || "video";
-  return "motion-graphics-" + slug + "-" + stamp + "-" + size.w + "x" +
+  return (S.mode === "story" ? "story-motion-" : "motion-graphics-") +
+    slug + "-" + stamp + "-" + size.w + "x" +
     size.h + "-" + fps + "fps." + ext;
 }
 function loadImage(src){
@@ -5046,6 +7063,17 @@ async function exportVideo(){
     $("btnPhoto").focus({ preventScroll:true });
     return;
   }
+  if (S.mode === "story" && !(S.story.scenes || []).length) {
+    setExportStatus("Buat adegan Story Motion dulu: tulis naskah lalu ketuk Bagi Jadi Adegan, atau pakai contoh Penjaga Mercusuar.", "err");
+    $("storyPanel").scrollIntoView({ behavior:"smooth", block:"start" });
+    return;
+  }
+  if (S.mode === "story" && S.story.narrationName && !storyNarrationBuffer) {
+    setExportStatus("Proyek ini memakai audio narasi unggahan (" +
+      S.story.narrationName + "), tetapi file audionya tidak ikut tersimpan di riwayat. Unggah lagi audio narasinya di panel Story Motion, atau ketuk Hapus Audio Narasi untuk ekspor dengan musik + subtitle saja.", "err");
+    $("storyPanel").scrollIntoView({ behavior:"smooth", block:"start" });
+    return;
+  }
   if (S.mode === "paste" && !S.pasteApplied) {
     setExportStatus("Terapkan kode dulu lewat Fitur Lanjutan → Paste Kode HTML → Terapkan / Preview.", "err");
     return;
@@ -5064,8 +7092,10 @@ async function exportVideo(){
   }
   var size = outputSize();
   var fps = parseInt($("selFps").value, 10) || 30;
-  var totalFrames = Math.max(1, Math.round(S.duration * fps));
-  var transparent = $("chkTransparent").checked && S.mode !== "photo";
+  var exportDuration = effectiveDuration();
+  var totalFrames = Math.max(1, Math.round(exportDuration * fps));
+  var transparent = $("chkTransparent").checked &&
+    S.mode !== "photo" && S.mode !== "story";
   var expCanvas = document.createElement("canvas");
   expCanvas.width = size.w; expCanvas.height = size.h;
   var ectx = expCanvas.getContext("2d", { alpha: transparent });
@@ -5082,8 +7112,10 @@ async function exportVideo(){
   $("btnCancel").hidden = false;
   $("progressFill").style.width = "0%";
   $("progressBar").setAttribute("aria-valuenow", "0");
+  if (S.mode === "story") stopStoryAudioPreview();
   setExportStatus("Tahap persiapan: menyiapkan " + size.w + "×" + size.h +
-    " • " + S.duration + " detik • " + fps + " fps • " +
+    " • " + Math.round(exportDuration) + " detik • " + fps + " fps • " +
+    (S.mode === "story" ? (S.story.scenes || []).length + " adegan • " : "") +
     picked.ext.toUpperCase() + " • perkiraan " +
     formatFileSize(estimatedFileSize(size, fps)) + "…");
 
@@ -5106,20 +7138,41 @@ async function exportVideo(){
     catch (err) { stream = expCanvas.captureStream(fps); }
     track = stream.getVideoTracks && stream.getVideoTracks()[0];
 
-    if (musicSelected()) {
+    if (audioSelected()) {
       try {
         var AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) throw new Error("Web Audio tidak tersedia");
         audioCtx = new AC();
         if (audioCtx.resume) await audioCtx.resume();
         var dest = audioCtx.createMediaStreamDestination();
-        var settings = musicSettings();
-        settings.startAt = audioCtx.currentTime + 0.08;
-        musicHandle = scheduleMusic(audioCtx, dest, settings);
+        var audioStartAt = audioCtx.currentTime + 0.08;
+        if (musicSelected()) {
+          var settings = musicSettings();
+          settings.duration = exportDuration;
+          settings.startAt = audioStartAt;
+          musicHandle = scheduleMusic(audioCtx, dest, settings);
+        }
+        if (narrationSelected()) {
+          var narrationSource = audioCtx.createBufferSource();
+          narrationSource.buffer = storyNarrationBuffer;
+          var narrationGain = audioCtx.createGain();
+          narrationGain.gain.value = clamp(
+            (S.story.narrationVolume === undefined
+              ? 100 : S.story.narrationVolume) / 100, 0, 1);
+          narrationSource.connect(narrationGain);
+          narrationGain.connect(dest);
+          narrationSource.start(audioStartAt);
+          narrationSource.stop(audioStartAt + exportDuration + 0.05);
+          var baseHandle = musicHandle;
+          musicHandle = { stop: function(){
+            try { narrationSource.stop(); } catch (err) {}
+            if (baseHandle) baseHandle.stop();
+          } };
+        }
         stream = new MediaStream(stream.getVideoTracks()
           .concat(dest.stream.getAudioTracks()));
       } catch (err) {
-        audioWarning = " Musik tidak ikut terekspor karena browser ini gagal membuat jalur audio; video tetap dibuat tanpa suara.";
+        audioWarning = " Audio tidak ikut terekspor karena browser ini gagal membuat jalur audio; video tetap dibuat tanpa suara.";
         if (musicHandle) musicHandle.stop();
         musicHandle = null;
         if (audioCtx && audioCtx.close) audioCtx.close().catch(function(){});
@@ -5185,7 +7238,7 @@ async function exportVideo(){
       var elapsed = (performance.now() - start) / 1000;
       var eta = frame > 2
         ? Math.max(0, elapsed / (frame + 1) * (totalFrames - frame - 1))
-        : S.duration;
+        : exportDuration;
       $("progressFill").style.width = pct + "%";
       $("progressBar").setAttribute("aria-valuenow", String(pct));
       setExportStatus("Tahap render frame: " + pct + "% (" + (frame + 1) +
@@ -5195,7 +7248,7 @@ async function exportVideo(){
       if (wait > 0) await sleep(wait);
     }
     if (!S.cancelExport && !failed) {
-      var remain = start + S.duration * 1000 + 80 - performance.now();
+      var remain = start + exportDuration * 1000 + 80 - performance.now();
       if (remain > 0) await sleep(remain);
     }
     setExportStatus("Tahap penyelesaian: menyusun file " +
@@ -5260,9 +7313,18 @@ async function exportVideo(){
   $("progressFill").style.width = "100%";
   $("progressBar").setAttribute("aria-valuenow", "100");
   setExportStatus("Video selesai: " + resultFileName + " • " + size.w + "×" +
-    size.h + " • " + fps + " fps • " + S.duration + " detik • " +
-    formatFileSize(blob.size) + "." +
+    size.h + " • " + fps + " fps • " + Math.round(exportDuration) +
+    " detik • " + formatFileSize(blob.size) + "." +
     (musicSelected() && !audioWarning ? " Musik ikut terekspor." : "") +
+    (narrationSelected() && !audioWarning
+      ? " Audio narasi unggahan ikut terekspor." : "") +
+    (S.mode === "story" && !narrationSelected()
+      ? " Narasi suara perangkat (TTS) tidak ikut terekspor karena browser " +
+        "tidak bisa merekamnya; video ini berisi subtitle" +
+        (musicSelected() ? " + musik latar" : "") + ". Unggah " +
+        "audio narasi rekamanmu agar ikut terekspor, atau timpa audio " +
+        "narasi ke file ini di editor video lain. Subtitle .srt juga " +
+        "bisa diunduh dari panel Story Motion." : "") +
     audioWarning + " Unduhan dimulai; bila tidak, ketuk Unduh Lagi.", "ok");
   dl.click();
   if (typeof markProjectDirty === "function") markProjectDirty(true);
@@ -5270,7 +7332,8 @@ async function exportVideo(){
 }
 async function exportPng(){
   var size = outputSize();
-  var transparent = $("chkTransparent").checked && S.mode !== "photo";
+  var transparent = $("chkTransparent").checked &&
+    S.mode !== "photo" && S.mode !== "story";
   var status = $("projectStatus");
   var dataUrl;
   if (S.mode === "paste") {
@@ -5365,7 +7428,7 @@ function projectThumbnail(){
       tmp.width = Math.round(size.w * scale);
       tmp.height = Math.round(size.h * scale);
       renderScene(tmp.getContext("2d"), tmp.width, tmp.height,
-        Math.min(1, S.duration / 2), false);
+        Math.min(1.2, effectiveDuration() / 2), false);
       cx.drawImage(tmp, (c.width - tmp.width) / 2, (c.height - tmp.height) / 2);
     } else {
       cx.fillStyle = "#171e2d"; cx.fillRect(0, 0, c.width, c.height);
@@ -5381,12 +7444,15 @@ function collectProject(){
     S.projectId = "p" + Date.now().toString(36) +
       Math.random().toString(36).slice(2, 8);
   }
-  var name = ($("projectName").value || "").trim() ||
-    (S.photoName ? S.photoName.replace(/\.[^.]+$/, "") : "Proyek Motion Graphics");
+  var name = S.mode === "story" && (S.story.title || "").trim()
+    ? S.story.title.trim()
+    : (($("projectName").value || "").trim() ||
+       (S.photoName ? S.photoName.replace(/\.[^.]+$/, "")
+                    : "Proyek Motion Graphics"));
   S.projectName = name;
   var storedPhoto = S.photo ? imageDataUrl(S.photo, 1600, 0.82) : "";
   var data = {
-    app: "editor-motion-graphics", version: 7,
+    app: "editor-motion-graphics", version: 8,
     id: S.projectId, name: name, updatedAt: Date.now(),
     thumbnail: projectThumbnail(),
     mode: S.mode, template: S.template, micro: S.micro,
@@ -5395,6 +7461,29 @@ function collectProject(){
     logoDataUrl: S.logoDataUrl, logoName: S.logoName,
     overlay: S.overlay, fit: S.fit, focusX: S.focusX, focusY: S.focusY,
     photoDataUrl: storedPhoto || S.photoDataUrl, photoName: S.photoName,
+    storyDuration: Math.round(storyTotal()),
+    story: {
+      title: S.story.title || "", script: S.story.script || "",
+      scenes: (S.story.scenes || []).map(function(sc){
+        return {
+          id: sc.id, text: sc.text, keyword: sc.keyword || "",
+          duration: clamp(Number(sc.duration) || 5, 1, 30),
+          bg: sc.bg || "malam", effect: sc.effect || "",
+          photoDataUrl: sc.photoDataUrl || "",
+          photoName: sc.photoName || ""
+        };
+      }),
+      transition: S.story.transition || "fade",
+      subtitles: S.story.subtitles !== false,
+      subtitleSize: S.story.subtitleSize || 100,
+      keywords: S.story.keywords !== false,
+      voiceURI: S.story.voiceURI || "",
+      rate: S.story.rate || 1,
+      musicVolume: S.story.musicVolume === undefined ? 35 : S.story.musicVolume,
+      narrationVolume: S.story.narrationVolume === undefined
+        ? 100 : S.story.narrationVolume,
+      narrationName: S.story.narrationName || ""
+    },
     fields: {}, checks: {}
   };
   PROJECT_FIELDS.forEach(function(id){ if ($(id)) data.fields[id] = $(id).value; });
@@ -5480,6 +7569,48 @@ function applyProjectInner(data){
   } else {
     setMusicStatus("Tanpa musik. Video akan diekspor tanpa suara.");
   }
+  if (data.story && typeof data.story === "object") {
+    var restoredScenes = Array.isArray(data.story.scenes)
+      ? data.story.scenes.filter(function(sc){
+          return sc && typeof sc === "object" && sc.text;
+        }).map(function(sc){
+          return {
+            id: sc.id || storyId(), text: String(sc.text),
+            keyword: String(sc.keyword || ""),
+            duration: clamp(Number(sc.duration) || 5, 1, 30),
+            bg: sc.bg || "malam", effect: String(sc.effect || ""),
+            photoDataUrl: sc.photoDataUrl || "",
+            photoName: sc.photoName || ""
+          };
+        })
+      : [];
+    S.story = {
+      title: data.story.title || "",
+      script: data.story.script ||
+        restoredScenes.map(function(sc){ return sc.text; }).join("\n\n"),
+      scenes: restoredScenes,
+      transition: data.story.transition || "fade",
+      subtitles: data.story.subtitles !== false,
+      subtitleSize: data.story.subtitleSize || 100,
+      keywords: data.story.keywords !== false,
+      voiceURI: data.story.voiceURI || "",
+      rate: data.story.rate || 1,
+      musicVolume: data.story.musicVolume === undefined
+        ? 35 : data.story.musicVolume,
+      narrationVolume: data.story.narrationVolume === undefined
+        ? 100 : data.story.narrationVolume,
+      narrationName: data.story.narrationName || ""
+    };
+    storyImages = {};
+    storyCaptionEdited = false;
+    if (S.story.narrationName && !storyNarrationBuffer) {
+      $("storyNarrationStatus").textContent =
+        "Proyek memakai audio narasi unggahan (" + S.story.narrationName +
+        "), tetapi file audionya tidak ikut tersimpan. Unggah lagi sebelum ekspor, atau hapus audio narasi untuk ekspor musik + subtitle.";
+      $("storyNarrationStatus").className = "status err";
+    }
+    syncStoryUI(true);
+  }
   sizePreview();
   syncDuration(data.duration || 8);
   refreshEffects();
@@ -5488,11 +7619,12 @@ function applyProjectInner(data){
     setPhotoFromDataUrl(data.photoDataUrl, data.photoName,
       { autoPrompt: false, dirty: false });
   }
-  var mode = ["photo","template","micro","paste"].indexOf(data.mode) >= 0
+  var mode = ["photo","template","micro","paste","story"].indexOf(data.mode) >= 0
     ? data.mode : "photo";
   if (mode === "paste" && $("pasteCode").value.trim()) applyPasteCode();
   else if (mode === "template") setMode("template", TEMPLATE_NAMES[S.template]);
   else if (mode === "micro") setMode("micro", MICRO_META[S.micro].name);
+  else if (mode === "story") setMode("story");
   else setMode("photo");
   /* Foto yang sudah ada di sesi ini tidak boleh tertinggal dengan kolom
      kosong. Bila proyek membawa foto sendiri, pemeriksaan menunggu foto
@@ -5559,9 +7691,17 @@ function renderHistory(){
     title.textContent = item.name || "Proyek Motion Graphics";
     var meta = document.createElement("p");
     var prompt = item.fields && item.fields.command ? item.fields.command : "";
-    meta.textContent = formatProjectDate(item.updatedAt) + " • " +
-      (item.duration || 8) + " dtk" +
-      (prompt ? " • " + prompt.slice(0, 90) : "");
+    if (item.mode === "story") {
+      var sceneCount = item.story && Array.isArray(item.story.scenes)
+        ? item.story.scenes.length : 0;
+      meta.textContent = formatProjectDate(item.updatedAt) +
+        " • Story Motion • " + sceneCount + " adegan • " +
+        (item.storyDuration || 0) + " dtk";
+    } else {
+      meta.textContent = formatProjectDate(item.updatedAt) + " • " +
+        (item.duration || 8) + " dtk" +
+        (prompt ? " • " + prompt.slice(0, 90) : "");
+    }
     var actions = document.createElement("div");
     actions.className = "history-actions";
     [["open","Buka"],["duplicate","Duplikat"],["delete","Hapus"]].forEach(function(cfg){
@@ -5736,8 +7876,10 @@ function loop(stamp){
   if (lastStamp === null) lastStamp = stamp;
   var dt = Math.min(0.1, (stamp - lastStamp) / 1000);
   lastStamp = stamp;
+  var loopDuration = effectiveDuration();
   if (S.playing && !S.exporting) {
-    S.time = frac((S.time + dt) / S.duration) * S.duration;
+    S.time = frac((S.time + dt) / loopDuration) * loopDuration;
+    if (typeof storyPreviewTick === "function") storyPreviewTick();
     if (S.mode === "paste") {
       if (stamp - lastPasteReq > 40) {
         lastPasteReq = stamp;
@@ -5747,7 +7889,12 @@ function loop(stamp){
       drawFrame();
     }
   }
-  var label = fmtTime(S.time) + " / " + S.duration + " dtk";
+  var label = fmtTime(S.time) + " / " +
+    (Math.round(loopDuration * 10) / 10).toString().replace(".", ",") + " dtk";
+  if ($("mainScrubber") &&
+      Number($("mainScrubber").max) !== Math.round(loopDuration * 100)) {
+    $("mainScrubber").max = Math.round(loopDuration * 100);
+  }
   $("timeLabel").textContent = label;
   $("pasteTimeLabel").textContent = label;
   if ($("mainTimeLabel")) $("mainTimeLabel").textContent = label;
