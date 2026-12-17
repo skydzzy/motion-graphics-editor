@@ -489,6 +489,7 @@
             <button class="example-btn" type="button" data-example="retro film lama, grain film, vignette berdenyut, warna hangat pudar, kamera geser kanan perlahan, loop mulus">Retro Film</button>
             <button class="example-btn" type="button" data-example="ceria, konfeti berjatuhan, bokeh warna-warni, cahaya lembut, zoom pelan, loop mulus">Ceria Konfeti</button>
             <button class="example-btn" type="button" data-example="kaleidoskop cermin simetris, partikel neon melayang, kamera berputar orbit, warna dingin, loop mulus">Kaleidoskop</button>
+            <button class="example-btn" type="button" data-example="fairy lights hangat berkelip, kelopak bunga jatuh perlahan, uap kopi naik, cahaya lentera berdenyut, bokeh emas, warna hangat senja, zoom pelan, loop mulus">Tahun Baru Hangat</button>
           </div>
         </details>
       </div>
@@ -1396,7 +1397,7 @@ function parseCommand(text){
     bubbles:false, lightning:false, aurora:false, confetti:false,
     ripple:false, kaleidoscope:false, shake:false, dolly:false,
     orbit:false, diagonal:false, focusBlur:false, vignettePulse:false,
-    sparkle:false, meteors:false, fireflies:false, grain:false,
+    sparkle:false, meteors:false, fireflies:false, grain:false, fairyLights:false,
     grade:"", speed:1, amp:1, dramatic:false, labels:[], recognized:false
   };
   /* --- Gerakan kamera --- */
@@ -1428,6 +1429,8 @@ function parseCommand(text){
   fx.bubbles = has("gelembung","bubble");
   fx.confetti = has("konfeti","confetti");
   fx.fireflies = has("kunang");
+  fx.fairyLights = has("fairy lights","fairy light","string lights","lampu gantung","lampu hias","lampu kecil berkelip","lampu natal","lentera","lilin");
+  if (fx.fairyLights && !has("bintang")) fx.stars = false;
   fx.sparkle = has("sparkle","kilau","berkilau","gemerlap","glitter");
   fx.meteors = has("meteor","bintang jatuh");
   fx.aurora = has("aurora","cahaya utara");
@@ -1514,7 +1517,7 @@ function parseCommand(text){
     fx.petals || fx.bubbles || fx.lightning || fx.aurora || fx.confetti ||
     fx.ripple || fx.kaleidoscope || fx.shake || fx.dolly || fx.orbit ||
     fx.diagonal || fx.focusBlur || fx.vignettePulse || fx.sparkle ||
-    fx.meteors || fx.fireflies || fx.grain || !!fx.grade ||
+    fx.meteors || fx.fireflies || fx.grain || fx.fairyLights || !!fx.grade ||
     fx.dramatic || fx.speed !== 1 || fx.amp !== 1;
   if (!fx.recognized) { fx.zoomIn = true; fx.glow = true; fx.amp = 0.7; }
   /* --- Label efek aktif: semua yang benar-benar dirender --- */
@@ -1542,6 +1545,7 @@ function parseCommand(text){
   if (fx.bokeh) fx.labels.push("bokeh debu cahaya");
   if (fx.sparkle) fx.labels.push("kilau sparkle");
   if (fx.fireflies) fx.labels.push("kunang-kunang");
+  if (fx.fairyLights) fx.labels.push("fairy lights hangat");
   if (fx.petals) fx.labels.push("kelopak beterbangan");
   if (fx.leaves) fx.labels.push("daun beterbangan");
   if (fx.bubbles) fx.labels.push("gelembung naik");
@@ -2676,6 +2680,46 @@ function drawPhotoScene(c, w, h, t){
     c.fillStyle = "rgba(236,252,180," + (0.25 + a*0.75).toFixed(3) + ")";
     c.beginPath();
     c.arc(x, y, (1.1 + it.r*1.6)*minSide/540, 0, Math.PI*2); c.fill();
+  }
+  /* Fairy lights: dua untaian lampu gantung hangat yang melengkung,
+     berkelip bergantian (tidak serentak) dengan glow emas lembut. */
+  if (fx.fairyLights) {
+    c.save();
+    try { c.globalCompositeOperation = "screen"; } catch (err) {}
+    for (var strand = 0; strand < 2; strand++) {
+      var topY = h * (0.04 + strand * 0.13);
+      var sag = h * (0.075 + strand * 0.02);
+      var bulbs = 13;
+      c.strokeStyle = "rgba(60,40,20,0.35)";
+      c.lineWidth = Math.max(1, minSide * 0.002);
+      c.beginPath();
+      for (var sx = 0; sx <= 40; sx++) {
+        var fxr = sx / 40;
+        var sy = topY + Math.sin(fxr * Math.PI) * sag +
+          Math.sin(p * Math.PI * 2 + strand * 1.7) * minSide * 0.004;
+        if (sx === 0) c.moveTo(fxr * w, sy); else c.lineTo(fxr * w, sy);
+      }
+      c.stroke();
+      for (var b = 0; b < bulbs; b++) {
+        var bxr = (b + 0.5) / bulbs;
+        var bx2 = bxr * w;
+        var by2 = topY + Math.sin(bxr * Math.PI) * sag +
+          Math.sin(p * Math.PI * 2 + strand * 1.7) * minSide * 0.004 +
+          minSide * 0.012;
+        var tw = 0.45 + 0.55 * (0.5 + 0.5 *
+          Math.sin(p * Math.PI * 6 + b * 1.93 + strand * 2.4));
+        var br = minSide * (0.008 + 0.004 * tw);
+        var bg = c.createRadialGradient(bx2, by2, 0, bx2, by2, br * 4.2);
+        bg.addColorStop(0, "rgba(255,214,140," + (0.85 * tw).toFixed(3) + ")");
+        bg.addColorStop(0.35, "rgba(255,170,70," + (0.38 * tw).toFixed(3) + ")");
+        bg.addColorStop(1, "rgba(255,150,50,0)");
+        c.fillStyle = bg;
+        c.beginPath(); c.arc(bx2, by2, br * 4.2, 0, Math.PI * 2); c.fill();
+        c.fillStyle = "rgba(255,240,205," + (0.55 + 0.45 * tw).toFixed(3) + ")";
+        c.beginPath(); c.arc(bx2, by2, br, 0, Math.PI * 2); c.fill();
+      }
+    }
+    c.restore();
   }
   /* Kilau sparkle: bintang empat sudut berkelip. */
   if (fx.sparkle) for (i = 0; i < F.sparkles.length; i++) {
