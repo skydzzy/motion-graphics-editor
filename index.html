@@ -682,9 +682,171 @@
     .plus-menu{animation:none}
     .rail-plus,.rail-ico{transition:none}
   }
+
+  /* ===== Satu tool per tampilan: toolbar kiri menentukan tool yang
+     tampil di area utama; menu lain tidak ditumpuk di halaman yang sama.
+     Mode-switch Foto/Cerita dan tombol Fitur Lanjutan di area utama
+     dihilangkan — pilihan tool hanya dari toolbar kiri, tombol + pink,
+     Beranda, dan daftar Fitur Lanjutan. ===== */
+  .mode-switch,#btnAdvanced{display:none!important}
+  body[data-view] footer{display:none}
+  body[data-view="help"] footer{display:block}
+  body:not([data-view="help"]) #onboarding{display:none!important}
+  #homeView,#advancedList{display:none}
+  body[data-view="home"] #homeView{display:block}
+  body[data-view="advanced"] #advancedList{display:block}
+  body[data-view="home"] #mainCard,
+  body[data-view="advanced"] #mainCard,
+  body[data-view="project"] #mainCard,
+  body[data-view="help"] #mainCard,
+  body[data-view="design"] #mainCard{display:none!important}
+  /* Panel lanjutan hanya tampil sebagai tool terpilih, satu panel saja.
+     Kepala akordeon (menu) disembunyikan; judulnya di view-bar. */
+  #advancedPanel{display:none}
+  body[data-view="template"] #advancedPanel,
+  body[data-view="paste"] #advancedPanel,
+  body[data-view="micro"] #advancedPanel,
+  body[data-view="style"] #advancedPanel,
+  body[data-view="project"] #advancedPanel,
+  body[data-view="design"] #advancedPanel,
+  body[data-view="help"] #advancedPanel{display:block}
+  .acc-head{display:none!important}
+  #advancedPanel .acc{display:none}
+  #advancedPanel .acc.view-active{display:block}
+  #advancedPanel .acc.view-active .acc-body{border-top:0}
+  /* Foto Motion: formulir foto saja, tanpa panel cerita & generator HTML. */
+  body[data-view="photo"] #storyPanel,
+  body[data-view="photo"] .html-gen{display:none!important}
+  /* Audio & Musik: hanya panel musik. */
+  body[data-view="audio"] #mainCard>*{display:none!important}
+  body[data-view="audio"] #mainCard>#foldMusic{display:block!important}
+  body[data-view="audio"] #foldMusic>summary{display:none}
+  body[data-view="audio"] #foldMusic{margin-top:0}
+  /* Generator Kode HTML: hanya generatornya. */
+  body[data-view="htmlgen"] #mainCard>*{display:none!important}
+  body[data-view="htmlgen"] #mainCard>.html-gen{display:block!important;
+    margin-top:0;border-top:0;padding-top:0}
+  /* Template/Microstock/Paste/Desain: penampil + kontrol ekspor tool itu
+     saja di kartu utama, panel kontrolnya di bawah. Penampil hanya tampil
+     bila mode aktif memang tool itu dan pratinjau sudah dibuka eksplisit
+     (memilih template/microstock atau Terapkan kode), bukan sebelum. */
+  body[data-view="template"] #mainCard>*,
+  body[data-view="micro"] #mainCard>*,
+  body[data-view="paste"] #mainCard>*,
+  body[data-view="style"] #mainCard>*{display:none!important}
+  body[data-view="template"] #mainCard>#stage,
+  body[data-view="template"] #mainCard>.mode-line,
+  body[data-view="template"] #mainCard>#mainTransport,
+  body[data-view="template"] #mainCard>.quality-step,
+  body[data-view="template"] #mainCard>#exportSkill,
+  body[data-view="template"] #mainCard>.actions,
+  body[data-view="micro"] #mainCard>#stage,
+  body[data-view="micro"] #mainCard>.mode-line,
+  body[data-view="micro"] #mainCard>#mainTransport,
+  body[data-view="micro"] #mainCard>.quality-step,
+  body[data-view="micro"] #mainCard>#exportSkill,
+  body[data-view="micro"] #mainCard>.actions,
+  body[data-view="paste"] #mainCard>#stage,
+  body[data-view="paste"] #mainCard>.mode-line,
+  body[data-view="paste"] #mainCard>#mainTransport,
+  body[data-view="paste"] #mainCard>.quality-step,
+  body[data-view="paste"] #mainCard>#exportSkill,
+  body[data-view="paste"] #mainCard>.actions,
+  body[data-view="style"] #mainCard>#stage,
+  body[data-view="style"] #mainCard>.mode-line,
+  body[data-view="style"] #mainCard>#mainTransport,
+  body[data-view="style"] #mainCard>.quality-step,
+  body[data-view="style"] #mainCard>#exportSkill,
+  body[data-view="style"] #mainCard>.actions{display:block!important}
+  body[data-view="template"] #mainCard>.actions,
+  body[data-view="micro"] #mainCard>.actions,
+  body[data-view="paste"] #mainCard>.actions,
+  body[data-view="style"] #mainCard>.actions{display:grid!important}
+  body[data-view="template"] #mainCard>#exportBox:not([hidden]),
+  body[data-view="template"] #mainCard>#resultBox:not([hidden]),
+  body[data-view="micro"] #mainCard>#exportBox:not([hidden]),
+  body[data-view="micro"] #mainCard>#resultBox:not([hidden]),
+  body[data-view="paste"] #mainCard>#exportBox:not([hidden]),
+  body[data-view="paste"] #mainCard>#resultBox:not([hidden]),
+  body[data-view="style"] #mainCard>#exportBox:not([hidden]),
+  body[data-view="style"] #mainCard>#resultBox:not([hidden]){display:block!important}
+  body[data-view="template"]:not(.viewer-ready) #mainCard>.quality-step,
+  body[data-view="template"]:not(.viewer-ready) #mainCard>#exportSkill,
+  body[data-view="template"]:not(.viewer-ready) #mainCard>.actions,
+  body[data-view="micro"]:not(.viewer-ready) #mainCard>.quality-step,
+  body[data-view="micro"]:not(.viewer-ready) #mainCard>#exportSkill,
+  body[data-view="micro"]:not(.viewer-ready) #mainCard>.actions,
+  body[data-view="paste"]:not(.viewer-ready) #mainCard>.quality-step,
+  body[data-view="paste"]:not(.viewer-ready) #mainCard>#exportSkill,
+  body[data-view="paste"]:not(.viewer-ready) #mainCard>.actions,
+  body[data-view="style"]:not(.viewer-ready) #mainCard>.quality-step,
+  body[data-view="style"]:not(.viewer-ready) #mainCard>#exportSkill,
+  body[data-view="style"]:not(.viewer-ready) #mainCard>.actions,
+  body[data-view="template"]:not([data-mode="template"]) #mainCard>#stage,
+  body[data-view="template"]:not([data-mode="template"]) #mainCard>.mode-line,
+  body[data-view="template"]:not([data-mode="template"]) #mainCard>#mainTransport,
+  body[data-view="template"]:not([data-mode="template"]) #mainCard>.quality-step,
+  body[data-view="template"]:not([data-mode="template"]) #mainCard>#exportSkill,
+  body[data-view="template"]:not([data-mode="template"]) #mainCard>.actions,
+  body[data-view="micro"]:not([data-mode="micro"]) #mainCard>#stage,
+  body[data-view="micro"]:not([data-mode="micro"]) #mainCard>.mode-line,
+  body[data-view="micro"]:not([data-mode="micro"]) #mainCard>#mainTransport,
+  body[data-view="micro"]:not([data-mode="micro"]) #mainCard>.quality-step,
+  body[data-view="micro"]:not([data-mode="micro"]) #mainCard>#exportSkill,
+  body[data-view="micro"]:not([data-mode="micro"]) #mainCard>.actions,
+  body[data-view="paste"]:not([data-mode="paste"]) #mainCard>#stage,
+  body[data-view="paste"]:not([data-mode="paste"]) #mainCard>.mode-line,
+  body[data-view="paste"]:not([data-mode="paste"]) #mainCard>#mainTransport,
+  body[data-view="paste"]:not([data-mode="paste"]) #mainCard>.quality-step,
+  body[data-view="paste"]:not([data-mode="paste"]) #mainCard>#exportSkill,
+  body[data-view="paste"]:not([data-mode="paste"]) #mainCard>.actions,
+  body[data-view="style"]:not([data-mode="template"]) #mainCard>#stage,
+  body[data-view="style"]:not([data-mode="template"]) #mainCard>.mode-line,
+  body[data-view="style"]:not([data-mode="template"]) #mainCard>#mainTransport,
+  body[data-view="style"]:not([data-mode="template"]) #mainCard>.quality-step,
+  body[data-view="style"]:not([data-mode="template"]) #mainCard>#exportSkill,
+  body[data-view="style"]:not([data-mode="template"]) #mainCard>.actions{display:none!important}
+  /* Kartu penampil tool lanjutan tidak tampil sebagai kotak kosong
+     sebelum pratinjaunya dibuka. */
+  body[data-view="template"]:not(.viewer-ready) #mainCard,
+  body[data-view="micro"]:not(.viewer-ready) #mainCard,
+  body[data-view="paste"]:not(.viewer-ready) #mainCard,
+  body[data-view="style"]:not(.viewer-ready) #mainCard,
+  body[data-view="template"]:not([data-mode="template"]) #mainCard,
+  body[data-view="micro"]:not([data-mode="micro"]) #mainCard,
+  body[data-view="paste"]:not([data-mode="paste"]) #mainCard,
+  body[data-view="style"]:not([data-mode="template"]) #mainCard{display:none!important}
+  #advancedPanel .acc.view-active{border-top:0}
+  /* Cerita: penampil utama hanya setelah generate (viewer-ready). */
+  body[data-view="story"] .html-gen{display:none!important}
+
+  /* Judul tampilan + tombol kembali ke daftar Lanjutan */
+  .view-bar{display:flex;align-items:center;gap:.7rem;margin:.2rem 0 .9rem}
+  .view-bar h2{font-size:1.18rem;font-weight:800;margin:0;min-width:0}
+  #btnViewBack{flex:none;min-height:42px;padding:.35rem .85rem;border-radius:999px;
+    border:1px solid rgba(255,79,163,.55);background:rgba(255,79,163,.1);
+    color:var(--accent2);font-weight:700;font-size:.88rem;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  #btnViewBack:hover{background:rgba(255,79,163,.18)}
+
+  /* Daftar pilihan tool (Beranda & Fitur Lanjutan) */
+  .tool-picker h2{font-size:1.18rem;font-weight:800;margin:.2rem 0 .3rem}
+  .tool-picker .picker-note{color:var(--muted);font-size:.9rem;line-height:1.5;margin:0 0 .9rem}
+  .tool-list{display:grid;gap:.6rem}
+  .tool-item{width:100%;min-height:66px;padding:.75rem .9rem;border-radius:18px;
+    border:1px solid #26262b;background:rgba(20,20,22,.88);color:#fff;text-align:left;
+    display:flex;align-items:center;gap:.85rem;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .tool-item:hover,.tool-item:focus-visible{border-color:rgba(255,79,163,.55);outline:none}
+  .tool-ico{width:46px;height:46px;flex:none;border-radius:50%;display:grid;place-items:center;
+    background:rgba(255,79,163,.13);color:var(--accent2)}
+  .tool-ico svg{width:23px;height:23px}
+  .tool-item strong{display:block;font-size:1rem;line-height:1.25}
+  .tool-item small{display:block;color:var(--muted);font-size:.82rem;line-height:1.4;margin-top:.12rem}
+  .tool-chev{margin-left:auto;flex:none;color:var(--muted);font-size:1.25rem;line-height:1}
 </style>
 </head>
-<body>
+<body data-view="home" data-mode="photo">
 <!-- Sidebar utama: logo, tombol + pink, navigasi ikon -->
 <nav class="rail" aria-label="Navigasi utama GerakFoto">
   <div class="rail-logo" aria-hidden="true">
@@ -749,18 +911,102 @@
     <h1>Editor Motion Graphics</h1>
   </header>
 
+  <div class="view-bar" id="viewBar" hidden>
+    <button id="btnViewBack" type="button" hidden>‹ Lanjutan</button>
+    <h2 id="viewTitle"></h2>
+  </div>
+
+  <!-- Beranda: hanya pilihan tool; formulir tool tidak tampil di sini -->
+  <section class="tool-picker" id="homeView" aria-label="Beranda — pilih tool">
+    <h2>Mau buat apa?</h2>
+    <p class="picker-note">Pilih satu tool. Hanya tool itu yang tampil; tool lain bisa dibuka kapan saja dari toolbar kiri atau tombol + pink.</p>
+    <div class="tool-list">
+      <button class="tool-item" type="button" data-go="photo">
+        <span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m5 17.5 4.5-4 3.2 2.8 2.6-2.2L19 17.5"/></svg></span>
+        <span><strong>Foto Motion</strong><small>Foto jadi video animasi</small></span>
+        <span class="tool-chev" aria-hidden="true">›</span>
+      </button>
+      <button class="tool-item" type="button" data-go="story">
+        <span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="6" width="13" height="12" rx="3"/><path d="m16.5 10.6 4-2.3v7.4l-4-2.3"/></svg></span>
+        <span><strong>Video Cerita</strong><small>Tempel prompt atau naskah, langsung generate</small></span>
+        <span class="tool-chev" aria-hidden="true">›</span>
+      </button>
+      <button class="tool-item" type="button" data-go="audio">
+        <span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10v4M9 7v10M13 4.5v15M17 8v8M21 10.5v3"/></svg></span>
+        <span><strong>Audio &amp; Musik</strong><small>Musik latar untuk video</small></span>
+        <span class="tool-chev" aria-hidden="true">›</span>
+      </button>
+      <button class="tool-item" type="button" data-go="design">
+        <span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5 4 4L9 19l-4.6 1.1L5.5 15.5z"/><path d="m12.8 7.2 4 4"/></svg></span>
+        <span><strong>Desain &amp; Konverter</strong><small>SVG / PNG / JPG ke EPS &amp; PDF</small></span>
+        <span class="tool-chev" aria-hidden="true">›</span>
+      </button>
+      <button class="tool-item" type="button" data-go="project">
+        <span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg></span>
+        <span><strong>Proyek</strong><small>Riwayat dan simpanan proyek</small></span>
+        <span class="tool-chev" aria-hidden="true">›</span>
+      </button>
+      <button class="tool-item" type="button" data-go="advanced">
+        <span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11M20 17h-1"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg></span>
+        <span><strong>Fitur Lanjutan</strong><small>Template, kode HTML, microstock, dan lainnya</small></span>
+        <span class="tool-chev" aria-hidden="true">›</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Fitur Lanjutan: hanya daftar tool; memilih satu menampilkan tool itu saja -->
+  <section class="tool-picker" id="advancedList" aria-label="Fitur Lanjutan — pilih tool">
+    <div class="tool-list">
+      <button class="tool-item" type="button" data-go="template">
+        <span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 15.5h16M9.5 15.5V20"/></svg></span>
+        <span><strong>Template Editor</strong><small>7 template teks, gambar &amp; logo siap edit</small></span>
+        <span class="tool-chev" aria-hidden="true">›</span>
+      </button>
+      <button class="tool-item" type="button" data-go="paste">
+        <span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m8.5 8-4 4 4 4M15.5 8l4 4-4 4"/></svg></span>
+        <span><strong>Paste Kode HTML</strong><small>Tempel kode animasi, render jadi video</small></span>
+        <span class="tool-chev" aria-hidden="true">›</span>
+      </button>
+      <button class="tool-item" type="button" data-go="micro">
+        <span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.2-3.6-8.5S9.6 5.8 12 3.5z"/></svg></span>
+        <span><strong>Microstock &amp; Metadata</strong><small>8 latar generik loop mulus + metadata siap salin</small></span>
+        <span class="tool-chev" aria-hidden="true">›</span>
+      </button>
+      <button class="tool-item" type="button" data-go="design">
+        <span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5 4 4L9 19l-4.6 1.1L5.5 15.5z"/><path d="m12.8 7.2 4 4"/></svg></span>
+        <span><strong>Konverter File Desain</strong><small>SVG / PNG / JPG menjadi EPS, PNG, JPG, PDF</small></span>
+        <span class="tool-chev" aria-hidden="true">›</span>
+      </button>
+      <button class="tool-item" type="button" data-go="htmlgen">
+        <span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h7l4 4v12a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 20V5.5A1.5 1.5 0 0 1 7 4z"/><path d="m10 12-1.8 1.8L10 15.6M14 12l1.8 1.8L14 15.6"/></svg></span>
+        <span><strong>Generator Kode HTML</strong><small>Kode HTML mandiri dari foto dan efek aktif</small></span>
+        <span class="tool-chev" aria-hidden="true">›</span>
+      </button>
+      <button class="tool-item" type="button" data-go="audio">
+        <span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10v4M9 7v10M13 4.5v15M17 8v8M21 10.5v3"/></svg></span>
+        <span><strong>Audio &amp; Musik</strong><small>Musik bawaan atau musikmu sendiri</small></span>
+        <span class="tool-chev" aria-hidden="true">›</span>
+      </button>
+      <button class="tool-item" type="button" data-go="style">
+        <span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19.5 12 5l7 14.5M7.6 14.5h8.8"/></svg></span>
+        <span><strong>Desain — Teks, Warna &amp; Gaya</strong><small>Isi teks template, preset warna, font, animasi</small></span>
+        <span class="tool-chev" aria-hidden="true">›</span>
+      </button>
+    </div>
+  </section>
+
   <section class="onboarding" id="onboarding" aria-label="Cara cepat memakai aplikasi" hidden>
     <button class="close" id="btnCloseOnboarding" type="button" aria-label="Tutup panduan singkat">×</button>
     <h2>Buat video pertamamu dalam 3 langkah</h2>
     <ol>
       <li><b>Pilih foto</b> atau coba salah satu contoh.</li>
       <li><b>Pilih gaya animasi</b> yang dibuat otomatis, lalu edit bila mau.</li>
-      <li><b>Ketuk Buat &amp; Unduh Video.</b> Foto dan musikmu tetap diproses di perangkat ini. Mau video cerita? Ketuk mode <b>Story Motion</b>, tempel prompt atau naskah, lalu tekan Generate — file videonya langsung dirender sampai muncul pemutar dan tombol unduh.</li>
+      <li><b>Ketuk Buat &amp; Unduh Video.</b> Foto dan musikmu tetap diproses di perangkat ini. Mau video cerita? Ketuk <b>Cerita</b> di toolbar kiri, tempel prompt atau naskah, lalu tekan Generate — file videonya langsung dirender sampai muncul pemutar dan tombol unduh.</li>
     </ol>
   </section>
 
   <!-- ===== Alur utama ===== -->
-  <section class="card" aria-label="Buat video dari foto atau cerita">
+  <section class="card" id="mainCard" aria-label="Tool yang sedang dibuka">
     <div class="mode-switch" role="group" aria-label="Pilih mode pembuatan video">
       <button class="mode-switch-btn active" type="button" data-app-mode="photo" aria-pressed="true">Foto Motion<small>Foto + perintah animasi</small></button>
       <button class="mode-switch-btn" type="button" data-app-mode="story" aria-pressed="false">Story Motion<small>Tempel prompt atau naskah, langsung generate video cerita</small></button>
@@ -1044,7 +1290,7 @@
             <input id="storyNarrationInput" type="file" accept="audio/*" hidden>
             <p class="status" id="storyNarrationStatus" aria-live="polite">Belum ada audio narasi unggahan. Hasil bawaan: Video + Musik.</p>
           </div>
-          <p class="hint">Proyek Story Motion tersimpan otomatis di riwayat lokal (Fitur Lanjutan → Proyek).</p>
+          <p class="hint">Proyek Story Motion tersimpan otomatis di riwayat lokal (toolbar Proyek).</p>
         </div>
       </details>
     </section>
@@ -1346,7 +1592,7 @@
         <span class="chev" aria-hidden="true">▾</span>
       </button>
       <div class="acc-body" id="accTemplate" hidden>
-        <p class="hint">Ketuk template untuk memakainya di pratinjau. Foto dari langkah 1 tampil sebagai layer gambar/logo. Teks yang sudah kamu edit tidak tertimpa saat ganti template.</p>
+        <p class="hint">Ketuk template untuk memakainya di pratinjau. Foto dari Foto Motion tampil sebagai layer gambar/logo. Teks yang sudah kamu edit tidak tertimpa saat ganti template.</p>
         <div class="skill-box" id="templateSkill">
           <p class="skill-title">Skill Template — pilih tujuanmu</p>
           <p class="skill-note" id="templateSkillNote" aria-live="polite">Satu ketuk mengatur template, warna, font, animasi, rasio, dan durasi. Teks contoh hanya dipakai bila teksmu masih bawaan.</p>
@@ -1749,7 +1995,7 @@
         <h3>Skill pintar tiap tool</h3>
         <p>Setiap tool punya skill lokal yang bisa diterapkan sekali ketuk: Foto Motion menganalisis suasana, warna, area terang/gelap, dan kualitas foto lalu menyarankan format/skala/durasi; Story Motion membedakan prompt dan naskah jadi, membuat cerita lokal dari prompt, lalu memeriksa struktur hook–konflik–twist–penutup, durasi narasi, latar/efek, dan caption; Template Editor mengatur gaya dari tujuanmu; Paste Kode HTML memeriksa renderAtTime, referensi eksternal, dan keamanan kode; Microstock menyarankan tema aman dan metadata relevan; Konverter mendeteksi vektor/raster, teks belum outline, dan filter/mask; Generator Kode HTML punya mode Ringkas/Lengkap; Musik/Teks/Logo menyesuaikan suasana dan kontras; Ekspor punya preset TikTok/Reels/Shorts, YouTube, microstock, dan hemat HP. Skill pintar berjalan lokal di perangkat; API AI Story Motion bersifat opsional dengan kunci milikmu sendiri, dan saran selalu bisa kamu ubah lagi.</p>
         <h3>Pertanyaan umum</h3>
-        <details><summary>Bagaimana cara membuat video cerita Story Motion?</summary><p>Ketuk mode Story Motion, lalu tempel salah satu dari tiga hal ke satu kolom yang tersedia: <b>prompt/perintah</b> (misalnya “Buatkan video cerita horor tentang penjaga kos, durasi 60 detik, narasi dan subtitle, plot twist…”), <b>naskah cerita jadi</b> dari AI lain, atau <b>JSON storyboard</b> dari AI lain. Aplikasi mendeteksinya otomatis: prompt dibuatkan cerita (judul, hook, konflik, twist, penutup, adegan visual animasi dengan latar spesifik, tokoh/subjek bergerak, objek penting, kamera, efek, kata kunci, subtitle, musik, caption) dan prompt-nya tidak dibacakan; naskah jadi langsung dibuat adegan visual; JSON storyboard divalidasi lalu dirender lokal mengikuti subjek, aksi, atribut, latar, waktu/cuaca, pendukung, dan larangannya. Setelah Generate, aplikasi <b>langsung merender file video MP4/WebM</b> dengan progres dan tombol batal, lalu menampilkan pemutar hasil dan tombol Unduh Video — tidak berhenti di naskah/pratinjau. Pilihan audio: Video + Musik, Video + Audio Narasi Unggahan, atau Pratinjau Suara Perangkat (TTS hanya pratinjau, tidak masuk file). Naskah hasil generate tampil dan bisa diedit lalu dirender ulang. Secara bawaan generator cerita dari prompt berbasis templat dan kata kunci lokal. Bila kamu sendiri mengaktifkan API AI Sendiri, prompt dikirim ke penyedia pilihanmu untuk dibuatkan storyboard JSON, lalu renderer lokal tetap menggambar motion graphics 2D-nya; naskah jadi dan JSON manual selalu diproses lokal tanpa API. Subjek utama yang kamu sebut (misalnya pelangi, ayam, kucing, mobil merah) menjadi fokus visual dan naskah di semua adegan — genre hanya mengatur suasana, dan larangan seperti “tanpa manusia” atau “tanpa ayam” dipatuhi. Ringkasan deteksi subjek, aksi, jumlah, latar, waktu, cuaca, suasana, dan objek pendukung tampil sebelum render. Waktu dan cuaca eksplisit dipatuhi di semua adegan: siang terik berarti langit biru, matahari, dan awan putih tanpa bulan/bintang; malam berarti langit gelap dan bulan/bintang tanpa matahari; hujan/mendung membuat awan abu dan matahari tertutup. Garis sinar cahaya vertikal tidak muncul sebagai bawaan — hanya bila prompt eksplisit meminta “sinar cahaya”, “berkas cahaya”, “light rays”, atau “cahaya menembus”. Dekorasi lengkung/titik cahaya, kilau, fairy lights, dan senter juga tidak muncul sebagai templat bawaan; hanya bila diminta eksplisit. Tiang lampu hanya ada di latar yang memang membutuhkannya (kota, kos, jalan), bukan di alam/taman. Subtitle dibungkus dengan margin aman agar tidak terpotong, kereta digambar utuh sebagai lokomotif + gerbong di atas rel/peron, hewan bermain dengan kaki menapak tanah, waktu malam konsisten di semua adegan, dan pelangi setelah hujan dimulai dari hujan reda singkat lalu langit cerah dominan. Bahasa Indonesia yang dipahami luas: sinonim dan kata tidak baku (bikin, tampilkan, vidio), subjek umum (hewan, kendaraan, tempat, alam, profesi, benda, makanan, tumbuhan, bangunan), kata sifat/warna/ukuran, kata kerja (bermain, berlari, terbang, berenang, memasak, menunggu, tiba, berangkat), jumlah (satu, dua, tiga, banyak, sekelompok), gaya (kartun, sinematik, lucu, horor, romantis, fantasi, realistis sederhana), negasi (tanpa, jangan, tidak ada, bukan), dan kalimat bebas seperti “seekor kucing oranye bermain di taman bunga pada pagi hari”. Kata yang belum dikenal tetap dipakai apa adanya sebagai subjek, bukan diganti templat acak. Durasi yang kamu tulis dipatuhi apa adanya — 5, 10, 15, 30, atau 60 detik (angka maupun kata seperti “sepuluh detik”) — dengan jumlah adegan yang menyesuaikan. Frasa profesi seperti “penjaga kos”, “guru sekolah”, dan “dokter rumah sakit” menjadi tokoh manusia dengan latar terkait, dan “pelangi muncul setelah hujan” dimulai dari hujan yang mereda lalu langit cerah. Pemahaman kalimatnya mengikuti urutan subjek–kata kerja–objek: subjek sebelum kata kerja menjadi tokoh utama besar, sedangkan objek sesudah kata kerja menjadi pendukung. Contohnya nelayan tua menjala ikan di dermaga dengan perahu kayu saat fajar berkabut; robot kecil menyiram bunga di kebun sekolah; bus kuning melintasi jembatan saat gerimis tipis; kupu-kupu bersayap ungu hinggap di bunga oranye; dokter memeriksa pasien di rumah sakit; capybara berenang dekat pohon kelapa; anak kecil bermain layang-layang merah yang terbang tinggi di lapangan rumput; dan kincir angin berputar di ladang gandum kuning saat senja mendung. Atribut seperti tua, kayu, kecil, kuning, ungu pada sayap, oranye, dan merah menempel pada pemiliknya. Fajar berkabut tampil redup berkabut, gerimis tipis tidak menjadi hujan deras, pagi tidak berubah menjadi matahari tenggelam, dan senja mendung tetap redup. Balon, pinus, kapal, tas, burung, pohon besar, awan berlebihan, dan garis cahaya putih dekoratif tidak ditambahkan sebagai objek stok; hanya objek dari prompt/latar wajar kecil yang digambar.</p></details>
+        <details><summary>Bagaimana cara membuat video cerita Story Motion?</summary><p>Ketuk Cerita di toolbar kiri, lalu tempel salah satu dari tiga hal ke satu kolom yang tersedia: <b>prompt/perintah</b> (misalnya “Buatkan video cerita horor tentang penjaga kos, durasi 60 detik, narasi dan subtitle, plot twist…”), <b>naskah cerita jadi</b> dari AI lain, atau <b>JSON storyboard</b> dari AI lain. Aplikasi mendeteksinya otomatis: prompt dibuatkan cerita (judul, hook, konflik, twist, penutup, adegan visual animasi dengan latar spesifik, tokoh/subjek bergerak, objek penting, kamera, efek, kata kunci, subtitle, musik, caption) dan prompt-nya tidak dibacakan; naskah jadi langsung dibuat adegan visual; JSON storyboard divalidasi lalu dirender lokal mengikuti subjek, aksi, atribut, latar, waktu/cuaca, pendukung, dan larangannya. Setelah Generate, aplikasi <b>langsung merender file video MP4/WebM</b> dengan progres dan tombol batal, lalu menampilkan pemutar hasil dan tombol Unduh Video — tidak berhenti di naskah/pratinjau. Pilihan audio: Video + Musik, Video + Audio Narasi Unggahan, atau Pratinjau Suara Perangkat (TTS hanya pratinjau, tidak masuk file). Naskah hasil generate tampil dan bisa diedit lalu dirender ulang. Secara bawaan generator cerita dari prompt berbasis templat dan kata kunci lokal. Bila kamu sendiri mengaktifkan API AI Sendiri, prompt dikirim ke penyedia pilihanmu untuk dibuatkan storyboard JSON, lalu renderer lokal tetap menggambar motion graphics 2D-nya; naskah jadi dan JSON manual selalu diproses lokal tanpa API. Subjek utama yang kamu sebut (misalnya pelangi, ayam, kucing, mobil merah) menjadi fokus visual dan naskah di semua adegan — genre hanya mengatur suasana, dan larangan seperti “tanpa manusia” atau “tanpa ayam” dipatuhi. Ringkasan deteksi subjek, aksi, jumlah, latar, waktu, cuaca, suasana, dan objek pendukung tampil sebelum render. Waktu dan cuaca eksplisit dipatuhi di semua adegan: siang terik berarti langit biru, matahari, dan awan putih tanpa bulan/bintang; malam berarti langit gelap dan bulan/bintang tanpa matahari; hujan/mendung membuat awan abu dan matahari tertutup. Garis sinar cahaya vertikal tidak muncul sebagai bawaan — hanya bila prompt eksplisit meminta “sinar cahaya”, “berkas cahaya”, “light rays”, atau “cahaya menembus”. Dekorasi lengkung/titik cahaya, kilau, fairy lights, dan senter juga tidak muncul sebagai templat bawaan; hanya bila diminta eksplisit. Tiang lampu hanya ada di latar yang memang membutuhkannya (kota, kos, jalan), bukan di alam/taman. Subtitle dibungkus dengan margin aman agar tidak terpotong, kereta digambar utuh sebagai lokomotif + gerbong di atas rel/peron, hewan bermain dengan kaki menapak tanah, waktu malam konsisten di semua adegan, dan pelangi setelah hujan dimulai dari hujan reda singkat lalu langit cerah dominan. Bahasa Indonesia yang dipahami luas: sinonim dan kata tidak baku (bikin, tampilkan, vidio), subjek umum (hewan, kendaraan, tempat, alam, profesi, benda, makanan, tumbuhan, bangunan), kata sifat/warna/ukuran, kata kerja (bermain, berlari, terbang, berenang, memasak, menunggu, tiba, berangkat), jumlah (satu, dua, tiga, banyak, sekelompok), gaya (kartun, sinematik, lucu, horor, romantis, fantasi, realistis sederhana), negasi (tanpa, jangan, tidak ada, bukan), dan kalimat bebas seperti “seekor kucing oranye bermain di taman bunga pada pagi hari”. Kata yang belum dikenal tetap dipakai apa adanya sebagai subjek, bukan diganti templat acak. Durasi yang kamu tulis dipatuhi apa adanya — 5, 10, 15, 30, atau 60 detik (angka maupun kata seperti “sepuluh detik”) — dengan jumlah adegan yang menyesuaikan. Frasa profesi seperti “penjaga kos”, “guru sekolah”, dan “dokter rumah sakit” menjadi tokoh manusia dengan latar terkait, dan “pelangi muncul setelah hujan” dimulai dari hujan yang mereda lalu langit cerah. Pemahaman kalimatnya mengikuti urutan subjek–kata kerja–objek: subjek sebelum kata kerja menjadi tokoh utama besar, sedangkan objek sesudah kata kerja menjadi pendukung. Contohnya nelayan tua menjala ikan di dermaga dengan perahu kayu saat fajar berkabut; robot kecil menyiram bunga di kebun sekolah; bus kuning melintasi jembatan saat gerimis tipis; kupu-kupu bersayap ungu hinggap di bunga oranye; dokter memeriksa pasien di rumah sakit; capybara berenang dekat pohon kelapa; anak kecil bermain layang-layang merah yang terbang tinggi di lapangan rumput; dan kincir angin berputar di ladang gandum kuning saat senja mendung. Atribut seperti tua, kayu, kecil, kuning, ungu pada sayap, oranye, dan merah menempel pada pemiliknya. Fajar berkabut tampil redup berkabut, gerimis tipis tidak menjadi hujan deras, pagi tidak berubah menjadi matahari tenggelam, dan senja mendung tetap redup. Balon, pinus, kapal, tas, burung, pohon besar, awan berlebihan, dan garis cahaya putih dekoratif tidak ditambahkan sebagai objek stok; hanya objek dari prompt/latar wajar kecil yang digambar.</p></details>
         <details><summary>Bagaimana cara memakai API AI Sendiri di Story Motion?</summary><p>Buka panel <b>API AI Sendiri (Opsional)</b> di Story Motion. Kamu bisa mengisi satu kunci milikmu sendiri untuk Gemini, Groq, OpenRouter, OpenAI/GPT, Claude/Anthropic, dan/atau endpoint kompatibel OpenAI kustom, memilih model teks, menggeser urutan prioritas dengan tombol naik/turun, mengetes koneksi, dan menghapus kunci. Aktifkan sakelar utama <b>Gunakan API AI saat Generate prompt</b> bila ingin prompt dikirim ke penyedia aktif untuk dibuatkan storyboard JSON terstruktur. Bila penyedia pertama kuota habis/429, error, timeout, atau modelnya gagal, aplikasi otomatis mencoba penyedia berikutnya sesuai urutan; bila semua gagal atau belum diisi, kamus lokal dipakai. Ini fallback antar-penyedia yang sah, bukan rotasi banyak akun/kunci untuk mengakali limit: satu kunci per penyedia. Kunci hanya disimpan lokal di browser/perangkat ini, tidak ditampilkan penuh setelah disimpan, tidak dimasukkan ke proyek/riwayat/checkpoint/ekspor/HTML, dan hanya dikirim ke penyedia terkait. Gemini/Groq/OpenRouter mungkin mempunyai kuota gratis terbatas; OpenAI dan Claude umumnya berbayar, dan biaya/kuota adalah tanggung jawabmu ke penyedia. Tanpa kunci, ketuk <b>Salin Prompt Storyboard untuk AI Gratis</b>, tempel ke AI pilihanmu, lalu tempel hasil JSON storyboard-nya kembali ke kolom Story Motion yang sama. Renderer mengikuti JSON persis: subjek utama besar, aksi, atribut, latar, waktu/cuaca, pendukung, larangan, durasi tepat, tanpa objek stok/garis cahaya tak diminta.</p></details>
         <details><summary>Apakah suara narasi ikut terekspor?</summary><p>Suara perangkat (text-to-speech) hanya untuk pratinjau dan di kebanyakan browser tidak bisa direkam ke file video. Unggah audio narasi rekamanmu agar ikut terekspor bersama musik latar, atau timpa audio narasi ke hasil ekspor di editor video lain. Subtitle .srt juga bisa diunduh terpisah.</p></details>
         <details><summary>Mengapa hasil saya WebM, bukan MP4?</summary><p>Format bergantung pada dukungan browser. Aplikasi memilih MP4 bila tersedia; bila tidak, WebM dipakai agar ekspor tetap berhasil. Coba Chrome atau Edge terbaru untuk peluang MP4 lebih besar.</p></details>
@@ -1773,7 +2019,7 @@
     </div>
   </div>
 
-  <footer>Semua proses utama berjalan lokal di perangkatmu. Bantuan, privasi, lisensi musik, template, microstock, dan konverter file desain tersedia di Fitur Lanjutan.</footer>
+  <footer>Semua proses utama berjalan lokal di perangkatmu. Template, microstock, dan konverter file desain tersedia di toolbar Lanjutan.</footer>
 </main>
 
 <!-- Panduan instal PWA -->
@@ -4036,6 +4282,7 @@ function setMode(mode, detail){
     setVideoViewerReady(true);
   }
   S.mode = mode;
+  document.body.setAttribute("data-mode", mode);
   $("modeLabel").textContent = MODE_LABELS[mode] + (detail ? " — " + detail : "");
   $("btnBackPhoto").hidden = mode === "photo";
   document.body.classList.toggle("story-mode", mode === "story");
@@ -4050,10 +4297,16 @@ function setMode(mode, detail){
     btn.classList.toggle("active", active);
     btn.setAttribute("aria-pressed", active ? "true" : "false");
   });
+  /* Status aktif toolbar mengikuti tampilan tool yang sedang dibuka,
+     bukan mode render (template/microstock/paste tetap di Lanjutan). */
+  var railName = (typeof VIEW_RAIL !== "undefined" &&
+      VIEW_RAIL[currentView]) ||
+    (mode === "story" ? "story" : "photo");
   document.querySelectorAll("[data-rail]").forEach(function(btn){
-    var rail = btn.getAttribute("data-rail");
-    btn.classList.toggle("active",
-      rail === mode || (rail === "photo" && mode !== "story"));
+    var active = btn.getAttribute("data-rail") === railName;
+    btn.classList.toggle("active", active);
+    if (active) btn.setAttribute("aria-current", "page");
+    else btn.removeAttribute("aria-current");
   });
   if (previousMode === "story" && mode !== "story" &&
       typeof stopStoryAudioPreview === "function") stopStoryAudioPreview();
@@ -4086,36 +4339,99 @@ function updateSafeArea(){
   var safeBtn = $("btnSafeArea");
   if (safeBtn) safeBtn.setAttribute("aria-pressed", $("chkSafe").checked ? "true" : "false");
 }
-safe("navigasi", function(){
-  var btnAdv = $("btnAdvanced"), panel = $("advancedPanel");
-  on(btnAdv, "click", function(){
-    var open = panel.hidden;
-    panel.hidden = !open;
-    btnAdv.setAttribute("aria-expanded", String(open));
+
+/* ---------- Satu tool per tampilan ----------
+   Toolbar kiri / tombol + / Beranda / daftar Lanjutan menentukan tool
+   yang tampil di area utama. Panel tool lain disembunyikan sepenuhnya
+   (bukan dilipat di halaman panjang yang sama); DOM tidak dipindah,
+   jadi isi formulir dan state tiap tool tidak hilang saat pindah. */
+var currentView = "home";
+var VIEW_TITLES = {
+  photo: "Foto Motion", project: "Proyek & Riwayat",
+  advanced: "Fitur Lanjutan", help: "Bantuan & Privasi",
+  audio: "Audio & Musik", design: "Konverter File Desain",
+  template: "Template Editor", paste: "Paste Kode HTML",
+  micro: "Microstock & Metadata",
+  style: "Desain — Teks, Warna & Gaya",
+  htmlgen: "Generator Kode HTML"
+};
+var VIEW_RAIL = {
+  home: "home", photo: "photo", story: "story", project: "history",
+  advanced: "advanced", help: "help", audio: "advanced",
+  design: "advanced", template: "advanced", paste: "advanced",
+  micro: "advanced", style: "advanced", htmlgen: "advanced"
+};
+var VIEW_ACC = {
+  template: "accTemplate", paste: "accPaste", micro: "accMicro",
+  style: "accStyle", project: "accProject", design: "accDesign",
+  help: "accHelp"
+};
+var VIEW_BACK = {
+  template: 1, paste: 1, micro: 1, style: 1, design: 1, audio: 1,
+  htmlgen: 1
+};
+function showView(view, opts){
+  opts = opts || {};
+  if (!VIEW_RAIL[view]) view = "home";
+  currentView = view;
+  /* Mode render mengikuti tool utama; tool lanjutan tidak memaksa mode
+     sampai pengguna memilih template/microstock atau menerapkan kode,
+     agar penampil video tidak muncul sebelum ada yang digenerate. */
+  if (view === "photo" && S.mode !== "photo") setMode("photo");
+  else if (view === "story" && S.mode !== "story") setMode("story");
+  document.body.setAttribute("data-view", view);
+  document.querySelectorAll("[data-rail]").forEach(function(btn){
+    var active = btn.getAttribute("data-rail") === VIEW_RAIL[view];
+    btn.classList.toggle("active", active);
+    if (active) btn.setAttribute("aria-current", "page");
+    else btn.removeAttribute("aria-current");
   });
-  var heads = document.querySelectorAll(".acc-head");
-  heads.forEach(function(head){
+  var bar = $("viewBar"), title = VIEW_TITLES[view] || "";
+  if (bar) {
+    bar.hidden = !title;
+    if (title) $("viewTitle").textContent = title;
+    $("btnViewBack").hidden = !VIEW_BACK[view];
+  }
+  var accId = VIEW_ACC[view] || null;
+  var panel = $("advancedPanel");
+  if (panel) panel.hidden = !accId;
+  document.querySelectorAll("#advancedPanel .acc").forEach(function(acc){
+    var body = acc.querySelector(".acc-body");
+    var active = !!body && ((accId && body.id === accId) ||
+      (view === "help" && body.id === "accInstall"));
+    acc.classList.toggle("view-active", active);
+    if (body) body.hidden = !active;
+    var head = acc.querySelector(".acc-head");
+    if (head) head.setAttribute("aria-expanded", String(active));
+  });
+  if (view === "audio" && $("foldMusic")) $("foldMusic").open = true;
+  if (!opts.keepScroll) window.scrollTo({ top: 0, behavior: "auto" });
+  try { drawFrame(); } catch (err) {}
+}
+
+safe("navigasi", function(){
+  /* Kepala akordeon & tombol Fitur Lanjutan lama tidak lagi tampil di
+     area utama; handler ini hanya berjaga bila keduanya terpicu. */
+  var ACC_VIEW = {
+    accTemplate: "template", accPaste: "paste", accMicro: "micro",
+    accStyle: "style", accProject: "project", accDesign: "design",
+    accHelp: "help", accInstall: "help"
+  };
+  on($("btnAdvanced"), "click", function(){ showView("advanced"); });
+  document.querySelectorAll(".acc-head").forEach(function(head){
     on(head, "click", function(){
-      var body = $(head.getAttribute("data-acc"));
-      var willOpen = body.hidden;
-      heads.forEach(function(other){
-        $(other.getAttribute("data-acc")).hidden = true;
-        other.setAttribute("aria-expanded", "false");
-      });
-      body.hidden = !willOpen;
-      head.setAttribute("aria-expanded", String(willOpen));
+      showView(ACC_VIEW[head.getAttribute("data-acc")] || "advanced");
     });
   });
-  on($("btnBackPhoto"), "click", function(){ setMode("photo"); });
+  on($("btnBackPhoto"), "click", function(){ showView("photo"); });
+  on($("btnViewBack"), "click", function(){ showView("advanced"); });
+  document.querySelectorAll("[data-go]").forEach(function(btn){
+    on(btn, "click", function(){ showView(btn.getAttribute("data-go")); });
+  });
   document.querySelectorAll("[data-app-mode]").forEach(function(btn){
     on(btn, "click", function(){
-      var target = btn.getAttribute("data-app-mode");
-      if (target === "story") {
-        setMode("story");
-        $("storyPanel").scrollIntoView({ behavior:"smooth", block:"start" });
-      } else {
-        setMode("photo");
-      }
+      showView(btn.getAttribute("data-app-mode") === "story"
+        ? "story" : "photo");
     });
   });
 });
@@ -4126,11 +4442,6 @@ safe("sidebar", function(){
   if (!btnPlus || !menu) return;
   var items = Array.prototype.slice.call(menu.querySelectorAll(".plus-item"));
 
-  function setRailActive(name){
-    document.querySelectorAll("[data-rail]").forEach(function(btn){
-      btn.classList.toggle("active", btn.getAttribute("data-rail") === name);
-    });
-  }
   function closeMenu(refocus){
     if (menu.hidden) return;
     menu.hidden = true;
@@ -4142,58 +4453,18 @@ safe("sidebar", function(){
     btnPlus.setAttribute("aria-expanded", "true");
     if (items[0]) items[0].focus();
   }
-  function scrollToEl(el){
-    if (el) el.scrollIntoView({ behavior:"smooth", block:"start" });
-  }
-  function openAdvanced(accId){
-    var panel = $("advancedPanel"), btnAdv = $("btnAdvanced");
-    if (panel.hidden) {
-      panel.hidden = false;
-      btnAdv.setAttribute("aria-expanded", "true");
-    }
-    if (accId) {
-      document.querySelectorAll(".acc-head").forEach(function(head){
-        var isTarget = head.getAttribute("data-acc") === accId;
-        $(head.getAttribute("data-acc")).hidden = !isTarget;
-        head.setAttribute("aria-expanded", String(isTarget));
-        if (isTarget) scrollToEl(head);
-      });
-    } else {
-      scrollToEl(btnAdv);
-    }
-  }
   function go(target){
-    if (target === "home") {
-      setMode("photo");
-      setRailActive("home");
-      window.scrollTo({ top:0, behavior:"smooth" });
-    } else if (target === "photo") {
-      setMode("photo");
-      scrollToEl($("photoStepLabel"));
-    } else if (target === "story") {
-      setMode("story");
-      scrollToEl($("storyPanel"));
-    } else if (target === "history") {
-      openAdvanced("accProject");
-      setRailActive("history");
-    } else if (target === "advanced") {
-      openAdvanced(null);
-      setRailActive("advanced");
-    } else if (target === "help") {
-      openAdvanced("accHelp");
-      setRailActive("help");
-    } else if (target === "audio") {
-      setMode("photo");
-      var fold = $("foldMusic");
-      if (fold) { fold.open = true; scrollToEl(fold); }
-    } else if (target === "design") {
-      openAdvanced("accDesign");
-      setRailActive("advanced");
-    } else if (target === "new") {
+    if (target === "home") showView("home");
+    else if (target === "photo") showView("photo");
+    else if (target === "story") showView("story");
+    else if (target === "history") showView("project");
+    else if (target === "advanced") showView("advanced");
+    else if (target === "help") showView("help");
+    else if (target === "audio") showView("audio");
+    else if (target === "design") showView("design");
+    else if (target === "new") {
       hideVideoViewer();
-      setMode("photo");
-      setRailActive("home");
-      window.scrollTo({ top:0, behavior:"smooth" });
+      showView("photo");
       var photoBtn = $("btnPhoto");
       if (photoBtn) setTimeout(function(){
         try { photoBtn.focus({ preventScroll:true }); } catch (err) { photoBtn.focus(); }
@@ -5960,8 +6231,8 @@ function setHtmlGenStatus(msg, cls){
 }
 function withGeneratedHtml(action){
   if (!S.photo || !S.photo.naturalWidth) {
-    setHtmlGenStatus("Pilih foto dulu di langkah 1, lalu ketuk lagi tombol ini.", "err");
-    $("btnPhoto").scrollIntoView({ behavior: "smooth", block: "center" });
+    setHtmlGenStatus("Pilih foto dulu di Foto Motion, lalu ketuk lagi tombol ini.", "err");
+    showView("photo");
     $("btnPhoto").focus({ preventScroll: true });
     return;
   }
@@ -20325,7 +20596,7 @@ function applyExportGoal(goal){
 function skillHtmlCheck(){
   if (!S.photo || !S.photo.naturalWidth) {
     skillNote("htmlSkillNote",
-      "<span class=\"warn\">Pilih foto dulu di langkah 1</span>, lalu " +
+      "<span class=\"warn\">Pilih foto dulu di Foto Motion</span>, lalu " +
       "periksa ukuran kode HTML-nya di sini.");
     return;
   }
@@ -20768,8 +21039,8 @@ async function exportVideo(opts){
   $("exportBox").hidden = false;
   $("btnRetryExport").hidden = true;
   if (S.mode === "photo" && !S.photo) {
-    setExportStatus("Pilih foto dulu di langkah 1, atau ketuk salah satu contoh siap coba.", "err");
-    $("btnPhoto").scrollIntoView({ behavior:"smooth", block:"center" });
+    setExportStatus("Pilih foto dulu di Foto Motion, atau ketuk salah satu contoh siap coba.", "err");
+    showView("photo");
     $("btnPhoto").focus({ preventScroll:true });
     return false;
   }
@@ -20799,9 +21070,8 @@ async function exportVideo(opts){
     return false;
   }
   if (S.music === "upload" && !S.musicBuffer) {
-    $("foldMusic").open = true;
     setExportStatus("Musik Saya dipilih, tetapi file musik belum terbaca. Unggah musik dulu atau pilih musik bawaan/Tanpa Musik.", "err");
-    $("foldMusic").scrollIntoView({ behavior:"smooth", block:"center" });
+    showView("audio");
     return false;
   }
   var picked = pickMime();
@@ -21558,6 +21828,10 @@ function applyProjectInner(data){
   else if (mode === "micro") setMode("micro", MICRO_META[S.micro].name);
   else if (mode === "story") setMode("story");
   else setMode("photo");
+  showView(mode === "story" ? "story"
+    : mode === "template" ? "template"
+    : mode === "micro" ? "micro"
+    : mode === "paste" ? "paste" : "photo");
   /* Foto yang sudah ada di sesi ini tidak boleh tertinggal dengan kolom
      kosong. Bila proyek membawa foto sendiri, pemeriksaan menunggu foto
      itu selesai dimuat agar statusnya berasal dari foto proyek tersebut,
@@ -21856,7 +22130,9 @@ safe("init utama", function(){
      langsung tampilkan Story Motion dengan tombol Mode Aman. */
   if (typeof restoreStoryCheckpoint === "function" &&
       restoreStoryCheckpoint()) {
-    setMode("story");
+    showView("story");
+  } else {
+    showView("home");
   }
   drawFrame();
   requestAnimationFrame(loop);
@@ -24188,7 +24464,9 @@ if (isTopLevel && window.origin !== "null" &&
   }
 }
 if (serviceWorker) {
-  serviceWorker.register("sw.js", { scope: "./" }).catch(function(){ /* editor tetap berjalan tanpa SW */ });
+  serviceWorker.register("sw.js", { scope: "./" }).catch(function(){
+    return serviceWorker.register("sw.js", { scope: "./" });
+  }).catch(function(){ /* editor tetap berjalan tanpa SW */ });
 }
 updateUI();
 })();
