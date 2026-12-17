@@ -844,6 +844,92 @@
   .tool-item strong{display:block;font-size:1rem;line-height:1.25}
   .tool-item small{display:block;color:var(--muted);font-size:.82rem;line-height:1.4;margin-top:.12rem}
   .tool-chev{margin-left:auto;flex:none;color:var(--muted);font-size:1.25rem;line-height:1}
+
+  /* ===== Beranda: hanya satu kotak pencarian besar seperti Muse =====
+     Area utama bersih dan kosong; tidak ada kartu tool, formulir, menu
+     bertumpuk, judul, atau penampil video. Saran hanya muncul saat
+     pengguna mengetik, sebagai daftar melayang di bawah kotak. */
+  body[data-view="home"] header.top{display:none}
+  body[data-view="home"] #homeView{display:flex}
+  #homeView{
+    min-height:calc(100dvh - 3.4rem);
+    flex-direction:column;align-items:center;justify-content:center;
+    padding-bottom:6vh;
+  }
+  .home-search-shell{position:relative;width:min(720px,100%)}
+  .home-search-form{
+    display:flex;align-items:flex-end;gap:.35rem;
+    background:#1d1d20;border:1px solid #34343b;border-radius:28px;
+    padding:.55rem .55rem .55rem 1.05rem;
+    box-shadow:0 24px 60px rgba(0,0,0,.5);
+    transition:border-color .15s ease,box-shadow .15s ease;
+  }
+  .home-search-form:focus-within{border-color:rgba(255,79,163,.75);
+    box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 0 3px rgba(255,79,163,.18)}
+  .home-search-ico{flex:none;width:22px;height:22px;color:var(--muted);
+    margin-bottom:.72rem;pointer-events:none}
+  #homeSearch{
+    flex:1;min-width:0;background:transparent;border:0;outline:none;
+    resize:none;font-size:1.05rem;line-height:1.45;color:var(--text);
+    padding:.55rem .15rem;max-height:132px;overflow-y:auto;
+  }
+  #homeSearch::placeholder{color:#8b8b97}
+  .home-search-clear{
+    flex:none;width:40px;height:40px;border:0;border-radius:50%;
+    background:transparent;color:var(--muted);font-size:1.15rem;line-height:1;
+    display:grid;place-items:center;margin-bottom:.15rem;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  }
+  .home-search-clear:hover{background:#2e2e34;color:#fff}
+  .home-search-send{
+    flex:none;width:47px;height:47px;border:0;border-radius:50%;
+    background:radial-gradient(circle at 32% 28%,#ff8ac2 0%,#ff4fa3 55%,#ef2f8d 100%);
+    color:#fff;display:grid;place-items:center;
+    box-shadow:0 8px 24px rgba(255,79,163,.45);
+    transition:opacity .15s ease,transform .15s ease;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  }
+  .home-search-send svg{width:21px;height:21px}
+  .home-search-send:hover{transform:scale(1.05)}
+  .home-search-send.is-empty{opacity:.45;box-shadow:none}
+  .home-search-suggestions{
+    position:absolute;top:calc(100% + 10px);left:0;right:0;z-index:40;
+    background:rgba(28,28,31,.98);border:1px solid #35353b;border-radius:22px;
+    padding:.45rem;box-shadow:0 28px 70px rgba(0,0,0,.65);
+    max-height:min(46dvh,380px);overflow-y:auto;overscroll-behavior:contain;
+    animation:plusMenuIn .16s ease-out;
+  }
+  .home-search-note{color:var(--muted);font-size:.86rem;line-height:1.45;
+    margin:0;padding:.55rem .8rem .35rem}
+  .home-suggestion{
+    width:100%;min-height:56px;padding:.6rem .8rem;border:0;border-radius:16px;
+    background:transparent;color:#fff;text-align:left;
+    display:flex;align-items:center;gap:.8rem;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  }
+  .home-suggestion:hover,.home-suggestion.active{background:#2e2e34}
+  .home-suggestion .tool-ico{width:40px;height:40px}
+  .home-suggestion .tool-ico svg{width:20px;height:20px}
+  .home-suggestion .sug-text{min-width:0;flex:1}
+  .home-suggestion strong{display:block;font-size:.98rem;line-height:1.3;
+    overflow-wrap:anywhere}
+  .home-suggestion small{display:block;color:var(--muted);font-size:.8rem;
+    line-height:1.4;margin-top:.1rem;overflow-wrap:anywhere}
+  .home-suggestion .sug-enter{flex:none;color:var(--muted);font-size:.78rem;
+    border:1px solid #3a3a42;border-radius:7px;padding:.12rem .42rem;line-height:1.3}
+  @media (max-width:560px){
+    #homeView{min-height:calc(100dvh - 2.6rem);padding-bottom:4vh}
+    .home-search-form{border-radius:24px;padding:.45rem .45rem .45rem .85rem}
+    #homeSearch{font-size:1rem;padding:.5rem .1rem}
+    .home-search-ico{width:20px;height:20px;margin-bottom:.65rem}
+    .home-search-send{width:45px;height:45px}
+    .home-suggestion{min-height:54px;padding:.55rem .65rem;gap:.65rem}
+    .home-suggestion .tool-ico{width:37px;height:37px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .home-search-suggestions{animation:none}
+    .home-search-form,.home-search-send{transition:none}
+  }
 </style>
 </head>
 <body data-view="home" data-mode="photo">
@@ -916,41 +1002,33 @@
     <h2 id="viewTitle"></h2>
   </div>
 
-  <!-- Beranda: hanya pilihan tool; formulir tool tidak tampil di sini -->
-  <section class="tool-picker" id="homeView" aria-label="Beranda — pilih tool">
-    <h2>Mau buat apa?</h2>
-    <p class="picker-note">Pilih satu tool. Hanya tool itu yang tampil; tool lain bisa dibuka kapan saja dari toolbar kiri atau tombol + pink.</p>
-    <div class="tool-list">
-      <button class="tool-item" type="button" data-go="photo">
-        <span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m5 17.5 4.5-4 3.2 2.8 2.6-2.2L19 17.5"/></svg></span>
-        <span><strong>Foto Motion</strong><small>Foto jadi video animasi</small></span>
-        <span class="tool-chev" aria-hidden="true">›</span>
-      </button>
-      <button class="tool-item" type="button" data-go="story">
-        <span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="6" width="13" height="12" rx="3"/><path d="m16.5 10.6 4-2.3v7.4l-4-2.3"/></svg></span>
-        <span><strong>Video Cerita</strong><small>Tempel prompt atau naskah, langsung generate</small></span>
-        <span class="tool-chev" aria-hidden="true">›</span>
-      </button>
-      <button class="tool-item" type="button" data-go="audio">
-        <span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10v4M9 7v10M13 4.5v15M17 8v8M21 10.5v3"/></svg></span>
-        <span><strong>Audio &amp; Musik</strong><small>Musik latar untuk video</small></span>
-        <span class="tool-chev" aria-hidden="true">›</span>
-      </button>
-      <button class="tool-item" type="button" data-go="design">
-        <span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5 4 4L9 19l-4.6 1.1L5.5 15.5z"/><path d="m12.8 7.2 4 4"/></svg></span>
-        <span><strong>Desain &amp; Konverter</strong><small>SVG / PNG / JPG ke EPS &amp; PDF</small></span>
-        <span class="tool-chev" aria-hidden="true">›</span>
-      </button>
-      <button class="tool-item" type="button" data-go="project">
-        <span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg></span>
-        <span><strong>Proyek</strong><small>Riwayat dan simpanan proyek</small></span>
-        <span class="tool-chev" aria-hidden="true">›</span>
-      </button>
-      <button class="tool-item" type="button" data-go="advanced">
-        <span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11M20 17h-1"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg></span>
-        <span><strong>Fitur Lanjutan</strong><small>Template, kode HTML, microstock, dan lainnya</small></span>
-        <span class="tool-chev" aria-hidden="true">›</span>
-      </button>
+  <!-- Beranda: hanya satu kotak pencarian besar seperti Muse.
+       Pengguna bisa mengetikkan apa pun: prompt video, perintah efek
+       foto, nama tool, kata konverter/EPS, musik, proyek, sampai kode
+       HTML. Saran tindakan muncul saat mengetik; Enter memilih yang
+       terbaik. Tool lain hanya dibuka dari toolbar kiri / tombol +. -->
+  <section id="homeView" aria-label="Beranda — pencarian">
+    <div class="home-search-shell" id="homeSearchShell">
+      <form class="home-search-form" id="homeSearchForm" role="search"
+        aria-label="Pencarian GerakFoto">
+        <svg class="home-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg>
+        <textarea id="homeSearch" rows="1" enterkeyhint="send"
+          placeholder="Ketik apa yang ingin kamu buat atau cari…"
+          aria-label="Ketik apa yang ingin kamu buat atau cari"
+          aria-expanded="false" aria-controls="homeSearchSuggestions"
+          autocomplete="off" autocapitalize="sentences" spellcheck="false"></textarea>
+        <button class="home-search-clear" id="btnHomeSearchClear" type="button"
+          aria-label="Hapus teks pencarian" hidden>×</button>
+        <button class="home-search-send is-empty" id="btnHomeSearchSend" type="submit"
+          aria-label="Kirim pencarian">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5.5 11.5 6.5-6.5 6.5 6.5"/></svg>
+        </button>
+      </form>
+      <div class="home-search-suggestions" id="homeSearchSuggestions"
+        aria-label="Saran tindakan" hidden>
+        <p class="home-search-note" id="homeSearchNote" aria-live="polite" hidden></p>
+        <div id="homeSearchList"></div>
+      </div>
     </div>
   </section>
 
@@ -4506,6 +4584,416 @@ safe("sidebar", function(){
   document.addEventListener("keydown", function(event){
     if (event.key === "Escape" && !menu.hidden) closeMenu(true);
   });
+});
+
+/* ---------- Beranda: satu kotak pencarian besar seperti Muse ----------
+   Pengguna mengetik apa pun; teks diteruskan ke tool yang tepat:
+   prompt/naskah -> Video Cerita terisi siap Generate, perintah efek ->
+   Foto Motion terisi, konverter/EPS -> Konverter, kode HTML -> Paste
+   Kode HTML terisi, musik -> Audio, proyek -> Proyek, dan seterusnya.
+   Saran tampil saat mengetik dan bisa diketuk; Enter memilih yang
+   terbaik. Terisolasi di safe() agar kegagalan di sini tidak mematikan
+   navigasi toolbar / tombol +. */
+safe("pencarian beranda", function(){
+  var input = $("homeSearch"), form = $("homeSearchForm"),
+      shell = $("homeSearchShell"), box = $("homeSearchSuggestions"),
+      list = $("homeSearchList"), note = $("homeSearchNote"),
+      btnClear = $("btnHomeSearchClear"), btnSend = $("btnHomeSearchSend");
+  if (!input || !form || !box || !list) return;
+
+  var TOOLS = [
+    { view:"photo", title:"Foto Motion", desc:"Foto jadi video animasi",
+      keys:["foto motion","animasi foto","efek foto","foto","gambar","photo"] },
+    { view:"story", title:"Video Cerita",
+      desc:"Tempel prompt atau naskah, langsung generate",
+      keys:["video cerita","story motion","cerita","naskah","story","dongeng"] },
+    { view:"design", title:"Konverter File Desain",
+      desc:"SVG / PNG / JPG menjadi EPS, PNG, JPG, PDF",
+      keys:["konverter","konversi","convert","converter","eps","svg","pdf",
+            "ubah format","logo"] },
+    { view:"paste", title:"Paste Kode HTML",
+      desc:"Tempel kode animasi, render jadi video",
+      keys:["paste kode","kode html","renderattime","html","canvas",
+            "javascript"] },
+    { view:"micro", title:"Microstock & Metadata",
+      desc:"Latar generik loop mulus + metadata siap salin",
+      keys:["microstock","metadata","stok video","latar loop"] },
+    { view:"audio", title:"Audio & Musik", desc:"Musik latar untuk video",
+      keys:["musik","audio","lagu","soundtrack","backsound"] },
+    { view:"project", title:"Proyek & Riwayat",
+      desc:"Riwayat dan simpanan proyek",
+      keys:["proyek","project","riwayat","history","simpanan"] },
+    { view:"template", title:"Template Editor",
+      desc:"Template teks, gambar & logo siap edit",
+      keys:["template","templat"] },
+    { view:"htmlgen", title:"Generator Kode HTML",
+      desc:"Kode HTML mandiri dari foto dan efek aktif",
+      keys:["generator kode","buat kode html","ekspor html","export html"] },
+    { view:"style", title:"Desain — Teks, Warna & Gaya",
+      desc:"Teks template, preset warna, font, animasi",
+      keys:["desain teks","preset warna","warna template","gaya teks","font"] },
+    { view:"help", title:"Bantuan & Privasi",
+      desc:"Cara pakai, instal aplikasi, dan privasi",
+      keys:["bantuan","help","cara pakai","cara menggunakan","privasi",
+            "instal","install","panduan"] },
+    { view:"advanced", title:"Fitur Lanjutan",
+      desc:"Template, kode HTML, microstock, dan lainnya",
+      keys:["fitur lanjutan","lanjutan","semua fitur"] }
+  ];
+  var ICONS = {
+    photo:'<rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m5 17.5 4.5-4 3.2 2.8 2.6-2.2L19 17.5"/>',
+    story:'<rect x="3.5" y="6" width="13" height="12" rx="3"/><path d="m16.5 10.6 4-2.3v7.4l-4-2.3"/>',
+    design:'<path d="m14.5 5.5 4 4L9 19l-4.6 1.1L5.5 15.5z"/><path d="m12.8 7.2 4 4"/>',
+    paste:'<path d="m8.5 8-4 4 4 4M15.5 8l4 4-4 4"/>',
+    micro:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.2-3.6-8.5S9.6 5.8 12 3.5z"/>',
+    audio:'<path d="M5 10v4M9 7v10M13 4.5v15M17 8v8M21 10.5v3"/>',
+    project:'<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
+    template:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 15.5h16M9.5 15.5V20"/>',
+    htmlgen:'<path d="M7 4h7l4 4v12a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 20V5.5A1.5 1.5 0 0 1 7 4z"/><path d="m10 12-1.8 1.8L10 15.6M14 12l1.8 1.8L14 15.6"/>',
+    style:'<path d="M5 19.5 12 5l7 14.5M7.6 14.5h8.8"/>',
+    help:'<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4A2.6 2.6 0 1 1 12 12.4v1.2"/><circle cx="12" cy="16.9" r=".4" fill="currentColor"/>',
+    advanced:'<path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11M20 17h-1"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/>'
+  };
+  function toolByView(view){
+    for (var i = 0; i < TOOLS.length; i++)
+      if (TOOLS[i].view === view) return TOOLS[i];
+    return TOOLS[0];
+  }
+  function normMatch(raw){
+    return " " + String(raw || "").toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim() + " ";
+  }
+  function has(t, phrase){ return t.indexOf(" " + phrase + " ") >= 0; }
+  function hasAny(t, phrases){
+    for (var i = 0; i < phrases.length; i++)
+      if (has(t, phrases[i])) return true;
+    return false;
+  }
+  function looksLikeHtml(raw){
+    var s = String(raw || "").trim();
+    if (/^<!doctype\s+html/i.test(s)) return true;
+    if (/window\.renderAtTime/.test(s)) return true;
+    var tags = s.match(/<\s*\/?\s*(html|head|body|div|canvas|section|main|style|script|svg|p|h1|h2)\b/gi);
+    return !!tags && tags.length >= 2;
+  }
+  function looksLikeStoryboardJson(raw){
+    var s = String(raw || "").trim();
+    return s.charAt(0) === "{" &&
+      /"(scenes|adegan|storyboard|title|judul)"/i.test(s);
+  }
+  var EFFECT_STRONG = ["zoom","parallax","berkelip","berdenyut","melayang",
+    "bokeh","partikel","glitch","vignette","grain","sparkle","fairy lights",
+    "kunang kunang","gelembung","konfeti","kaleidoskop","ripple","blur",
+    "loop mulus","bergerak perlahan","bergerak pelan","kamera",
+    "geser kanan","geser kiri","geser diagonal","berputar orbit","dolly"];
+  var EFFECT_SCENE = ["awan","bintang","hujan","salju","kabut","petir",
+    "aurora","kelopak","daun","cahaya","ombak","api unggun","lampion"];
+  function isEffectCommand(t){
+    if (hasAny(t, EFFECT_STRONG)) return true;
+    var count = 0;
+    for (var i = 0; i < EFFECT_SCENE.length; i++)
+      if (has(t, EFFECT_SCENE[i])) count++;
+    return count >= 2;
+  }
+  function designFormat(t){
+    var m = t.match(/ (?:ke|menjadi|jadi|to) (eps|pdf|png|jpg|jpeg) /);
+    if (m) return m[1] === "jpeg" ? "jpg" : m[1];
+    if (has(t, "eps")) return "eps";
+    if (has(t, "pdf")) return "pdf";
+    return "";
+  }
+  /* Tentukan tindakan terbaik dari teks bebas apa pun. */
+  function detectIntent(raw){
+    var t = normMatch(raw);
+    var words = t.trim() ? t.trim().split(" ").length : 0;
+    if (looksLikeHtml(raw)) return { kind:"paste-code", view:"paste" };
+    if (looksLikeStoryboardJson(raw)) return { kind:"story", view:"story" };
+    if (hasAny(t, ["konverter","konversi","convert","converter","eps",
+        "ubah format"]) ||
+        (hasAny(t, ["svg","png","jpg","jpeg"]) &&
+         hasAny(t, ["ke eps","ke pdf","ke png","ke jpg","menjadi eps",
+                    "menjadi pdf","jadi eps","jadi pdf"])))
+      return { kind:"tool", view:"design", format:designFormat(t) };
+    if (hasAny(t, ["generator kode","buat kode html","ekspor html",
+        "export html","unduh html"]))
+      return { kind:"tool", view:"htmlgen" };
+    if (hasAny(t, ["paste kode","tempel kode","kode html","renderattime"]))
+      return { kind:"tool", view:"paste" };
+    if (hasAny(t, ["microstock","metadata","stok video"]))
+      return { kind:"tool", view:"micro" };
+    if (hasAny(t, ["proyek baru","mulai baru","buat baru"]))
+      return { kind:"tool", view:"photo" };
+    if (hasAny(t, ["proyek","project","riwayat","history","simpanan"]))
+      return { kind:"tool", view:"project" };
+    if (hasAny(t, ["bantuan","help","cara pakai","cara menggunakan",
+        "privasi","instal aplikasi","install aplikasi","panduan"]))
+      return { kind:"tool", view:"help" };
+    if (hasAny(t, ["template","templat"]))
+      return { kind:"tool", view:"template" };
+    if (hasAny(t, ["desain teks","preset warna","warna template",
+        "gaya teks"]))
+      return { kind:"tool", view:"style" };
+    if (hasAny(t, ["fitur lanjutan","semua fitur"]))
+      return { kind:"tool", view:"advanced" };
+    var storyStrong = hasAny(t, ["cerita","naskah","dongeng","story",
+      "adegan","narasi","subtitle","plot twist","buat video",
+      "buatkan video","bikin video","video tentang","video cerita",
+      "story motion"]);
+    if (storyStrong) {
+      /* Nama tool saja ("cerita", "video cerita") membuka tool-nya
+         tanpa mengisi kolom dengan kata itu sendiri. */
+      if (words <= 2 && !hasAny(t, ["buat","buatkan","bikin","tentang"]))
+        return { kind:"tool", view:"story" };
+      return { kind:"story", view:"story" };
+    }
+    if (hasAny(t, ["musik","audio","lagu","soundtrack","backsound"]))
+      return { kind:"tool", view:"audio" };
+    if (hasAny(t, ["foto motion","animasi foto","efek foto"]) &&
+        !isEffectCommand(t))
+      return { kind:"tool", view:"photo" };
+    if (isEffectCommand(t) && words <= 20)
+      return { kind:"photo", view:"photo" };
+    if (hasAny(t, ["foto","gambar","photo"]) && words <= 6)
+      return { kind:"tool", view:"photo" };
+    if (hasAny(t, ["durasi","detik","menit","video"]))
+      return { kind:"story", view:"story" };
+    if (String(raw || "").trim().length > 160)
+      return { kind:"story", view:"story" };
+    /* Teks bebas lain: perlakukan sebagai prompt video cerita, dengan
+       pilihan efek foto dan bantuan sebagai alternatif yang terlihat. */
+    return { kind:"story", view:"story", ambiguous:true };
+  }
+  function truncate(s, n){
+    s = String(s || "").replace(/\s+/g, " ").trim();
+    return s.length > n ? s.slice(0, n - 1) + "…" : s;
+  }
+  function suggestionFor(intent, raw){
+    if (intent.kind === "story") return {
+      kind:"story", view:"story", title:"Buat Video Cerita",
+      desc:"“" + truncate(raw, 72) + "” — terisi siap Generate" };
+    if (intent.kind === "photo") return {
+      kind:"photo", view:"photo", title:"Efek Foto Motion",
+      desc:"Perintah “" + truncate(raw, 72) + "” terisi di Foto Motion" };
+    if (intent.kind === "paste-code") return {
+      kind:"paste-code", view:"paste", title:"Render Kode HTML Ini",
+      desc:"Kode terisi di Paste Kode HTML, siap Terapkan / Preview" };
+    var tool = toolByView(intent.view);
+    return { kind:"tool", view:intent.view, format:intent.format || "",
+      title: intent.view === "design" && intent.format
+        ? "Konverter ke " + intent.format.toUpperCase() : tool.title,
+      desc: tool.desc };
+  }
+  function matchingTools(raw, excludeView){
+    var t = normMatch(raw), scored = [];
+    TOOLS.forEach(function(tool){
+      if (tool.view === excludeView) return;
+      var score = 0;
+      tool.keys.forEach(function(key){
+        if (has(t, key)) score += key.length;
+      });
+      if (score > 0) scored.push({ tool:tool, score:score });
+    });
+    scored.sort(function(a, b){ return b.score - a.score; });
+    return scored.map(function(item){
+      return { kind:"tool", view:item.tool.view, format:"",
+        title:item.tool.title, desc:item.tool.desc };
+    });
+  }
+  function buildSuggestions(raw){
+    var intent = detectIntent(raw);
+    var listOut = [suggestionFor(intent, raw)];
+    if (intent.kind === "story")
+      listOut.push(suggestionFor({ kind:"photo", view:"photo" }, raw));
+    else if (intent.kind === "photo")
+      listOut.push(suggestionFor({ kind:"story", view:"story" }, raw));
+    matchingTools(raw, intent.view).forEach(function(sug){
+      if (listOut.length < 6) listOut.push(sug);
+    });
+    if (intent.ambiguous && listOut.length < 6) {
+      var help = toolByView("help");
+      listOut.push({ kind:"tool", view:"help", format:"",
+        title:"Cari di Bantuan", desc:help.desc });
+    }
+    return listOut.slice(0, 6);
+  }
+
+  var currentSuggestions = [], activeIndex = -1;
+  function setActive(index){
+    activeIndex = index;
+    var items = list.querySelectorAll(".home-suggestion");
+    items.forEach(function(item, i){
+      item.classList.toggle("active", i === index);
+      var chip = item.querySelector(".sug-enter");
+      if (chip) chip.hidden = i !== index;
+      if (i === index)
+        item.scrollIntoView({ block:"nearest" });
+    });
+  }
+  function renderSuggestions(suggestions, noteText, startActive){
+    currentSuggestions = suggestions;
+    list.innerHTML = "";
+    note.hidden = !noteText;
+    note.textContent = noteText || "";
+    suggestions.forEach(function(sug, index){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "home-suggestion";
+      var ico = document.createElement("span");
+      ico.className = "tool-ico";
+      ico.setAttribute("aria-hidden", "true");
+      ico.innerHTML = '<svg viewBox="0 0 24 24" fill="none" ' +
+        'stroke="currentColor" stroke-width="1.7" stroke-linecap="round" ' +
+        'stroke-linejoin="round">' + (ICONS[sug.view] || ICONS.help) + "</svg>";
+      var text = document.createElement("span");
+      text.className = "sug-text";
+      var strong = document.createElement("strong");
+      strong.textContent = sug.title;
+      var small = document.createElement("small");
+      small.textContent = sug.desc;
+      text.appendChild(strong);
+      text.appendChild(small);
+      var chip = document.createElement("span");
+      chip.className = "sug-enter";
+      chip.setAttribute("aria-hidden", "true");
+      chip.textContent = "↵";
+      chip.hidden = true;
+      btn.appendChild(ico);
+      btn.appendChild(text);
+      btn.appendChild(chip);
+      on(btn, "click", function(){ executeSuggestion(sug); });
+      list.appendChild(btn);
+    });
+    box.hidden = suggestions.length === 0 && !noteText;
+    input.setAttribute("aria-expanded", String(!box.hidden));
+    setActive(suggestions.length ? startActive : -1);
+  }
+  function hideSuggestions(){
+    box.hidden = true;
+    currentSuggestions = [];
+    activeIndex = -1;
+    input.setAttribute("aria-expanded", "false");
+  }
+  function syncSearchUI(){
+    var hasText = input.value.trim().length > 0;
+    btnClear.hidden = !hasText;
+    btnSend.classList.toggle("is-empty", !hasText);
+    input.style.height = "auto";
+    input.style.height = Math.min(input.scrollHeight, 132) + "px";
+  }
+  function clearSearch(){
+    input.value = "";
+    hideSuggestions();
+    syncSearchUI();
+  }
+  function fireInput(el){
+    if (!el) return;
+    try { el.dispatchEvent(new Event("input", { bubbles:true })); }
+    catch (err) {
+      var ev = document.createEvent("Event");
+      ev.initEvent("input", true, false);
+      el.dispatchEvent(ev);
+    }
+  }
+  function focusLater(el){
+    if (!el) return;
+    setTimeout(function(){
+      try { el.focus({ preventScroll:false }); }
+      catch (err) { el.focus(); }
+    }, 80);
+  }
+  function executeSuggestion(sug){
+    if (!sug) return;
+    var raw = input.value;
+    clearSearch();
+    if (sug.kind === "story") {
+      showView("story");
+      hideVideoViewer();
+      var script = $("storyScript");
+      if (script) { script.value = raw; fireInput(script); }
+      focusLater($("btnStoryGenerate"));
+    } else if (sug.kind === "photo") {
+      showView("photo");
+      hideVideoViewer();
+      var command = $("command");
+      if (command) { command.value = raw; fireInput(command); }
+      focusLater(hasSelectedPhoto() ? command : $("btnPhoto"));
+    } else if (sug.kind === "paste-code") {
+      showView("paste");
+      hideVideoViewer();
+      var code = $("pasteCode");
+      if (code) { code.value = raw; fireInput(code); }
+      focusLater($("btnPastePreview"));
+    } else {
+      showView(sug.view);
+      if (sug.view === "design" && sug.format) {
+        var chip = document.querySelector(
+          '[data-design-format="' + sug.format + '"]');
+        if (chip) chip.click();
+      }
+      var title = $("viewTitle");
+      if (title && !$("viewBar").hidden) {
+        title.setAttribute("tabindex", "-1");
+        focusLater(title);
+      }
+    }
+  }
+  function showEmptySuggestions(){
+    var views = ["photo","story","design","audio","project","help"];
+    renderSuggestions(views.map(function(view){
+      var tool = toolByView(view);
+      return { kind:"tool", view:view, format:"",
+        title:tool.title, desc:tool.desc };
+    }), "Ketik apa yang ingin kamu buat atau cari, atau pilih tool ini:", -1);
+  }
+
+  on(input, "input", function(){
+    syncSearchUI();
+    if (input.value.trim())
+      renderSuggestions(buildSuggestions(input.value), "", 0);
+    else hideSuggestions();
+  });
+  on(input, "focus", function(){
+    if (input.value.trim() && box.hidden)
+      renderSuggestions(buildSuggestions(input.value), "", 0);
+  });
+  on(input, "keydown", function(event){
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      form.requestSubmit ? form.requestSubmit()
+        : form.dispatchEvent(new Event("submit",
+            { bubbles:true, cancelable:true }));
+    } else if ((event.key === "ArrowDown" || event.key === "ArrowUp") &&
+               !box.hidden && currentSuggestions.length) {
+      event.preventDefault();
+      var next = event.key === "ArrowDown"
+        ? (activeIndex + 1) % currentSuggestions.length
+        : (activeIndex - 1 + currentSuggestions.length) %
+          currentSuggestions.length;
+      setActive(next);
+    } else if (event.key === "Escape") {
+      if (!box.hidden) hideSuggestions();
+      else clearSearch();
+    }
+  });
+  on(form, "submit", function(event){
+    event.preventDefault();
+    if (!input.value.trim()) { showEmptySuggestions(); return; }
+    var sug = (activeIndex >= 0 && currentSuggestions[activeIndex]) ||
+      buildSuggestions(input.value)[0];
+    executeSuggestion(sug);
+  });
+  on(btnClear, "click", function(){
+    clearSearch();
+    input.focus();
+  });
+  document.addEventListener("click", function(event){
+    if (!box.hidden && shell && !shell.contains(event.target))
+      hideSuggestions();
+  });
+  document.querySelectorAll("[data-rail]").forEach(function(btn){
+    on(btn, "click", function(){ hideSuggestions(); });
+  });
+  syncSearchUI();
 });
 
 /* ---------- Foto / gambar ---------- */
