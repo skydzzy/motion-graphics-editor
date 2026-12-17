@@ -1617,6 +1617,182 @@
     .wrap::before,.wrap::after,.rail-logo,.home-search-ico{animation:none}
   }
 
+  /* ===== Beranda: asisten AI percakapan seperti Muse =====
+     Awal bersih: satu kotak prompt besar + chip saran kecil.
+     Setelah pesan pertama, thread percakapan tampil di atas dan
+     kotak prompt menempel di bawah untuk lanjut ngobrol. Sidebar
+     kiri dan konsep cyberpunk ala YoCuan tidak berubah. */
+  .chat-shell{width:min(760px,100%);display:flex;flex-direction:column}
+  body.chat-active #homeView{
+    justify-content:flex-start;min-height:calc(100dvh - 1.6rem);
+    padding-bottom:0;
+  }
+  body.chat-active .chat-shell{min-height:calc(100dvh - 1.6rem)}
+  .chat-top{
+    position:sticky;top:calc(.45rem + env(safe-area-inset-top,0px));z-index:35;
+    display:flex;align-items:center;gap:.6rem;
+    padding:.5rem .65rem;margin-bottom:.8rem;border-radius:10px;
+    border:1px solid rgba(0,234,255,.4);
+    background:linear-gradient(120deg,rgba(6,10,38,.94),rgba(26,6,44,.94));
+    box-shadow:0 14px 34px rgba(0,0,10,.55),inset 0 0 24px rgba(0,90,180,.16);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  }
+  .chat-top[hidden]{display:none}
+  .chat-top-title{
+    font-family:var(--font-mono);font-size:.82rem;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--neon-cyan);
+    text-shadow:0 0 10px rgba(0,234,255,.7);min-width:0;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .chat-top-title::before{content:">_ ";color:var(--neon-yellow)}
+  #btnChatNew{
+    margin-left:auto;flex:none;min-height:42px;padding:.45rem .8rem;
+    border-radius:8px;border:1px solid rgba(255,46,136,.65);
+    background:linear-gradient(120deg,rgba(255,46,136,.22),rgba(139,0,255,.22));
+    color:#ffe3f0;font-weight:800;font-size:.9rem;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  }
+  #btnChatNew:hover{filter:brightness(1.25)}
+  .chat-thread{
+    display:flex;flex-direction:column;gap:.9rem;flex:1;
+    padding:.2rem 0 1.1rem;
+  }
+  .chat-thread[hidden]{display:none}
+  .chat-msg{display:flex;gap:.55rem;max-width:100%;
+    animation:chatMsgIn .22s ease-out}
+  @keyframes chatMsgIn{from{opacity:0;transform:translateY(8px)}
+    to{opacity:1;transform:none}}
+  .chat-msg.user{justify-content:flex-end}
+  .chat-avatar{
+    flex:none;width:34px;height:34px;border-radius:9px;display:grid;
+    place-items:center;font-family:var(--font-mono);font-size:.72rem;
+    font-weight:700;color:#00131a;margin-top:.15rem;
+    background:linear-gradient(140deg,var(--neon-cyan),#0091ff);
+    box-shadow:0 0 14px rgba(0,234,255,.55);
+  }
+  .chat-bubble{
+    min-width:0;max-width:min(92%,680px);padding:.8rem .95rem;
+    border-radius:14px;font-size:1rem;line-height:1.55;font-weight:600;
+    overflow-wrap:anywhere;
+  }
+  .chat-msg.user .chat-bubble{
+    color:#fff;border:1px solid rgba(255,190,225,.75);
+    border-bottom-right-radius:4px;
+    background:linear-gradient(135deg,rgba(230,0,111,.92),
+      rgba(255,46,136,.88) 55%,rgba(139,0,255,.9));
+    box-shadow:0 12px 30px rgba(255,46,136,.32),
+      inset 0 0 22px rgba(255,255,255,.12);
+  }
+  .chat-msg.assistant .chat-bubble{
+    flex:1;color:var(--text);border:1px solid rgba(0,234,255,.34);
+    border-bottom-left-radius:4px;
+    background-color:rgba(8,11,34,.94);
+    background-image:
+      linear-gradient(var(--neon-cyan),var(--neon-cyan)),
+      linear-gradient(var(--neon-cyan),var(--neon-cyan)),
+      linear-gradient(var(--neon-pink),var(--neon-pink)),
+      linear-gradient(var(--neon-pink),var(--neon-pink)),
+      linear-gradient(155deg,rgba(0,234,255,.05),rgba(255,46,136,.04) 60%,
+        rgba(139,0,255,.05));
+    background-size:22px 3px,3px 22px,22px 3px,3px 22px,100% 100%;
+    background-position:0 0,0 0,100% 100%,100% 100%,0 0;
+    background-repeat:no-repeat;
+    box-shadow:0 16px 38px rgba(0,0,10,.5);
+  }
+  .chat-text{white-space:pre-wrap}
+  .chat-text strong{color:#fff}
+  .chat-text code{
+    font-family:var(--font-mono);font-size:.88em;color:#bffcff;
+    background:rgba(0,234,255,.12);border:1px solid rgba(0,234,255,.3);
+    border-radius:4px;padding:.05em .32em;
+  }
+  .chat-text a{color:var(--neon-cyan)}
+  .chat-foot{
+    margin-top:.65rem;padding-top:.55rem;
+    border-top:1px dashed rgba(0,234,255,.28);
+    font-family:var(--font-mono);font-size:.76rem;line-height:1.45;
+    color:#8fb6dd;
+  }
+  .chat-actions{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.7rem}
+  .chat-action{
+    display:inline-flex;align-items:center;gap:.35rem;min-height:42px;
+    padding:.45rem .8rem;border-radius:999px;text-decoration:none;
+    border:1px solid rgba(0,234,255,.55);background:rgba(0,234,255,.07);
+    color:#bffcff;font-weight:800;font-size:.9rem;line-height:1.25;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  }
+  .chat-action:hover{filter:brightness(1.3)}
+  .chat-action.primary{
+    border-color:rgba(255,190,225,.9);color:#fff;
+    background:linear-gradient(92deg,#e6006f,var(--neon-pink) 55%,
+      var(--neon-violet));
+    box-shadow:0 8px 22px rgba(255,46,136,.45);
+  }
+  .chat-action:disabled{opacity:.5}
+  .chat-video{
+    display:block;width:min(320px,100%);margin-top:.75rem;
+    border:1px solid rgba(255,46,136,.75);border-radius:8px;
+    background:#02030e;
+    box-shadow:0 0 0 1px rgba(0,234,255,.4),0 18px 44px rgba(0,0,10,.7),
+      0 0 28px rgba(255,46,136,.3);
+  }
+  .chat-photo-preview{
+    display:block;width:min(220px,100%);margin-top:.7rem;border-radius:8px;
+    border:1px solid rgba(0,234,255,.6);
+    box-shadow:0 14px 34px rgba(0,0,10,.6),0 0 20px rgba(0,234,255,.3);
+  }
+  .chat-status-row{display:flex;align-items:center;gap:.6rem;min-height:28px}
+  .chat-dots{display:inline-flex;gap:5px;flex:none}
+  .chat-dots i{
+    width:8px;height:8px;border-radius:2px;background:var(--neon-cyan);
+    box-shadow:0 0 10px rgba(0,234,255,.9);
+    animation:chatDot 1s ease-in-out infinite;
+  }
+  .chat-dots i:nth-child(2){background:var(--neon-pink);
+    box-shadow:0 0 10px rgba(255,46,136,.9);animation-delay:.16s}
+  .chat-dots i:nth-child(3){background:var(--neon-yellow);
+    box-shadow:0 0 10px rgba(255,230,0,.9);animation-delay:.32s}
+  @keyframes chatDot{0%,100%{opacity:.3;transform:translateY(0)}
+    50%{opacity:1;transform:translateY(-4px)}}
+  .chat-status-text{font-weight:700;color:#d8f4ff;min-width:0}
+  .chat-progress{margin-top:.7rem}
+  .chat-progress[hidden]{display:none}
+  .chat-chips{
+    display:flex;flex-wrap:wrap;justify-content:center;gap:.45rem;
+    margin-top:.85rem;
+  }
+  .chat-chips[hidden]{display:none}
+  .chat-chip{
+    min-height:40px;padding:.42rem .8rem;border-radius:999px;
+    border:1px solid rgba(0,234,255,.5);background:rgba(0,234,255,.06);
+    color:#bffcff;font-weight:700;font-size:.88rem;line-height:1.3;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  }
+  .chat-chip:hover{border-color:var(--neon-pink);color:#fff;
+    background:linear-gradient(90deg,rgba(0,234,255,.16),
+      rgba(255,46,136,.18))}
+  body.chat-active .home-search-shell{
+    position:sticky;z-index:34;
+    bottom:calc(.55rem + max(env(safe-area-inset-bottom,0px),
+      var(--bottom-padding,0px)));
+    padding-bottom:calc(.35rem + max(env(safe-area-inset-bottom,0px),
+      var(--bottom-padding,0px)));
+  }
+  .home-search-send.is-stop{
+    background:linear-gradient(140deg,#ff3860,#c4003a 60%,#7a0030);
+  }
+  .home-search-send:disabled{opacity:.55}
+  @media (max-width:560px){
+    .chat-bubble{max-width:94%;padding:.72rem .82rem;font-size:.98rem}
+    .chat-avatar{width:30px;height:30px;font-size:.66rem}
+    .chat-action{min-height:44px;font-size:.88rem}
+    .chat-top-title{font-size:.58rem;letter-spacing:0}
+    #btnChatNew{min-height:44px;padding:.45rem .65rem;font-size:.86rem}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .chat-msg,.chat-dots i{animation:none}
+  }
+
   /* Perbaikan hasil QA HP: pencarian ringkas, chip tidak terpotong */
   #homeSearch{background:transparent;border:0;box-shadow:none}
   #homeSearch:focus{border:0;box-shadow:none;outline:none}
@@ -1714,32 +1890,42 @@
     <h2 id="viewTitle"></h2>
   </div>
 
-  <!-- Beranda: hanya satu kotak pencarian besar seperti Muse.
-       Pengguna bisa mengetikkan apa pun: prompt video, perintah efek
-       foto, nama tool, kata konverter/EPS, musik, proyek, sampai kode
-       HTML. Saran tindakan muncul saat mengetik; Enter memilih yang
-       terbaik. Tool lain hanya dibuka dari toolbar kiri / tombol +. -->
-  <section id="homeView" aria-label="Beranda — pencarian">
-    <div class="home-search-shell" id="homeSearchShell">
-      <form class="home-search-form" id="homeSearchForm" role="search"
-        aria-label="Pencarian GerakFoto">
-        <svg class="home-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg>
-        <textarea id="homeSearch" rows="1" enterkeyhint="send"
-          placeholder="Ketik apa saja…"
-          aria-label="Ketik apa yang ingin kamu buat atau cari"
-          aria-expanded="false" aria-controls="homeSearchSuggestions"
-          autocomplete="off" autocapitalize="sentences" spellcheck="false"></textarea>
-        <button class="home-search-clear" id="btnHomeSearchClear" type="button"
-          aria-label="Hapus teks pencarian" hidden>×</button>
-        <button class="home-search-send is-empty" id="btnHomeSearchSend" type="submit"
-          aria-label="Kirim pencarian">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5.5 11.5 6.5-6.5 6.5 6.5"/></svg>
-        </button>
-      </form>
-      <div class="home-search-suggestions" id="homeSearchSuggestions"
-        aria-label="Saran tindakan" hidden>
-        <p class="home-search-note" id="homeSearchNote" aria-live="polite" hidden></p>
-        <div id="homeSearchList"></div>
+  <!-- Beranda: asisten AI percakapan seperti Muse. Awal bersih
+       dengan satu kotak prompt besar dan chip saran kecil; setelah
+       pesan pertama, thread percakapan tampil dan kotak prompt
+       menempel di bawah. Pengguna bisa mengetikkan apa pun dan
+       mendapat jawaban / hasil generate langsung di thread.
+       Sidebar kiri tetap; tool lain dibuka dari toolbar / tombol +. -->
+  <section id="homeView" aria-label="Beranda — asisten AI GerakFoto">
+    <div class="chat-shell" id="chatShell">
+      <div class="chat-top" id="chatTop" hidden>
+        <span class="chat-top-title">Asisten GerakFoto</span>
+        <button id="btnChatNew" type="button">+ Percakapan baru</button>
+      </div>
+      <div class="chat-thread" id="chatThread" aria-live="polite" hidden></div>
+      <div class="home-search-shell" id="homeSearchShell">
+        <form class="home-search-form" id="homeSearchForm"
+          aria-label="Kirim pesan ke asisten GerakFoto">
+          <svg class="home-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg>
+          <textarea id="homeSearch" rows="1" enterkeyhint="send"
+            placeholder="Tanya apa saja…"
+            aria-label="Tanya atau minta apa saja ke asisten GerakFoto"
+            autocomplete="off" autocapitalize="sentences" spellcheck="false"></textarea>
+          <button class="home-search-clear" id="btnHomeSearchClear" type="button"
+            aria-label="Hapus teks" hidden>×</button>
+          <button class="home-search-send is-empty" id="btnHomeSearchSend" type="submit"
+            aria-label="Kirim pesan">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5.5 11.5 6.5-6.5 6.5 6.5"/></svg>
+          </button>
+        </form>
+        <div class="chat-chips" id="chatChips" aria-label="Saran cepat">
+          <button class="chat-chip" type="button" data-chat-chip="Buat video pelangi 10 detik">Buat video pelangi 10 detik</button>
+          <button class="chat-chip" type="button" data-chat-chip="Buatkan naskah horor tentang penjaga kos">Naskah horor penjaga kos</button>
+          <button class="chat-chip" type="button" data-chat-chip="Beri efek zoom pelan dan bintang berkelip pada foto">Efek foto zoom + bintang</button>
+          <button class="chat-chip" type="button" data-chat-chip="Konverter SVG ke EPS">Konverter SVG ke EPS</button>
+          <button class="chat-chip" type="button" data-chat-chip="Buatkan caption video senja di pantai">Caption video senja</button>
+          <button class="chat-chip" type="button" data-chat-chip="Bagaimana cara pakai aplikasi ini?">Cara pakai aplikasi</button>
+        </div>
       </div>
     </div>
   </section>
@@ -1908,8 +2094,8 @@
         <div class="story-api-body">
           <label class="story-api-master">
             <input id="storyApiMaster" type="checkbox">
-            <span>Gunakan API AI saat Generate prompt
-              <small>Prompt hanya dikirim ke penyedia aktif sesuai urutan di bawah untuk dibuatkan storyboard JSON. Naskah jadi dan JSON storyboard yang ditempel langsung diproses lokal tanpa API.</small>
+            <span>Gunakan API AI Sendiri (Generate prompt + asisten Beranda)
+              <small>Prompt video cerita dikirim ke penyedia aktif sesuai urutan di bawah untuk dibuatkan storyboard JSON, dan pesan chat asisten di Beranda juga dikirim ke penyedia yang sama untuk dijawab. Naskah jadi dan JSON storyboard yang ditempel langsung diproses lokal tanpa API. Kunci tetap lokal dan tidak ditampilkan.</small>
             </span>
           </label>
           <p class="hint">Satu kunci per penyedia. Kunci hanya disimpan lokal di browser/perangkat ini, tidak ditampilkan penuh setelah disimpan, dan tidak masuk proyek, riwayat, checkpoint, ekspor JSON, atau HTML Story. Jangan isi kunci di perangkat bersama. Gemini/Groq/OpenRouter mungkin punya kuota gratis terbatas; OpenAI dan Claude umumnya berbayar. Biaya dan kuota adalah tanggung jawabmu ke penyedia. Bila kuota habis/429/error/timeout, aplikasi otomatis mencoba penyedia berikutnya, lalu kamus lokal bila semua gagal.</p>
@@ -2769,14 +2955,15 @@
         <h3>Tentang aplikasi</h3>
         <p>Editor Motion Graphics membantu membuat video animasi dari foto, video cerita Story Motion, template, kode HTML, dan aset microstock langsung dari browser. Versi aplikasi: 1.5.0.</p>
         <h3>Privasi</h3>
-        <p>Foto, logo, musik, naskah cerita, audio narasi, kode, dan file desain diproses lokal di perangkat ini. Aplikasi tidak mengunggah file tersebut ke server. Riwayat proyek disimpan di penyimpanan browser perangkat ini dan dapat dihapus dari menu Proyek. Pengecualian hanya bila kamu sendiri mengaktifkan <b>API AI Sendiri</b> di Story Motion: prompt yang kamu Generate dikirim ke penyedia API pilihanmu untuk dibuatkan storyboard JSON. Kunci API hanya disimpan lokal di browser perangkat ini, tidak ditampilkan penuh setelah disimpan, dan tidak masuk proyek, riwayat, checkpoint, ekspor, atau HTML Story.</p>
+        <p>Foto, logo, musik, naskah cerita, audio narasi, kode, dan file desain diproses lokal di perangkat ini. Aplikasi tidak mengunggah file tersebut ke server. Riwayat proyek disimpan di penyimpanan browser perangkat ini dan dapat dihapus dari menu Proyek. Pengecualian hanya bila kamu sendiri mengaktifkan <b>API AI Sendiri</b>: prompt video cerita yang kamu Generate dikirim ke penyedia API pilihanmu untuk dibuatkan storyboard JSON, dan pesan percakapanmu dengan asisten AI di Beranda (beserta konteks percakapan singkat sebelumnya) juga dikirim ke penyedia aktif yang sama untuk dijawab. Tanpa API aktif, asisten Beranda menjawab lokal di perangkat ini. Kunci API hanya disimpan lokal di browser perangkat ini, tidak ditampilkan penuh setelah disimpan, dan tidak masuk proyek, riwayat, checkpoint, ekspor, atau HTML Story.</p>
         <h3>Batas kemampuan</h3>
         <p>Ini motion graphics 2D, bukan AI generatif. Aplikasi menggerakkan kamera, cahaya, partikel, warna, teks, dan lapisan di atas foto; orang atau objek di dalam foto tidak bergerak realistis seperti video AI. Penerimaan aset microstock tidak dijamin oleh aplikasi.</p>
         <h3>Musik bawaan</h3>
         <p>Musik Tenang, Ceria, Sinematik, dan Lo-fi dihasilkan secara prosedural di perangkat dan boleh dipakai untuk video yang kamu buat dengan aplikasi ini. Musik yang kamu unggah tetap menjadi tanggung jawab lisensimu.</p>
         <h3>Cara memakai</h3>
         <ol>
-          <li>Pilih foto atau contoh siap coba.</li>
+          <li>Di <b>Beranda</b>, ketik apa pun ke asisten AI GerakFoto: tanya cara pakai, minta naskah/caption/ide, minta video cerita (langsung digenerate di thread), atau minta efek foto. Lanjutan seperti “ganti jadi malam” juga dipahami.</li>
+          <li>Atau pilih foto atau contoh siap coba di Foto Motion.</li>
           <li>Atur skala, format, FPS, dan durasi.</li>
           <li>Pilih gaya prompt otomatis atau tulis perintah sendiri.</li>
           <li>Tambahkan musik, teks, atau logo bila perlu.</li>
@@ -2786,7 +2973,7 @@
         <p>Setiap tool punya skill lokal yang bisa diterapkan sekali ketuk: Foto Motion menganalisis suasana, warna, area terang/gelap, dan kualitas foto lalu menyarankan format/skala/durasi; Story Motion membedakan prompt dan naskah jadi, membuat cerita lokal dari prompt, lalu memeriksa struktur hook–konflik–twist–penutup, durasi narasi, latar/efek, dan caption; Template Editor mengatur gaya dari tujuanmu; Paste Kode HTML memeriksa renderAtTime, referensi eksternal, dan keamanan kode; Microstock menyarankan tema aman dan metadata relevan; Konverter mendeteksi vektor/raster, teks belum outline, dan filter/mask; Generator Kode HTML punya mode Ringkas/Lengkap; Musik/Teks/Logo menyesuaikan suasana dan kontras; Ekspor punya preset TikTok/Reels/Shorts, YouTube, microstock, dan hemat HP. Skill pintar berjalan lokal di perangkat; API AI Story Motion bersifat opsional dengan kunci milikmu sendiri, dan saran selalu bisa kamu ubah lagi.</p>
         <h3>Pertanyaan umum</h3>
         <details><summary>Bagaimana cara membuat video cerita Story Motion?</summary><p>Ketuk Cerita di toolbar kiri, lalu tempel salah satu dari tiga hal ke satu kolom yang tersedia: <b>prompt/perintah</b> (misalnya “Buatkan video cerita horor tentang penjaga kos, durasi 60 detik, narasi dan subtitle, plot twist…”), <b>naskah cerita jadi</b> dari AI lain, atau <b>JSON storyboard</b> dari AI lain. Aplikasi mendeteksinya otomatis: prompt dibuatkan cerita (judul, hook, konflik, twist, penutup, adegan visual animasi dengan latar spesifik, tokoh/subjek bergerak, objek penting, kamera, efek, kata kunci, subtitle, musik, caption) dan prompt-nya tidak dibacakan; naskah jadi langsung dibuat adegan visual; JSON storyboard divalidasi lalu dirender lokal mengikuti subjek, aksi, atribut, latar, waktu/cuaca, pendukung, dan larangannya. Setelah Generate, aplikasi <b>langsung merender file video MP4/WebM</b> dengan progres dan tombol batal, lalu menampilkan pemutar hasil dan tombol Unduh Video — tidak berhenti di naskah/pratinjau. Pilihan audio: Video + Musik, Video + Audio Narasi Unggahan, atau Pratinjau Suara Perangkat (TTS hanya pratinjau, tidak masuk file). Naskah hasil generate tampil dan bisa diedit lalu dirender ulang. Secara bawaan generator cerita dari prompt berbasis templat dan kata kunci lokal. Bila kamu sendiri mengaktifkan API AI Sendiri, prompt dikirim ke penyedia pilihanmu untuk dibuatkan storyboard JSON, lalu renderer lokal tetap menggambar motion graphics 2D-nya; naskah jadi dan JSON manual selalu diproses lokal tanpa API. Subjek utama yang kamu sebut (misalnya pelangi, ayam, kucing, mobil merah) menjadi fokus visual dan naskah di semua adegan — genre hanya mengatur suasana, dan larangan seperti “tanpa manusia” atau “tanpa ayam” dipatuhi. Ringkasan deteksi subjek, aksi, jumlah, latar, waktu, cuaca, suasana, dan objek pendukung tampil sebelum render. Waktu dan cuaca eksplisit dipatuhi di semua adegan: siang terik berarti langit biru, matahari, dan awan putih tanpa bulan/bintang; malam berarti langit gelap dan bulan/bintang tanpa matahari; hujan/mendung membuat awan abu dan matahari tertutup. Garis sinar cahaya vertikal tidak muncul sebagai bawaan — hanya bila prompt eksplisit meminta “sinar cahaya”, “berkas cahaya”, “light rays”, atau “cahaya menembus”. Dekorasi lengkung/titik cahaya, kilau, fairy lights, dan senter juga tidak muncul sebagai templat bawaan; hanya bila diminta eksplisit. Tiang lampu hanya ada di latar yang memang membutuhkannya (kota, kos, jalan), bukan di alam/taman. Subtitle dibungkus dengan margin aman agar tidak terpotong, kereta digambar utuh sebagai lokomotif + gerbong di atas rel/peron, hewan bermain dengan kaki menapak tanah, waktu malam konsisten di semua adegan, dan pelangi setelah hujan dimulai dari hujan reda singkat lalu langit cerah dominan. Bahasa Indonesia yang dipahami luas: sinonim dan kata tidak baku (bikin, tampilkan, vidio), subjek umum (hewan, kendaraan, tempat, alam, profesi, benda, makanan, tumbuhan, bangunan), kata sifat/warna/ukuran, kata kerja (bermain, berlari, terbang, berenang, memasak, menunggu, tiba, berangkat), jumlah (satu, dua, tiga, banyak, sekelompok), gaya (kartun, sinematik, lucu, horor, romantis, fantasi, realistis sederhana), negasi (tanpa, jangan, tidak ada, bukan), dan kalimat bebas seperti “seekor kucing oranye bermain di taman bunga pada pagi hari”. Kata yang belum dikenal tetap dipakai apa adanya sebagai subjek, bukan diganti templat acak. Durasi yang kamu tulis dipatuhi apa adanya — 5, 10, 15, 30, atau 60 detik (angka maupun kata seperti “sepuluh detik”) — dengan jumlah adegan yang menyesuaikan. Frasa profesi seperti “penjaga kos”, “guru sekolah”, dan “dokter rumah sakit” menjadi tokoh manusia dengan latar terkait, dan “pelangi muncul setelah hujan” dimulai dari hujan yang mereda lalu langit cerah. Pemahaman kalimatnya mengikuti urutan subjek–kata kerja–objek: subjek sebelum kata kerja menjadi tokoh utama besar, sedangkan objek sesudah kata kerja menjadi pendukung. Contohnya nelayan tua menjala ikan di dermaga dengan perahu kayu saat fajar berkabut; robot kecil menyiram bunga di kebun sekolah; bus kuning melintasi jembatan saat gerimis tipis; kupu-kupu bersayap ungu hinggap di bunga oranye; dokter memeriksa pasien di rumah sakit; capybara berenang dekat pohon kelapa; anak kecil bermain layang-layang merah yang terbang tinggi di lapangan rumput; dan kincir angin berputar di ladang gandum kuning saat senja mendung. Atribut seperti tua, kayu, kecil, kuning, ungu pada sayap, oranye, dan merah menempel pada pemiliknya. Fajar berkabut tampil redup berkabut, gerimis tipis tidak menjadi hujan deras, pagi tidak berubah menjadi matahari tenggelam, dan senja mendung tetap redup. Balon, pinus, kapal, tas, burung, pohon besar, awan berlebihan, dan garis cahaya putih dekoratif tidak ditambahkan sebagai objek stok; hanya objek dari prompt/latar wajar kecil yang digambar.</p></details>
-        <details><summary>Bagaimana cara memakai API AI Sendiri di Story Motion?</summary><p>Buka panel <b>API AI Sendiri (Opsional)</b> di Story Motion. Kamu bisa mengisi satu kunci milikmu sendiri untuk Gemini, Groq, OpenRouter, OpenAI/GPT, Claude/Anthropic, dan/atau endpoint kompatibel OpenAI kustom, memilih model teks, menggeser urutan prioritas dengan tombol naik/turun, mengetes koneksi, dan menghapus kunci. Aktifkan sakelar utama <b>Gunakan API AI saat Generate prompt</b> bila ingin prompt dikirim ke penyedia aktif untuk dibuatkan storyboard JSON terstruktur. Bila penyedia pertama kuota habis/429, error, timeout, atau modelnya gagal, aplikasi otomatis mencoba penyedia berikutnya sesuai urutan; bila semua gagal atau belum diisi, kamus lokal dipakai. Ini fallback antar-penyedia yang sah, bukan rotasi banyak akun/kunci untuk mengakali limit: satu kunci per penyedia. Kunci hanya disimpan lokal di browser/perangkat ini, tidak ditampilkan penuh setelah disimpan, tidak dimasukkan ke proyek/riwayat/checkpoint/ekspor/HTML, dan hanya dikirim ke penyedia terkait. Gemini/Groq/OpenRouter mungkin mempunyai kuota gratis terbatas; OpenAI dan Claude umumnya berbayar, dan biaya/kuota adalah tanggung jawabmu ke penyedia. Tanpa kunci, ketuk <b>Salin Prompt Storyboard untuk AI Gratis</b>, tempel ke AI pilihanmu, lalu tempel hasil JSON storyboard-nya kembali ke kolom Story Motion yang sama. Renderer mengikuti JSON persis: subjek utama besar, aksi, atribut, latar, waktu/cuaca, pendukung, larangan, durasi tepat, tanpa objek stok/garis cahaya tak diminta.</p></details>
+        <details><summary>Bagaimana cara memakai API AI Sendiri di Story Motion?</summary><p>Buka panel <b>API AI Sendiri (Opsional)</b> di Story Motion. Kamu bisa mengisi satu kunci milikmu sendiri untuk Gemini, Groq, OpenRouter, OpenAI/GPT, Claude/Anthropic, dan/atau endpoint kompatibel OpenAI kustom, memilih model teks, menggeser urutan prioritas dengan tombol naik/turun, mengetes koneksi, dan menghapus kunci. Aktifkan sakelar utama <b>Gunakan API AI Sendiri</b> bila ingin prompt dikirim ke penyedia aktif untuk dibuatkan storyboard JSON terstruktur dan pesan chat asisten Beranda dijawab penyedia yang sama. Bila penyedia pertama kuota habis/429, error, timeout, atau modelnya gagal, aplikasi otomatis mencoba penyedia berikutnya sesuai urutan; bila semua gagal atau belum diisi, kamus lokal dipakai. Ini fallback antar-penyedia yang sah, bukan rotasi banyak akun/kunci untuk mengakali limit: satu kunci per penyedia. Kunci hanya disimpan lokal di browser/perangkat ini, tidak ditampilkan penuh setelah disimpan, tidak dimasukkan ke proyek/riwayat/checkpoint/ekspor/HTML, dan hanya dikirim ke penyedia terkait. Gemini/Groq/OpenRouter mungkin mempunyai kuota gratis terbatas; OpenAI dan Claude umumnya berbayar, dan biaya/kuota adalah tanggung jawabmu ke penyedia. Tanpa kunci, ketuk <b>Salin Prompt Storyboard untuk AI Gratis</b>, tempel ke AI pilihanmu, lalu tempel hasil JSON storyboard-nya kembali ke kolom Story Motion yang sama. Renderer mengikuti JSON persis: subjek utama besar, aksi, atribut, latar, waktu/cuaca, pendukung, larangan, durasi tepat, tanpa objek stok/garis cahaya tak diminta.</p></details>
         <details><summary>Apakah suara narasi ikut terekspor?</summary><p>Suara perangkat (text-to-speech) hanya untuk pratinjau dan di kebanyakan browser tidak bisa direkam ke file video. Unggah audio narasi rekamanmu agar ikut terekspor bersama musik latar, atau timpa audio narasi ke hasil ekspor di editor video lain. Subtitle .srt juga bisa diunduh terpisah.</p></details>
         <details><summary>Mengapa hasil saya WebM, bukan MP4?</summary><p>Format bergantung pada dukungan browser. Aplikasi memilih MP4 bila tersedia; bila tidak, WebM dipakai agar ekspor tetap berhasil. Coba Chrome atau Edge terbaru untuk peluang MP4 lebih besar.</p></details>
         <details><summary>Mengapa render bisa crash atau aplikasi tertutup?</summary><p>Resolusi/FPS/bitrate besar membuat file dan frame menumpuk di memori HP, terutama cerita panjang di 1080p/1440p/4K atau 60 fps. Story Motion sekarang memakai Mode Aman HP sebagai default (720×1280, 24 fps, bitrate moderat, efek diringankan), menyimpan checkpoint prompt/naskah sebelum render, dan otomatis menurunkan kualitas bila perangkat terdeteksi lemah/memori rendah. Bila render gagal, ketuk <b>Coba Mode Aman 720p</b>.</p></details>
@@ -5298,80 +5485,51 @@ safe("sidebar", function(){
   });
 });
 
-/* ---------- Beranda: satu kotak pencarian besar seperti Muse ----------
-   Pengguna mengetik apa pun; teks diteruskan ke tool yang tepat:
-   prompt/naskah -> Video Cerita terisi siap Generate, perintah efek ->
-   Foto Motion terisi, konverter/EPS -> Konverter, kode HTML -> Paste
-   Kode HTML terisi, musik -> Audio, proyek -> Proyek, dan seterusnya.
-   Saran tampil saat mengetik dan bisa diketuk; Enter memilih yang
-   terbaik. Terisolasi di safe() agar kegagalan di sini tidak mematikan
+/* ---------- Beranda: asisten AI percakapan seperti Muse ----------
+   Kotak prompt besar di Beranda adalah asisten percakapan, bukan
+   router tool: pengguna mengetik apa pun dan mendapat jawaban di
+   tempat dalam thread — tanya cara pakai, minta ide/naskah/prompt/
+   caption, minta video cerita (langsung digenerate dan dirender di
+   thread dengan progres, pemutar, dan unduhan), minta efek foto
+   (unggah inline / generate dari thread), sampai konverter/HTML/
+   musik/proyek (dijawab + aksi inline membuka tool terkait).
+   Percakapan lanjutan memahami konteks singkat sebelumnya.
+   Bila API AI Sendiri aktif dengan kunci pengguna, pertanyaan umum
+   dan permintaan teks dikirim ke penyedia pertama lalu fallback
+   bergantian, terakhir fallback lokal; kunci tetap lokal dan tidak
+   pernah ditampilkan. Tanpa API, asisten lokal tetap menjawab dari
+   pengetahuan aplikasi dan generator lokal, dan jujur bila
+   pertanyaan umum di luar kemampuan lokalnya.
+   Sidebar kiri, satu tool per tampilan, penampil video hanya
+   setelah generate, dan cyberpunk ala YoCuan dipertahankan.
+   Terisolasi di safe() agar kegagalan di sini tidak mematikan
    navigasi toolbar / tombol +. */
-safe("pencarian beranda", function(){
+safe("asisten beranda", function(){
   var input = $("homeSearch"), form = $("homeSearchForm"),
-      shell = $("homeSearchShell"), box = $("homeSearchSuggestions"),
-      list = $("homeSearchList"), note = $("homeSearchNote"),
-      btnClear = $("btnHomeSearchClear"), btnSend = $("btnHomeSearchSend");
-  if (!input || !form || !box || !list) return;
+      shell = $("homeSearchShell"), thread = $("chatThread"),
+      topBar = $("chatTop"), chipsBox = $("chatChips"),
+      btnClear = $("btnHomeSearchClear"), btnSend = $("btnHomeSearchSend"),
+      btnNew = $("btnChatNew");
+  if (!input || !form || !thread) return;
 
-  var TOOLS = [
-    { view:"photo", title:"Foto Motion", desc:"Foto jadi video animasi",
-      keys:["foto motion","animasi foto","efek foto","foto","gambar","photo"] },
-    { view:"story", title:"Video Cerita",
-      desc:"Tempel prompt atau naskah, langsung generate",
-      keys:["video cerita","story motion","cerita","naskah","story","dongeng"] },
-    { view:"design", title:"Konverter File Desain",
-      desc:"SVG / PNG / JPG menjadi EPS, PNG, JPG, PDF",
-      keys:["konverter","konversi","convert","converter","eps","svg","pdf",
-            "ubah format","logo"] },
-    { view:"paste", title:"Paste Kode HTML",
-      desc:"Tempel kode animasi, render jadi video",
-      keys:["paste kode","kode html","renderattime","html","canvas",
-            "javascript"] },
-    { view:"micro", title:"Microstock & Metadata",
-      desc:"Latar generik loop mulus + metadata siap salin",
-      keys:["microstock","metadata","stok video","latar loop"] },
-    { view:"audio", title:"Audio & Musik", desc:"Musik latar untuk video",
-      keys:["musik","audio","lagu","soundtrack","backsound"] },
-    { view:"project", title:"Proyek & Riwayat",
-      desc:"Riwayat dan simpanan proyek",
-      keys:["proyek","project","riwayat","history","simpanan"] },
-    { view:"template", title:"Template Editor",
-      desc:"Template teks, gambar & logo siap edit",
-      keys:["template","templat"] },
-    { view:"htmlgen", title:"Generator Kode HTML",
-      desc:"Kode HTML mandiri dari foto dan efek aktif",
-      keys:["generator kode","buat kode html","ekspor html","export html"] },
-    { view:"style", title:"Desain — Teks, Warna & Gaya",
-      desc:"Teks template, preset warna, font, animasi",
-      keys:["desain teks","preset warna","warna template","gaya teks","font"] },
-    { view:"help", title:"Bantuan & Privasi",
-      desc:"Cara pakai, instal aplikasi, dan privasi",
-      keys:["bantuan","help","cara pakai","cara menggunakan","privasi",
-            "instal","install","panduan"] },
-    { view:"advanced", title:"Fitur Lanjutan",
-      desc:"Template, kode HTML, microstock, dan lainnya",
-      keys:["fitur lanjutan","lanjutan","semua fitur"] }
-  ];
-  var ICONS = {
-    photo:'<rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m5 17.5 4.5-4 3.2 2.8 2.6-2.2L19 17.5"/>',
-    story:'<rect x="3.5" y="6" width="13" height="12" rx="3"/><path d="m16.5 10.6 4-2.3v7.4l-4-2.3"/>',
-    design:'<path d="m14.5 5.5 4 4L9 19l-4.6 1.1L5.5 15.5z"/><path d="m12.8 7.2 4 4"/>',
-    paste:'<path d="m8.5 8-4 4 4 4M15.5 8l4 4-4 4"/>',
-    micro:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.2-3.6-8.5S9.6 5.8 12 3.5z"/>',
-    audio:'<path d="M5 10v4M9 7v10M13 4.5v15M17 8v8M21 10.5v3"/>',
-    project:'<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
-    template:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 15.5h16M9.5 15.5V20"/>',
-    htmlgen:'<path d="M7 4h7l4 4v12a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 20V5.5A1.5 1.5 0 0 1 7 4z"/><path d="m10 12-1.8 1.8L10 15.6M14 12l1.8 1.8L14 15.6"/>',
-    style:'<path d="M5 19.5 12 5l7 14.5M7.6 14.5h8.8"/>',
-    help:'<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4A2.6 2.6 0 1 1 12 12.4v1.2"/><circle cx="12" cy="16.9" r=".4" fill="currentColor"/>',
-    advanced:'<path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11M20 17h-1"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/>'
-  };
-  function toolByView(view){
-    for (var i = 0; i < TOOLS.length; i++)
-      if (TOOLS[i].view === view) return TOOLS[i];
-    return TOOLS[0];
-  }
-  function normMatch(raw){
+  var SEND_ICON = '<svg viewBox="0 0 24 24" fill="none" ' +
+    'stroke="currentColor" stroke-width="2.4" stroke-linecap="round" ' +
+    'stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/>' +
+    '<path d="m5.5 11.5 6.5-6.5 6.5 6.5"/></svg>';
+  var STOP_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" ' +
+    'aria-hidden="true"><rect x="6" y="6" width="12" height="12" ' +
+    'rx="2"/></svg>';
+
+  var history = [];           /* {role:"user"|"assistant", text} */
+  var busy = false;
+  var stopRequested = false;
+  var apiAbort = null;        /* AbortController chat API berjalan */
+  var lastStoryPrompt = "";   /* prompt video terakhir untuk lanjutan */
+  var lastTopic = "";
+  var apiNoteShown = false;
+
+  /* ---------- util teks ---------- */
+  function norm(raw){
     return " " + String(raw || "").toLowerCase()
       .replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim() + " ";
   }
@@ -5381,221 +5539,24 @@ safe("pencarian beranda", function(){
       if (has(t, phrases[i])) return true;
     return false;
   }
-  function looksLikeHtml(raw){
-    var s = String(raw || "").trim();
-    if (/^<!doctype\s+html/i.test(s)) return true;
-    if (/window\.renderAtTime/.test(s)) return true;
-    var tags = s.match(/<\s*\/?\s*(html|head|body|div|canvas|section|main|style|script|svg|p|h1|h2)\b/gi);
-    return !!tags && tags.length >= 2;
+  function esc(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
-  function looksLikeStoryboardJson(raw){
-    var s = String(raw || "").trim();
-    return s.charAt(0) === "{" &&
-      /"(scenes|adegan|storyboard|title|judul)"/i.test(s);
-  }
-  var EFFECT_STRONG = ["zoom","parallax","berkelip","berdenyut","melayang",
-    "bokeh","partikel","glitch","vignette","grain","sparkle","fairy lights",
-    "kunang kunang","gelembung","konfeti","kaleidoskop","ripple","blur",
-    "loop mulus","bergerak perlahan","bergerak pelan","kamera",
-    "geser kanan","geser kiri","geser diagonal","berputar orbit","dolly"];
-  var EFFECT_SCENE = ["awan","bintang","hujan","salju","kabut","petir",
-    "aurora","kelopak","daun","cahaya","ombak","api unggun","lampion"];
-  function isEffectCommand(t){
-    if (hasAny(t, EFFECT_STRONG)) return true;
-    var count = 0;
-    for (var i = 0; i < EFFECT_SCENE.length; i++)
-      if (has(t, EFFECT_SCENE[i])) count++;
-    return count >= 2;
-  }
-  function designFormat(t){
-    var m = t.match(/ (?:ke|menjadi|jadi|to) (eps|pdf|png|jpg|jpeg) /);
-    if (m) return m[1] === "jpeg" ? "jpg" : m[1];
-    if (has(t, "eps")) return "eps";
-    if (has(t, "pdf")) return "pdf";
-    return "";
-  }
-  /* Tentukan tindakan terbaik dari teks bebas apa pun. */
-  function detectIntent(raw){
-    var t = normMatch(raw);
-    var words = t.trim() ? t.trim().split(" ").length : 0;
-    if (looksLikeHtml(raw)) return { kind:"paste-code", view:"paste" };
-    if (looksLikeStoryboardJson(raw)) return { kind:"story", view:"story" };
-    if (hasAny(t, ["konverter","konversi","convert","converter","eps",
-        "ubah format"]) ||
-        (hasAny(t, ["svg","png","jpg","jpeg"]) &&
-         hasAny(t, ["ke eps","ke pdf","ke png","ke jpg","menjadi eps",
-                    "menjadi pdf","jadi eps","jadi pdf"])))
-      return { kind:"tool", view:"design", format:designFormat(t) };
-    if (hasAny(t, ["generator kode","buat kode html","ekspor html",
-        "export html","unduh html"]))
-      return { kind:"tool", view:"htmlgen" };
-    if (hasAny(t, ["paste kode","tempel kode","kode html","renderattime"]))
-      return { kind:"tool", view:"paste" };
-    if (hasAny(t, ["microstock","metadata","stok video"]))
-      return { kind:"tool", view:"micro" };
-    if (hasAny(t, ["proyek baru","mulai baru","buat baru"]))
-      return { kind:"tool", view:"photo" };
-    if (hasAny(t, ["proyek","project","riwayat","history","simpanan"]))
-      return { kind:"tool", view:"project" };
-    if (hasAny(t, ["bantuan","help","cara pakai","cara menggunakan",
-        "privasi","instal aplikasi","install aplikasi","panduan"]))
-      return { kind:"tool", view:"help" };
-    if (hasAny(t, ["template","templat"]))
-      return { kind:"tool", view:"template" };
-    if (hasAny(t, ["desain teks","preset warna","warna template",
-        "gaya teks"]))
-      return { kind:"tool", view:"style" };
-    if (hasAny(t, ["fitur lanjutan","semua fitur"]))
-      return { kind:"tool", view:"advanced" };
-    var storyStrong = hasAny(t, ["cerita","naskah","dongeng","story",
-      "adegan","narasi","subtitle","plot twist","buat video",
-      "buatkan video","bikin video","video tentang","video cerita",
-      "story motion"]);
-    if (storyStrong) {
-      /* Nama tool saja ("cerita", "video cerita") membuka tool-nya
-         tanpa mengisi kolom dengan kata itu sendiri. */
-      if (words <= 2 && !hasAny(t, ["buat","buatkan","bikin","tentang"]))
-        return { kind:"tool", view:"story" };
-      return { kind:"story", view:"story" };
-    }
-    if (hasAny(t, ["musik","audio","lagu","soundtrack","backsound"]))
-      return { kind:"tool", view:"audio" };
-    if (hasAny(t, ["foto motion","animasi foto","efek foto"]) &&
-        !isEffectCommand(t))
-      return { kind:"tool", view:"photo" };
-    if (isEffectCommand(t) && words <= 20)
-      return { kind:"photo", view:"photo" };
-    if (hasAny(t, ["foto","gambar","photo"]) && words <= 6)
-      return { kind:"tool", view:"photo" };
-    if (hasAny(t, ["durasi","detik","menit","video"]))
-      return { kind:"story", view:"story" };
-    if (String(raw || "").trim().length > 160)
-      return { kind:"story", view:"story" };
-    /* Teks bebas lain: perlakukan sebagai prompt video cerita, dengan
-       pilihan efek foto dan bantuan sebagai alternatif yang terlihat. */
-    return { kind:"story", view:"story", ambiguous:true };
+  /* Markdown ringan yang aman: teks di-escape dulu, lalu **tebal**,
+     `kode`, dan tautan https dihidupkan. */
+  function fmtInto(el, text){
+    var html = esc(text)
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/(https:\/\/[^\s<]+)/g,
+        '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+    el.innerHTML = html;
   }
   function truncate(s, n){
     s = String(s || "").replace(/\s+/g, " ").trim();
     return s.length > n ? s.slice(0, n - 1) + "…" : s;
-  }
-  function suggestionFor(intent, raw){
-    if (intent.kind === "story") return {
-      kind:"story", view:"story", title:"Buat Video Cerita",
-      desc:"“" + truncate(raw, 72) + "” — terisi siap Generate" };
-    if (intent.kind === "photo") return {
-      kind:"photo", view:"photo", title:"Efek Foto Motion",
-      desc:"Perintah “" + truncate(raw, 72) + "” terisi di Foto Motion" };
-    if (intent.kind === "paste-code") return {
-      kind:"paste-code", view:"paste", title:"Render Kode HTML Ini",
-      desc:"Kode terisi di Paste Kode HTML, siap Terapkan / Preview" };
-    var tool = toolByView(intent.view);
-    return { kind:"tool", view:intent.view, format:intent.format || "",
-      title: intent.view === "design" && intent.format
-        ? "Konverter ke " + intent.format.toUpperCase() : tool.title,
-      desc: tool.desc };
-  }
-  function matchingTools(raw, excludeView){
-    var t = normMatch(raw), scored = [];
-    TOOLS.forEach(function(tool){
-      if (tool.view === excludeView) return;
-      var score = 0;
-      tool.keys.forEach(function(key){
-        if (has(t, key)) score += key.length;
-      });
-      if (score > 0) scored.push({ tool:tool, score:score });
-    });
-    scored.sort(function(a, b){ return b.score - a.score; });
-    return scored.map(function(item){
-      return { kind:"tool", view:item.tool.view, format:"",
-        title:item.tool.title, desc:item.tool.desc };
-    });
-  }
-  function buildSuggestions(raw){
-    var intent = detectIntent(raw);
-    var listOut = [suggestionFor(intent, raw)];
-    if (intent.kind === "story")
-      listOut.push(suggestionFor({ kind:"photo", view:"photo" }, raw));
-    else if (intent.kind === "photo")
-      listOut.push(suggestionFor({ kind:"story", view:"story" }, raw));
-    matchingTools(raw, intent.view).forEach(function(sug){
-      if (listOut.length < 6) listOut.push(sug);
-    });
-    if (intent.ambiguous && listOut.length < 6) {
-      var help = toolByView("help");
-      listOut.push({ kind:"tool", view:"help", format:"",
-        title:"Cari di Bantuan", desc:help.desc });
-    }
-    return listOut.slice(0, 6);
-  }
-
-  var currentSuggestions = [], activeIndex = -1;
-  function setActive(index){
-    activeIndex = index;
-    var items = list.querySelectorAll(".home-suggestion");
-    items.forEach(function(item, i){
-      item.classList.toggle("active", i === index);
-      var chip = item.querySelector(".sug-enter");
-      if (chip) chip.hidden = i !== index;
-      if (i === index)
-        item.scrollIntoView({ block:"nearest" });
-    });
-  }
-  function renderSuggestions(suggestions, noteText, startActive){
-    currentSuggestions = suggestions;
-    list.innerHTML = "";
-    note.hidden = !noteText;
-    note.textContent = noteText || "";
-    suggestions.forEach(function(sug, index){
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "home-suggestion";
-      var ico = document.createElement("span");
-      ico.className = "tool-ico";
-      ico.setAttribute("aria-hidden", "true");
-      ico.innerHTML = '<svg viewBox="0 0 24 24" fill="none" ' +
-        'stroke="currentColor" stroke-width="1.7" stroke-linecap="round" ' +
-        'stroke-linejoin="round">' + (ICONS[sug.view] || ICONS.help) + "</svg>";
-      var text = document.createElement("span");
-      text.className = "sug-text";
-      var strong = document.createElement("strong");
-      strong.textContent = sug.title;
-      var small = document.createElement("small");
-      small.textContent = sug.desc;
-      text.appendChild(strong);
-      text.appendChild(small);
-      var chip = document.createElement("span");
-      chip.className = "sug-enter";
-      chip.setAttribute("aria-hidden", "true");
-      chip.textContent = "↵";
-      chip.hidden = true;
-      btn.appendChild(ico);
-      btn.appendChild(text);
-      btn.appendChild(chip);
-      on(btn, "click", function(){ executeSuggestion(sug); });
-      list.appendChild(btn);
-    });
-    box.hidden = suggestions.length === 0 && !noteText;
-    input.setAttribute("aria-expanded", String(!box.hidden));
-    setActive(suggestions.length ? startActive : -1);
-  }
-  function hideSuggestions(){
-    box.hidden = true;
-    currentSuggestions = [];
-    activeIndex = -1;
-    input.setAttribute("aria-expanded", "false");
-  }
-  function syncSearchUI(){
-    var hasText = input.value.trim().length > 0;
-    btnClear.hidden = !hasText;
-    btnSend.classList.toggle("is-empty", !hasText);
-    input.style.height = "auto";
-    input.style.height = Math.min(input.scrollHeight, 132) + "px";
-  }
-  function clearSearch(){
-    input.value = "";
-    hideSuggestions();
-    syncSearchUI();
   }
   function fireInput(el){
     if (!el) return;
@@ -5606,107 +5567,1845 @@ safe("pencarian beranda", function(){
       el.dispatchEvent(ev);
     }
   }
-  function focusLater(el){
-    if (!el) return;
-    setTimeout(function(){
-      try { el.focus({ preventScroll:false }); }
-      catch (err) { el.focus(); }
-    }, 80);
+  function copyPlain(text, btn){
+    function done(){
+      if (!btn) return;
+      var old = btn.textContent;
+      btn.textContent = "Tersalin ✓";
+      setTimeout(function(){ btn.textContent = old; }, 1600);
+    }
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); } catch (err) {}
+      ta.remove();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else fallback();
   }
-  function executeSuggestion(sug){
-    if (!sug) return;
-    var raw = input.value;
-    clearSearch();
-    if (sug.kind === "story") {
-      showView("story");
-      hideVideoViewer();
-      var script = $("storyScript");
-      if (script) { script.value = raw; fireInput(script); }
-      focusLater($("btnStoryGenerate"));
-    } else if (sug.kind === "photo") {
-      showView("photo");
-      hideVideoViewer();
-      var command = $("command");
-      if (command) { command.value = raw; fireInput(command); }
-      focusLater(hasSelectedPhoto() ? command : $("btnPhoto"));
-    } else if (sug.kind === "paste-code") {
-      showView("paste");
-      hideVideoViewer();
-      var code = $("pasteCode");
-      if (code) { code.value = raw; fireInput(code); }
-      focusLater($("btnPastePreview"));
-    } else {
-      showView(sug.view);
-      if (sug.view === "design" && sug.format) {
-        var chip = document.querySelector(
-          '[data-design-format="' + sug.format + '"]');
-        if (chip) chip.click();
+  function downloadBlobText(text, filename, type){
+    if (typeof downloadTextFile === "function") {
+      downloadTextFile(text, filename, type);
+      return;
+    }
+    var blob = new Blob([text], { type:type || "text/plain" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  }
+
+  /* ---------- thread UI ---------- */
+  function activateChat(){
+    document.body.classList.add("chat-active");
+    thread.hidden = false;
+    if (topBar) topBar.hidden = false;
+    if (chipsBox) chipsBox.hidden = true;
+  }
+  function scrollChat(){
+    requestAnimationFrame(function(){
+      try {
+        window.scrollTo({ top:document.documentElement.scrollHeight,
+          behavior:"smooth" });
+      } catch (err) {
+        window.scrollTo(0, document.documentElement.scrollHeight);
       }
-      var title = $("viewTitle");
-      if (title && !$("viewBar").hidden) {
-        title.setAttribute("tabindex", "-1");
-        focusLater(title);
+    });
+  }
+  function pushHistory(role, text){
+    history.push({ role:role, text:String(text || "").slice(0, 4000) });
+    if (history.length > 40) history = history.slice(-40);
+  }
+  function addUser(text){
+    activateChat();
+    var row = document.createElement("div");
+    row.className = "chat-msg user";
+    var bubble = document.createElement("div");
+    bubble.className = "chat-bubble";
+    var body = document.createElement("div");
+    body.className = "chat-text";
+    body.textContent = text;
+    bubble.appendChild(body);
+    row.appendChild(bubble);
+    thread.appendChild(row);
+    scrollChat();
+    return row;
+  }
+  function renderActions(bubble, actions){
+    if (!actions || !actions.length) return;
+    var box = document.createElement("div");
+    box.className = "chat-actions";
+    actions.forEach(function(action){
+      var el;
+      if (action.href) {
+        el = document.createElement("a");
+        el.href = action.href;
+        if (action.download) el.setAttribute("download", action.download);
+      } else {
+        el = document.createElement("button");
+        el.type = "button";
+      }
+      el.className = "chat-action" + (action.primary ? " primary" : "");
+      el.textContent = action.label;
+      if (action.onClick) {
+        el.addEventListener("click", function(){ action.onClick(el); });
+      }
+      box.appendChild(el);
+    });
+    bubble.appendChild(box);
+  }
+  /* opts: {actions, foot, video:{url}, photoUrl, copyText} */
+  function addAssistant(text, opts){
+    opts = opts || {};
+    activateChat();
+    var row = document.createElement("div");
+    row.className = "chat-msg assistant";
+    var avatar = document.createElement("span");
+    avatar.className = "chat-avatar";
+    avatar.setAttribute("aria-hidden", "true");
+    avatar.textContent = "GF";
+    var bubble = document.createElement("div");
+    bubble.className = "chat-bubble";
+    var body = document.createElement("div");
+    body.className = "chat-text";
+    fmtInto(body, text);
+    bubble.appendChild(body);
+    if (opts.photoUrl) {
+      var img = document.createElement("img");
+      img.className = "chat-photo-preview";
+      img.src = opts.photoUrl;
+      img.alt = "Foto yang kamu unggah";
+      bubble.appendChild(img);
+    }
+    if (opts.video && opts.video.url) {
+      var video = document.createElement("video");
+      video.className = "chat-video";
+      video.controls = true;
+      video.playsInline = true;
+      video.loop = true;
+      video.preload = "metadata";
+      video.src = opts.video.url;
+      bubble.appendChild(video);
+    }
+    var actions = (opts.actions || []).slice();
+    actions.push({
+      label:"Salin jawaban",
+      onClick:function(btn){ copyPlain(opts.copyText || text, btn); }
+    });
+    renderActions(bubble, actions);
+    if (opts.foot) {
+      var foot = document.createElement("p");
+      foot.className = "chat-foot";
+      foot.textContent = opts.foot;
+      bubble.appendChild(foot);
+    }
+    row.appendChild(avatar);
+    row.appendChild(bubble);
+    thread.appendChild(row);
+    scrollChat();
+    return { row:row, bubble:bubble, body:body };
+  }
+  /* Kartu status/memproses dengan indikator mengetik, progres
+     render, dan tombol Hentikan. */
+  function addStatus(text){
+    activateChat();
+    var row = document.createElement("div");
+    row.className = "chat-msg assistant";
+    var avatar = document.createElement("span");
+    avatar.className = "chat-avatar";
+    avatar.setAttribute("aria-hidden", "true");
+    avatar.textContent = "GF";
+    var bubble = document.createElement("div");
+    bubble.className = "chat-bubble";
+    var line = document.createElement("div");
+    line.className = "chat-status-row";
+    var dots = document.createElement("span");
+    dots.className = "chat-dots";
+    dots.setAttribute("aria-hidden", "true");
+    dots.innerHTML = "<i></i><i></i><i></i>";
+    var label = document.createElement("span");
+    label.className = "chat-status-text";
+    label.setAttribute("aria-live", "polite");
+    label.textContent = text;
+    line.appendChild(dots);
+    line.appendChild(label);
+    bubble.appendChild(line);
+    var progress = document.createElement("div");
+    progress.className = "progress chat-progress";
+    progress.setAttribute("role", "progressbar");
+    progress.setAttribute("aria-label", "Kemajuan generate video");
+    progress.setAttribute("aria-valuemin", "0");
+    progress.setAttribute("aria-valuemax", "100");
+    progress.setAttribute("aria-valuenow", "0");
+    var fill = document.createElement("div");
+    fill.style.width = "0%";
+    progress.appendChild(fill);
+    progress.hidden = true;
+    bubble.appendChild(progress);
+    renderActions(bubble, [{
+      label:"Hentikan proses",
+      onClick:function(){ requestStop(); }
+    }]);
+    row.appendChild(avatar);
+    row.appendChild(bubble);
+    thread.appendChild(row);
+    scrollChat();
+    return {
+      setText:function(next){ if (next) label.textContent = next; },
+      setProgress:function(pct){
+        if (pct === null || pct === undefined) return;
+        pct = Math.max(0, Math.min(100, Math.round(pct)));
+        progress.hidden = false;
+        fill.style.width = pct + "%";
+        progress.setAttribute("aria-valuenow", String(pct));
+      },
+      remove:function(){ row.remove(); }
+    };
+  }
+  function setBusy(next){
+    busy = !!next;
+    btnSend.classList.toggle("is-stop", busy);
+    btnSend.innerHTML = busy ? STOP_ICON : SEND_ICON;
+    btnSend.setAttribute("aria-label",
+      busy ? "Hentikan" : "Kirim pesan");
+    btnSend.classList.toggle("is-empty",
+      !busy && !input.value.trim());
+  }
+  function requestStop(){
+    if (!busy) return;
+    stopRequested = true;
+    try { S.cancelExport = true; } catch (err) {}
+    if (apiAbort) {
+      try { apiAbort.abort(); } catch (err) {}
+    }
+  }
+  function syncComposer(){
+    var hasText = input.value.trim().length > 0;
+    btnClear.hidden = !hasText;
+    if (!busy) btnSend.classList.toggle("is-empty", !hasText);
+    input.style.height = "auto";
+    input.style.height = Math.min(input.scrollHeight, 132) + "px";
+  }
+  function clearSearch(){
+    input.value = "";
+    syncComposer();
+  }
+  function newChat(){
+    if (busy) requestStop();
+    history = [];
+    lastStoryPrompt = "";
+    lastTopic = "";
+    apiNoteShown = false;
+    thread.innerHTML = "";
+    thread.hidden = true;
+    if (topBar) topBar.hidden = true;
+    if (chipsBox) chipsBox.hidden = false;
+    document.body.classList.remove("chat-active");
+    clearSearch();
+    window.scrollTo({ top:0, behavior:"auto" });
+    input.focus();
+  }
+
+  /* ---------- API AI Sendiri (kunci milik pengguna) ---------- */
+  function apiReady(){
+    try {
+      return !!(typeof storyApiConfig !== "undefined" &&
+        storyApiConfig.master &&
+        typeof storyApiActiveProviders === "function" &&
+        storyApiActiveProviders().length);
+    } catch (err) { return false; }
+  }
+  function apiConfiguredButOff(){
+    try {
+      return typeof storyApiConfig !== "undefined" &&
+        !storyApiConfig.master &&
+        typeof storyApiActiveProviders === "function" &&
+        storyApiActiveProviders().length > 0;
+    } catch (err) { return false; }
+  }
+  function apiFootNote(){
+    if (apiNoteShown) return "";
+    apiNoteShown = true;
+    if (apiConfiguredButOff()) {
+      return "Mode lokal: kunci API-mu sudah tersimpan tetapi sakelar " +
+        "API AI Sendiri belum aktif. Aktifkan di Cerita → API AI " +
+        "Sendiri agar aku bisa menjawab dengan AI penuh.";
+    }
+    return "Mode lokal: aku menjawab dari pengetahuan aplikasi dan " +
+      "generator lokal. Pasang satu kunci Gemini gratis di Cerita → " +
+      "API AI Sendiri bila ingin jawaban AI penuh untuk pertanyaan umum.";
+  }
+  /* Kirim percakapan ke penyedia pertama, fallback bergantian.
+     Mengembalikan {text, provider, attempts} atau melempar
+     {stopped:true} bila dihentikan pengguna, atau null bila API
+     tidak aktif/tidak ada penyedia. */
+  async function apiChat(userText, status, instruction){
+    if (!apiReady()) return null;
+    var active = storyApiActiveProviders();
+    var transcript = history.slice(-10).map(function(msg){
+      return (msg.role === "user" ? "Pengguna: " : "Asisten: ") +
+        truncate(msg.text, 900);
+    }).join("\n");
+    var promptText =
+      "Kamu adalah asisten AI di dalam aplikasi GerakFoto (Editor " +
+      "Motion Graphics), aplikasi gratis pembuat video motion " +
+      "graphics 2D dari foto dan video cerita dengan subtitle, " +
+      "musik, konverter file desain SVG/PNG/JPG ke EPS/PNG/JPG/PDF, " +
+      "template, paste kode HTML, dan microstock. Jawab dalam " +
+      "Bahasa Indonesia yang ramah dan jelas, kecuali pengguna " +
+      "memakai bahasa lain. Bila pengguna meminta ide, naskah, " +
+      "prompt, caption, judul, atau hashtag, hasilkan teksnya " +
+      "langsung siap salin tanpa basa-basi panjang. Jangan mengaku " +
+      "sudah membuat/mengirim file video atau gambar; pembuatan " +
+      "video ditangani aplikasi. Jangan meminta atau menampilkan " +
+      "kunci API. Gunakan format sederhana: baris baru, daftar " +
+      "dengan tanda -, dan **tebal** seperlunya.\n" +
+      (instruction ? "\nInstruksi khusus: " + instruction + "\n" : "") +
+      "\nPercakapan sebelumnya:\n" + (transcript || "(belum ada)") +
+      "\n\nPesan pengguna sekarang:\n" + userText;
+    var attempts = [];
+    for (var i = 0; i < active.length; i++) {
+      if (stopRequested) throw { stopped:true };
+      var item = active[i];
+      if (status) {
+        status.setText("Menghubungi " + item.provider.name +
+          " (API milikmu)…");
+      }
+      apiAbort = typeof AbortController !== "undefined"
+        ? new AbortController() : null;
+      try {
+        var text = await storyApiFetchText(item.provider, item.cfg,
+          promptText, 60000,
+          { json:false, signal:apiAbort ? apiAbort.signal : null });
+        attempts.push(item.provider.name + " berhasil");
+        return { text:text, provider:item.provider.name,
+          attempts:attempts };
+      } catch (err) {
+        if (stopRequested || (err && err.name === "AbortError" &&
+            stopRequested)) {
+          throw { stopped:true };
+        }
+        var message = typeof storyApiSanitizeError === "function"
+          ? storyApiSanitizeError(err && err.message, item.cfg.key)
+          : String(err && err.message || err);
+        attempts.push(item.provider.name + " gagal (" + message + ")");
+        if (status && i + 1 < active.length) {
+          status.setText(item.provider.name + " gagal: " + message +
+            ". Mencoba penyedia berikutnya…");
+        }
+      } finally {
+        apiAbort = null;
+      }
+    }
+    return { text:"", provider:"", attempts:attempts };
+  }
+  /* Coba API dulu untuk teks bebas; kembalikan null bila tidak ada
+     API / semua gagal (pemanggil memakai jawaban lokal). */
+  async function tryApiAnswer(raw, status, instruction){
+    var result = await apiChat(raw, status, instruction);
+    if (!result) return null;
+    if (result.text) {
+      return {
+        text:result.text,
+        foot:"Dijawab via " + result.provider +
+          " (API AI milikmu, kunci tetap lokal di perangkat ini)." +
+          (result.attempts.length > 1
+            ? " Fallback: " + result.attempts.join("; ") + "." : "")
+      };
+    }
+    return { text:"", foot:"Semua API gagal (" +
+      result.attempts.join("; ") + "). Jawaban lokal dipakai." };
+  }
+
+  /* ---------- pemahaman topik & generator lokal ---------- */
+  var GENRES = ["horor","lucu","romantis","fantasi","sinematik",
+    "misteri","sedih","inspiratif","ceria"];
+  function genreOf(t){
+    for (var i = 0; i < GENRES.length; i++)
+      if (has(t, GENRES[i])) return GENRES[i];
+    if (hasAny(t, ["seram","menakutkan","hantu"])) return "horor";
+    return "";
+  }
+  function durationOf(raw, t){
+    var m = String(raw || "").match(/(\d+)\s*(detik|dtk|seconds?)\b/i);
+    if (m) return parseInt(m[1], 10);
+    m = String(raw || "").match(/(\d+)\s*(menit|minutes?)\b/i);
+    if (m) return parseInt(m[1], 10) * 60;
+    var words = { lima:5, sepuluh:10, "lima belas":15, "dua puluh":20,
+      "tiga puluh":30, "empat puluh lima":45, "enam puluh":60 };
+    for (var key in words) {
+      if (has(t, key + " detik")) return words[key];
+    }
+    return 0;
+  }
+  function topicOf(raw){
+    var s = String(raw || "").trim();
+    var m = s.match(/(?:tentang|mengenai|tema(?:nya)?|untuk)\s+(.+?)(?:,|\.|;|\bdurasi\b|\bdengan gaya\b|\bgaya\b|$)/i);
+    if (m && m[1].trim().length >= 3) return m[1].trim();
+    var cleaned = s
+      .replace(/^(tolong\s+)?(buatkan|buat|bikinkan|bikin|tuliskan|tulis|hasilkan|susun|kasih|beri|berikan|minta|generate|create|make|write)\s+/i, "")
+      .replace(/^(ide|naskah|cerita|prompt|caption|judul|hook|hashtag|video|konten)(\s+(video|cerita|konten|tiktok|reels|shorts))?\s*/i, "")
+      .replace(/^(horor|lucu|romantis|fantasi|sinematik|misteri|sedih|inspiratif|ceria)\s*/i, "")
+      .replace(/\bdurasi\s+\d+\s*(detik|menit)\b/gi, "")
+      .replace(/\s+/g, " ").trim();
+    return cleaned.length >= 3 ? cleaned : "";
+  }
+  function titleCase(s){
+    return String(s || "").replace(/\b\w/g, function(c){
+      return c.toUpperCase();
+    });
+  }
+  function hashtagsFor(topic, genre){
+    var tags = ["#GerakFoto", "#VideoCerita", "#MotionGraphics",
+      "#Shorts", "#Reels", "#TikTokIndonesia"];
+    if (genre === "horor") tags.push("#CeritaHoror", "#HororIndonesia");
+    if (genre === "lucu") tags.push("#CeritaLucu", "#VideoLucu");
+    if (genre === "romantis") tags.push("#Romantis", "#CeritaCinta");
+    if (genre === "fantasi") tags.push("#Fantasi", "#Dongeng");
+    var words = norm(topic).trim().split(" ").filter(function(w){
+      return w.length > 3;
+    }).slice(0, 2);
+    words.forEach(function(w){ tags.push("#" + titleCase(w)); });
+    return tags.join(" ");
+  }
+  function captionLocal(topic, genre){
+    var subject = topic || lastTopic || "cerita ini";
+    var hooks = {
+      horor:"Jangan tonton sendirian… akhir ceritanya di luar dugaan.",
+      lucu:"Yang terakhir bikin ngakak. Tonton sampai habis ya!",
+      romantis:"Kadang yang sederhana justru yang paling terasa.",
+      fantasi:"Sebuah dunia kecil, satu keajaiban besar.",
+      sinematik:"Setiap detiknya punya cerita."
+    };
+    var hook = hooks[genre] ||
+      "Tonton sampai akhir, ada pesan di adegan terakhir.";
+    return titleCase(subject) + "\n\n" + hook +
+      "\n\nDibuat dengan GerakFoto — motion graphics langsung dari HP.\n\n" +
+      hashtagsFor(subject, genre);
+  }
+  function ideasLocal(topic, genre){
+    var subject = topic || lastTopic || "kehidupan sehari-hari";
+    var list = [
+      "POV: " + subject + " dari sudut yang tidak pernah dilihat orang",
+      "3 fakta mengejutkan tentang " + subject + " (nomor 3 paling aneh)",
+      "Sebelum vs sesudah: perubahan " + subject + " dalam 15 detik",
+      "Cerita 30 detik: " + subject + " yang hampir menyerah, lalu…",
+      "Kesalahan umum soal " + subject + " yang masih dilakukan banyak orang",
+      "Satu hari bersama " + subject + ", diringkas jadi video vertikal",
+      "Plot twist: ternyata " + subject + " menyimpan rahasia selama ini"
+    ];
+    if (genre === "horor") {
+      list = [
+        "Ketukan dari ruangan yang seharusnya kosong — " + subject,
+        "Rekaman terakhir sebelum lampu padam di " + subject,
+        "Aturan aneh yang tidak boleh dilanggar di " + subject,
+        "Suara yang hanya terdengar jam 3 pagi dari " + subject,
+        "Foto lama " + subject + " yang berubah setiap dilihat",
+        "Penjaga baru " + subject + " dan larangan dari penjaga lama",
+        "Akhir cerita: yang mengetuk ternyata bukan orang asing"
+      ];
+    }
+    return "Ini ide konten tentang **" + subject + "** yang bisa " +
+      "langsung kamu jadikan video:\n\n" +
+      list.map(function(idea, i){ return (i + 1) + ". " + idea; })
+        .join("\n") +
+      "\n\nMau kubuatkan salah satunya jadi video sekarang? " +
+      "Tulis saja misalnya: “buat video nomor 1, durasi 15 detik”.";
+  }
+  function promptLocal(raw, topic, genre){
+    var subject = topic || lastTopic || "subjek utama pilihanmu";
+    var dur = durationOf(raw, norm(raw)) || 15;
+    var style = genre || "sinematik";
+    return "Buatkan video cerita motion graphics vertikal 9:16 " +
+      "tentang " + subject + ", gaya " + style + ", durasi " + dur +
+      " detik, dengan narasi dan subtitle Bahasa Indonesia, hook " +
+      "kuat di 3 detik pertama, konflik di tengah, dan plot twist " +
+      "atau pesan berkesan di akhir. Subjek utama harus tampil " +
+      "besar dan konsisten di semua adegan, latar spesifik sesuai " +
+      "cerita, waktu dan cuaca konsisten, tanpa objek stok dan " +
+      "tanpa garis cahaya dekoratif yang tidak diminta. Akhiri " +
+      "dengan caption siap posting + hashtag.";
+  }
+  function scriptLocal(raw, topic, genre){
+    var subject = topic || lastTopic || "penjaga mercusuar";
+    var dur = durationOf(raw, norm(raw)) || 30;
+    var prompt = "Buatkan video cerita " + (genre || "") +
+      " tentang " + subject + ", durasi " + dur +
+      " detik, narasi dan subtitle, plot twist di akhir";
+    var parsed = null;
+    try {
+      parsed = storyParseOrGenerate(prompt, genre || "auto", 0);
+    } catch (err) {}
+    if (parsed && parsed.generatedScript) {
+      return { text:parsed.generatedScript,
+        caption:parsed.caption || captionLocal(subject, genre),
+        prompt:prompt, title:parsed.title || "" };
+    }
+    return { text:"", caption:"", prompt:prompt, title:"" };
+  }
+  function hooksLocal(topic, genre){
+    var subject = topic || lastTopic || "cerita ini";
+    var list = [
+      "Tidak ada yang menyangka akhir dari " + subject + "…",
+      "3 detik pertama ini menentukan segalanya tentang " + subject,
+      "Berhenti scroll. " + titleCase(subject) + " ini beda.",
+      "Yang terjadi pada " + subject + " di detik terakhir…",
+      "Semua orang salah paham tentang " + subject,
+      "Satu keputusan kecil mengubah " + subject + " selamanya",
+      "Kalau kamu jadi dia, kamu akan bagaimana? — " + subject,
+      "Cerita " + subject + " yang tidak pernah diceritakan"
+    ];
+    return "Pilihan hook/judul untuk **" + subject + "**:\n\n" +
+      list.map(function(h, i){ return (i + 1) + ". " + h; }).join("\n");
+  }
+
+  /* ---------- aksi tool inline ---------- */
+  function openToolAction(label, view, opts){
+    opts = opts || {};
+    return {
+      label:label, primary:!!opts.primary,
+      onClick:function(){
+        showView(view);
+        if (opts.format) {
+          var chip = document.querySelector(
+            '[data-design-format="' + opts.format + '"]');
+          if (chip) chip.click();
+        }
+        if (opts.prefillId && opts.prefillText !== undefined) {
+          var el = $(opts.prefillId);
+          if (el) { el.value = opts.prefillText; fireInput(el); }
+        }
+        if (opts.openId && $(opts.openId)) $(opts.openId).open = true;
+        if (opts.focusId && $(opts.focusId)) {
+          setTimeout(function(){
+            try { $(opts.focusId).focus({ preventScroll:false }); }
+            catch (err) { $(opts.focusId).focus(); }
+          }, 120);
+        }
+        if (opts.clickId && $(opts.clickId)) {
+          setTimeout(function(){ $(opts.clickId).click(); }, 250);
+        }
+      }
+    };
+  }
+  function sendAction(label, text){
+    return { label:label, onClick:function(){ sendMessage(text); } };
+  }
+  function makeVideoAction(label, prompt, primary){
+    return {
+      label:label, primary:!!primary,
+      onClick:function(){ sendMessage(prompt, { forceVideo:true }); }
+    };
+  }
+
+  /* ---------- pengetahuan aplikasi (lokal) ---------- */
+  function appAnswer(raw, t){
+    if (hasAny(t, ["cara pakai","cara menggunakan","cara memakai",
+        "bagaimana cara","gimana cara","tutorial","panduan","mulai dari mana"]) &&
+        !hasAny(t, ["eps","konverter","konversi","api","kunci"])) {
+      return {
+        text:"Gampang, kamu bisa mulai langsung dari sini — ketik " +
+          "saja apa yang ingin kamu buat, misalnya **“buat video " +
+          "pelangi 10 detik”** dan aku generate videonya di sini.\n\n" +
+          "Cara lain memakai GerakFoto:\n" +
+          "- **Foto Motion** (toolbar kiri → Foto): pilih foto, atur " +
+          "skala/format/FPS/durasi, tulis perintah animasi, lalu " +
+          "Buat & Unduh Video.\n" +
+          "- **Video Cerita** (Cerita): tempel prompt, naskah jadi, " +
+          "atau JSON storyboard dari AI lain, tekan Generate — file " +
+          "video langsung dirender dengan subtitle dan musik.\n" +
+          "- **Konverter** (Lanjutan → Konverter File Desain): " +
+          "SVG/PNG/JPG menjadi EPS, PNG, JPG, atau PDF.\n" +
+          "- **Lanjutan**: template, paste kode HTML, microstock + " +
+          "metadata, generator kode HTML, audio & musik, desain teks.\n\n" +
+          "Semua diproses lokal di HP/browser kamu. Mau coba yang mana dulu?",
+        actions:[
+          sendAction("Buat video pelangi 10 detik",
+            "Buat video pelangi 10 detik"),
+          openToolAction("Buka Foto Motion", "photo"),
+          openToolAction("Buka Video Cerita", "story")
+        ]
+      };
+    }
+    if (hasAny(t, ["api ai","kunci api","api key","gemini","groq",
+        "openrouter","pasang api","aktifkan ai","ai sendiri"]) &&
+        hasAny(t, ["cara","bagaimana","gimana","pasang","aktifkan",
+          "dapat","gratis","api","kunci","gemini"])) {
+      return {
+        text:"API AI Sendiri membuatku dan Story Motion memakai AI " +
+          "penuh dengan **kunci milikmu sendiri** — jadi kuotanya " +
+          "tidak bentrok antar-pengguna.\n\n" +
+          "Cara paling gampang (Gemini gratis):\n" +
+          "1. Buat kunci gratis di Google AI Studio.\n" +
+          "2. Di aplikasi ini buka **Cerita → API AI Sendiri**.\n" +
+          "3. Tempel kunci Gemini, ketuk **Simpan Kunci**, lalu " +
+          "**Tes Koneksi**.\n" +
+          "4. Aktifkan sakelar **Gunakan API AI Sendiri**.\n\n" +
+          "Kunci hanya tersimpan lokal di perangkat ini, tidak " +
+          "ditampilkan penuh, dan tidak masuk proyek/ekspor. Jangan " +
+          "kirim kunci lewat chat dan jangan tanam kuncimu di " +
+          "aplikasi publik. Penyedia lain juga bisa: Groq, " +
+          "OpenRouter, OpenAI/GPT, Claude, atau endpoint kustom — " +
+          "bila satu kuota habis/error, aplikasi mencoba berikutnya, " +
+          "lalu kamus lokal.",
+        actions:[
+          openToolAction("Buka panel API AI Sendiri", "story",
+            { primary:true, openId:"storyApiDetails" })
+        ]
+      };
+    }
+    if (hasAny(t, ["privasi","aman tidak","data saya","dikirim ke server",
+        "unggah ke server","foto saya dikirim"])) {
+      return {
+        text:"Foto, musik, naskah, kode, dan file desainmu diproses " +
+          "**lokal di perangkat ini** — tidak diunggah ke server " +
+          "GerakFoto. Riwayat proyek tersimpan di browser perangkat " +
+          "ini dan bisa dihapus dari menu Proyek.\n\n" +
+          "Satu pengecualian: bila kamu sendiri mengaktifkan **API " +
+          "AI Sendiri**, prompt/pesan yang kamu kirim diteruskan ke " +
+          "penyedia API pilihanmu (misalnya Gemini) memakai kuncimu. " +
+          "Kuncinya tetap lokal dan tidak pernah ditampilkan.",
+        actions:[openToolAction("Buka Bantuan & Privasi", "help")]
+      };
+    }
+    if (hasAny(t, ["gratis","bayar","harga","berbayar","premium"])) {
+      return {
+        text:"GerakFoto gratis dipakai: foto jadi video, video " +
+          "cerita, konverter EPS, template, microstock, dan semua " +
+          "tool lokalnya tidak berbayar dan render-nya di perangkat " +
+          "kamu sendiri.\n\n" +
+          "Yang mungkin berbayar hanya bila kamu memakai **API AI " +
+          "Sendiri** dari penyedia berbayar seperti OpenAI/Claude — " +
+          "itu biaya ke penyedia tersebut memakai akunmu. Gemini, " +
+          "Groq, dan OpenRouter mungkin punya kuota gratis terbatas.",
+        actions:[sendAction("Cara pasang kunci Gemini gratis",
+          "Bagaimana cara memasang API AI Sendiri?")]
+      };
+    }
+    if (hasAny(t, ["mode aman","crash","render gagal","aplikasi tertutup",
+        "render lama","render berhenti"])) {
+      return {
+        text:"Render bisa crash di HP bila resolusi/FPS/bitrate " +
+          "terlalu besar untuk cerita panjang. Karena itu Video " +
+          "Cerita memakai **Mode Aman HP** sebagai bawaan: " +
+          "720×1280, 24 fps, bitrate hemat — jauh lebih ringan.\n\n" +
+          "Kalau render terputus, prompt/naskah dan adeganmu " +
+          "tersimpan sebagai checkpoint dan bisa dilanjutkan dengan " +
+          "Mode Aman. Tips lain: tutup aplikasi lain, jangan pindah " +
+          "tab saat render, dan pakai durasi lebih pendek untuk uji coba.",
+        actions:[openToolAction("Buka Video Cerita", "story")]
+      };
+    }
+    if (hasAny(t, ["instal","install","pasang aplikasi","jadikan aplikasi",
+        "apk","pwa"])) {
+      return {
+        text:"GerakFoto bisa dipasang seperti aplikasi (PWA) " +
+          "langsung dari browser, tanpa Play Store:\n" +
+          "- **Android/Chrome**: menu ⋮ → **Instal aplikasi** / " +
+          "Tambahkan ke layar utama.\n" +
+          "- **iPhone/Safari**: tombol Bagikan → **Tambahkan ke " +
+          "Layar Utama**.\n" +
+          "- **Komputer/Chrome/Edge**: ikon instal di ujung kolom alamat.\n\n" +
+          "Setelah terpasang, ikonnya muncul di layar utama dan " +
+          "aplikasi terbuka layar penuh.",
+        actions:[openToolAction("Buka Bantuan instalasi", "help")]
+      };
+    }
+    if (hasAny(t, ["format video","mp4","webm","kenapa webm",
+        "hasilnya webm"])) {
+      return {
+        text:"Format file hasil mengikuti dukungan browser: " +
+          "aplikasi memilih **MP4** bila tersedia, kalau tidak " +
+          "**WebM** dipakai agar ekspor tetap berhasil. Chrome/Edge " +
+          "terbaru memberi peluang MP4 paling besar.\n\n" +
+          "Untuk TikTok/Reels/Shorts pakai format **9:16**, YouTube " +
+          "**16:9**, dan feed **1:1** atau **4:5**.",
+        actions:[openToolAction("Buka Foto Motion", "photo")]
+      };
+    }
+    if (hasAny(t, ["narasi","suara","tts","voice over","dibacakan"]) &&
+        hasAny(t, ["cara","bagaimana","ikut","terekspor","masuk file",
+          "tambah","pakai","suara"])) {
+      return {
+        text:"Ada tiga pilihan audio di Video Cerita:\n" +
+          "- **Video + Musik**: file berisi adegan visual, subtitle, " +
+          "dan musik latar.\n" +
+          "- **Video + Audio Narasi Unggahan**: unggah rekaman " +
+          "suaramu (MP3/M4A/WAV/OGG), narasi ikut masuk file.\n" +
+          "- **Pratinjau Suara Perangkat (TTS)**: suara perangkat " +
+          "membacakan naskah untuk pratinjau saja — umumnya browser " +
+          "tidak bisa merekamnya ke file.\n\n" +
+          "Jadi bila ingin narasi benar-benar ada di file, rekam " +
+          "suaramu lalu unggah sebagai audio narasi.",
+        actions:[openToolAction("Buka Video Cerita", "story")]
+      };
+    }
+    if (hasAny(t, ["batas kemampuan","bisa apa saja","fitur apa",
+        "kemampuanmu","kamu bisa apa","apa saja yang bisa"])) {
+      return {
+        text:"Aku asisten di dalam **GerakFoto**. Yang bisa " +
+          "kulakukan langsung dari chat ini:\n" +
+          "- **Generate video cerita** dari prompt/naskah — hasilnya " +
+          "tampil di sini lengkap dengan unduhan video, subtitle " +
+          ".srt, dan caption.\n" +
+          "- **Efek foto**: unggah foto di sini atau pakai foto yang " +
+          "sudah dipilih, kubuatkan videonya.\n" +
+          "- **Menulis**: ide konten, naskah, prompt, caption, " +
+          "judul/hook, hashtag, metadata microstock.\n" +
+          "- **Menjawab** cara pakai semua tool dan membuka tool " +
+          "yang tepat: konverter EPS, paste kode HTML, musik, " +
+          "template, proyek.\n\n" +
+          "Jujur soal batas: visualnya **motion graphics 2D** " +
+          "prosedural, bukan video AI generatif — tokoh di foto " +
+          "tidak bergerak realistis. Tanpa API AI Sendiri, jawaban " +
+          "umumku lokal; dengan kunci Gemini gratis milikmu, aku " +
+          "bisa menjawab jauh lebih luas.",
+        actions:[
+          sendAction("Buat video kucing di taman 10 detik",
+            "Buat video kucing oranye bermain di taman bunga pada pagi hari, durasi 10 detik"),
+          sendAction("Buatkan naskah horor", "Buatkan naskah horor tentang penjaga kos")
+        ]
+      };
+    }
+    return null;
+  }
+
+  /* ---------- generate video cerita di thread ---------- */
+  async function generateStoryInChat(prompt, status, opts){
+    opts = opts || {};
+    lastStoryPrompt = prompt;
+    var genre = genreOf(norm(prompt));
+    if (genre) lastTopic = topicOf(prompt) || lastTopic;
+    setMode("story");
+    if (opts.style) {
+      S.story.style = opts.style;
+      if ($("storyStyle")) $("storyStyle").value = opts.style;
+    }
+    var script = $("storyScript");
+    if (script) { script.value = prompt; fireInput(script); }
+    status.setText("Memahami prompt-mu dan menyusun adegan…");
+    status.setProgress(2);
+    var poll = setInterval(function(){
+      if (stopRequested && S.exporting) S.cancelExport = true;
+      var fill = $("storyRenderFill");
+      var pct = fill ? parseFloat(fill.style.width) || 0 : 0;
+      if (S.exporting || pct > 0) status.setProgress(Math.max(3, pct));
+      var renderStatus = $("storyRenderStatus");
+      var storyStatus = $("storyStatus");
+      var msg = "";
+      if (S.exporting && renderStatus && renderStatus.textContent) {
+        msg = renderStatus.textContent;
+      } else if (storyStatus && storyStatus.textContent) {
+        msg = storyStatus.textContent;
+      }
+      if (msg) status.setText(truncate(msg, 220));
+    }, 220);
+    var ok = false;
+    try {
+      ok = await generateStoryFromInput(
+        opts.variant ? { newVariant:true } : {});
+    } catch (err) {
+      ok = false;
+    } finally {
+      clearInterval(poll);
+    }
+    var state = (typeof storyVideoState !== "undefined")
+      ? storyVideoState : null;
+    if (stopRequested) {
+      return {
+        text:"Proses kuhentikan. Prompt-mu tetap aman — ketik " +
+          "“buat lagi” bila ingin kulanjutkan, atau ubah dulu " +
+          "permintaannya, misalnya “durasi 10 detik saja”.",
+        actions:[makeVideoAction("Buat lagi", prompt, true)]
+      };
+    }
+    if (ok && state && state.url) {
+      var title = S.story.title || "Video ceritamu";
+      var total = typeof storyTotal === "function"
+        ? Math.round(storyTotal()) : 0;
+      var caption = "";
+      var srt = "";
+      var scriptText = S.story.generatedScript || "";
+      try { caption = storyCaptionText(); } catch (err) {}
+      try { srt = buildStorySrt(); } catch (err) {}
+      var slug = typeof storySlug === "function"
+        ? storySlug() : "story-motion";
+      status.setProgress(100);
+      return {
+        text:"Selesai! **" + title + "** sudah jadi — " +
+          (S.story.scenes || []).length + " adegan, " + total +
+          " detik, file " + String(state.ext || "").toUpperCase() +
+          " (" + (typeof formatFileSize === "function"
+            ? formatFileSize(state.size) : "") + ").\n\n" +
+          "Putar hasilnya di bawah, lalu unduh videonya. Subtitle " +
+          ".srt dan caption juga siap. Mau diubah? Tulis saja " +
+          "misalnya “ganti jadi malam”, “buat lebih horor”, atau " +
+          "“durasi 10 detik saja” — kubuatkan versi barunya.",
+        video:{ url:state.url },
+        copyText:caption || title,
+        actions:[
+          { label:"Unduh Video", primary:true, href:state.url,
+            download:state.fileName || "story-motion.mp4" },
+          { label:"Unduh Subtitle .srt", onClick:function(){
+              downloadBlobText(srt, slug + ".srt",
+                "application/x-subrip;charset=utf-8");
+            } },
+          { label:"Salin Caption", onClick:function(btn){
+              copyPlain(caption, btn);
+            } },
+          { label:"Salin Naskah", onClick:function(btn){
+              copyPlain(scriptText, btn);
+            } },
+          openToolAction("Edit di Video Cerita", "story"),
+          { label:"Buat versi lain", onClick:function(){
+              sendMessage(prompt, { forceVideo:true, variant:true });
+            } }
+        ]
+      };
+    }
+    var failMsg = "";
+    var statusEl = $("storyStatus");
+    if (statusEl && statusEl.textContent) failMsg = statusEl.textContent;
+    return {
+      text:"Video belum berhasil dibuat. " +
+        (failMsg ? truncate(failMsg, 320) + "\n\n" : "") +
+        "Prompt-mu tetap tersimpan di Video Cerita. Kamu bisa coba " +
+        "lagi dari sini, atau buka Video Cerita untuk memeriksa " +
+        "pengaturannya (misalnya audio narasi unggahan yang belum ada).",
+      actions:[
+        makeVideoAction("Coba generate lagi", prompt, true),
+        openToolAction("Buka Video Cerita", "story",
+          { prefillId:"storyScript", prefillText:prompt })
+      ]
+    };
+  }
+
+  /* ---------- generate efek foto di thread ---------- */
+  async function generatePhotoInChat(command, status, photoUrl){
+    setMode("photo");
+    var dur = durationOf(command, norm(command));
+    if (dur && typeof syncDuration === "function") {
+      syncDuration(Math.max(3, Math.min(15, dur)));
+    }
+    var commandEl = $("command");
+    if (commandEl) { commandEl.value = command; fireInput(commandEl); }
+    status.setText("Menerapkan efek “" + truncate(command, 80) +
+      "” ke fotomu dan merender videonya…");
+    status.setProgress(2);
+    var poll = setInterval(function(){
+      if (stopRequested && S.exporting) S.cancelExport = true;
+      var fill = $("progressFill");
+      var pct = fill ? parseFloat(fill.style.width) || 0 : 0;
+      if (S.exporting || pct > 0) status.setProgress(Math.max(3, pct));
+      var exportStatus = $("exportStatus");
+      if (exportStatus && exportStatus.textContent) {
+        status.setText(truncate(exportStatus.textContent, 220));
+      }
+    }, 220);
+    var ok = false;
+    try {
+      ok = await exportVideo({ noAutoDownload:true });
+    } catch (err) {
+      ok = false;
+    } finally {
+      clearInterval(poll);
+    }
+    if (stopRequested) {
+      return {
+        text:"Render foto kuhentikan. Foto dan perintah efekmu " +
+          "tetap aman di Foto Motion.",
+        actions:[
+          { label:"Buat lagi", primary:true, onClick:function(){
+              sendMessage(command, { forcePhoto:true });
+            } },
+          openToolAction("Buka Foto Motion", "photo",
+            { prefillId:"command", prefillText:command })
+        ]
+      };
+    }
+    var url = (typeof resultUrl !== "undefined") ? resultUrl : "";
+    var name = (typeof resultFileName !== "undefined" && resultFileName)
+      ? resultFileName : "gerakfoto-video.mp4";
+    if (ok && url) {
+      status.setProgress(100);
+      return {
+        text:"Selesai! Foto kamu sudah jadi video dengan efek “" +
+          truncate(command, 90) + "”. Putar hasilnya di bawah lalu " +
+          "unduh. Mau efek lain? Tulis saja perintah barunya, " +
+          "misalnya “tambahkan kunang-kunang dan zoom pelan”.",
+        video:{ url:url },
+        photoUrl:photoUrl || "",
+        actions:[
+          { label:"Unduh Video", primary:true, href:url,
+            download:name },
+          openToolAction("Atur di Foto Motion", "photo",
+            { prefillId:"command", prefillText:command })
+        ]
+      };
+    }
+    var failMsg = "";
+    var exportStatus = $("exportStatus");
+    if (exportStatus && exportStatus.textContent) {
+      failMsg = exportStatus.textContent;
+    }
+    return {
+      text:"Video foto belum berhasil dibuat. " +
+        (failMsg ? truncate(failMsg, 300) + "\n\n" : "") +
+        "Coba lagi dari sini, atau buka Foto Motion untuk " +
+        "memeriksa foto dan pengaturannya.",
+      photoUrl:photoUrl || "",
+      actions:[
+        { label:"Coba lagi", primary:true, onClick:function(){
+            sendMessage(command, { forcePhoto:true });
+          } },
+        openToolAction("Buka Foto Motion", "photo",
+          { prefillId:"command", prefillText:command })
+      ]
+    };
+  }
+  /* Unggah foto inline di thread, lalu generate otomatis. */
+  function uploadPhotoAction(command){
+    return {
+      label:"Unggah foto di sini", primary:true,
+      onClick:function(){
+        if (busy) return;
+        var picker = document.createElement("input");
+        picker.type = "file";
+        picker.accept = "image/*";
+        picker.style.display = "none";
+        document.body.appendChild(picker);
+        picker.addEventListener("change", function(){
+          var file = picker.files && picker.files[0];
+          picker.remove();
+          if (!file) return;
+          var previewUrl = "";
+          try { previewUrl = URL.createObjectURL(file); } catch (err) {}
+          addUser("Mengunggah foto: " + (file.name || "foto"));
+          pushHistory("user", "[mengunggah foto " +
+            (file.name || "") + "]");
+          setPhotoFile(file);
+          runPhotoAfterUpload(command, previewUrl);
+        });
+        picker.click();
+      }
+    };
+  }
+  async function runPhotoAfterUpload(command, previewUrl){
+    if (busy) return;
+    setBusy(true);
+    stopRequested = false;
+    var status = addStatus("Membaca fotomu…");
+    try {
+      var waited = 0;
+      while (!S.photo && waited < 9000 && !stopRequested) {
+        await sleep(200);
+        waited += 200;
+      }
+      if (stopRequested) {
+        status.remove();
+        addAssistant("Proses kuhentikan. Fotomu tetap tersimpan di " +
+          "Foto Motion bila sudah terbaca.");
+        pushHistory("assistant", "Proses dihentikan pengguna.");
+        return;
+      }
+      if (!S.photo) {
+        status.remove();
+        addAssistant("Foto belum terbaca. Coba JPG, PNG, atau WebP " +
+          "lain, atau pilih foto lewat Foto Motion.", {
+          photoUrl:previewUrl,
+          actions:[
+            uploadPhotoAction(command),
+            openToolAction("Buka Foto Motion", "photo",
+              { prefillId:"command", prefillText:command })
+          ]
+        });
+        pushHistory("assistant", "Foto belum terbaca.");
+        return;
+      }
+      /* Beri waktu prompt otomatis foto selesai agar perintah
+         pengguna tidak tertimpa, lalu terapkan perintahnya. */
+      await sleep(750);
+      var result = await generatePhotoInChat(command, status,
+        previewUrl);
+      status.remove();
+      addAssistant(result.text, result);
+      pushHistory("assistant", result.text);
+    } finally {
+      setBusy(false);
+      syncComposer();
+    }
+  }
+
+  /* ---------- lanjutan percakapan (konteks singkat) ---------- */
+  function modifiedPrompt(raw, t){
+    var base = lastStoryPrompt;
+    if (!base) return null;
+    var words = t.trim() ? t.trim().split(" ").length : 0;
+    if (words > 10) return null;
+    var dur = durationOf(raw, t);
+    var isModify =
+      hasAny(t, ["buat lagi","bikin lagi","generate ulang","ulangi",
+        "versi lain","buat ulang","render ulang"]) ||
+      (dur > 0 && hasAny(t, ["saja","jadi","ubah","ganti","durasi"]) &&
+        words <= 6) ||
+      /^(buat|bikin|jadikan|ubah|ganti|tambah|tambahkan)?\s*(lebih|kurang)\s+\w+/.test(t.trim()) ||
+      hasAny(t, ["ganti jadi","ubah jadi","jadikan malam","jadikan siang",
+        "jadikan pagi","jadikan senja","jadikan sore","lebih horor",
+        "lebih lucu","lebih romantis","lebih sinematik","lebih fantasi",
+        "lebih seram","lebih gelap","lebih terang","lebih cepat",
+        "lebih lambat","lebih panjang","lebih pendek"]) ||
+      (/^tanpa\s+\w+/.test(t.trim()) && words <= 6) ||
+      (/^tambahkan\s+/.test(t.trim()) && words <= 8);
+    if (!isModify) return null;
+    if (hasAny(t, ["versi lain"])) {
+      return { prompt:base, variant:true,
+        note:"Kubuatkan versi lain dari video sebelumnya." };
+    }
+    if (hasAny(t, ["buat lagi","bikin lagi","generate ulang","ulangi",
+        "buat ulang","render ulang"]) && words <= 4) {
+      return { prompt:base, note:"Kubuatkan lagi video sebelumnya." };
+    }
+    var next = base;
+    var notes = [];
+    if (dur > 0) {
+      if (/\d+\s*(detik|dtk|menit)\b/i.test(next)) {
+        next = next.replace(/\d+\s*(detik|dtk|menit)\b/i, dur + " detik");
+      } else {
+        next += ", durasi " + dur + " detik";
+      }
+      notes.push("durasi jadi " + dur + " detik");
+    }
+    var timeMatch = t.match(/\b(malam|siang|pagi|senja|sore|fajar)\b/);
+    if (timeMatch && hasAny(t, ["ganti","ubah","jadikan","jadi"])) {
+      next = next.replace(
+        /\b(pada\s+)?(malam hari|siang terik|siang hari|pagi hari|senja|sore hari|fajar|malam|siang|pagi)\b/gi,
+        "").replace(/\s{2,}/g, " ").replace(/\s+,/g, ",");
+      var label = { malam:"pada malam hari", siang:"pada siang terik",
+        pagi:"pada pagi hari", senja:"saat senja", sore:"pada sore hari",
+        fajar:"saat fajar" }[timeMatch[1]];
+      next += ", " + label;
+      notes.push("waktu jadi " + timeMatch[1]);
+    }
+    var genreMatch = t.match(
+      /lebih\s+(horor|lucu|romantis|sinematik|fantasi|seram|gelap|terang|cepat|lambat|panjang|pendek|ceria|sedih|menegangkan)/);
+    var style = "";
+    if (genreMatch) {
+      next += ", buat lebih " + genreMatch[1];
+      notes.push("lebih " + genreMatch[1]);
+      if (["horor","seram"].indexOf(genreMatch[1]) >= 0) style = "horor";
+      if (genreMatch[1] === "lucu" || genreMatch[1] === "ceria") {
+        style = "lucu";
+      }
+      if (genreMatch[1] === "romantis") style = "romantis";
+      if (genreMatch[1] === "fantasi") style = "fantasi";
+      if (genreMatch[1] === "sinematik") style = "sinematik";
+    }
+    var tanpa = raw.match(/tanpa\s+([a-zA-Z ]{2,30})/i);
+    if (tanpa && words <= 6) {
+      next += ", tanpa " + tanpa[1].trim();
+      notes.push("tanpa " + tanpa[1].trim());
+    }
+    var tambah = raw.match(/tambahkan\s+(.+)/i);
+    if (tambah && words <= 8 && !dur && !timeMatch && !genreMatch) {
+      next += ", tambahkan " + tambah[1].trim();
+      notes.push("ditambah " + tambah[1].trim());
+    }
+    return { prompt:next, style:style,
+      note:"Siap, kuubah video sebelumnya" +
+        (notes.length ? " (" + notes.join(", ") + ")" : "") +
+        " lalu kugenerate ulang." };
+  }
+
+  /* ---------- deteksi maksud ---------- */
+  var lastIdeaList = [];
+  function looksLikeHtml(raw){
+    var s = String(raw || "").trim();
+    if (/^<!doctype\s+html/i.test(s)) return true;
+    if (/window\.renderAtTime/.test(s)) return true;
+    var tags = s.match(/<\s*\/?\s*(html|head|body|div|canvas|section|main|style|script|svg|p|h1|h2)\b/gi);
+    return !!tags && tags.length >= 2;
+  }
+  function looksLikeStoryboard(raw){
+    var s = String(raw || "").trim();
+    return /^(\[|\{)/.test(s) &&
+      /"(scenes|adegan|storyboard|title|judul|narasi)"/i.test(s);
+  }
+  var EFFECT_WORDS = ["zoom","parallax","berkelip","berdenyut",
+    "melayang","bokeh","partikel","glitch","vignette","grain",
+    "sparkle","fairy lights","kunang kunang","gelembung","konfeti",
+    "kaleidoskop","ripple","blur","loop mulus","bergerak perlahan",
+    "bergerak pelan","geser kanan","geser kiri","geser diagonal",
+    "berputar orbit","dolly","awan bergerak","bintang berkelip",
+    "hujan","salju","kabut","petir","aurora","kelopak","ombak",
+    "cahaya bulan","sinar cahaya","efek"];
+  function isEffectText(t){ return hasAny(t, EFFECT_WORDS); }
+  function photoCommandOf(raw){
+    var s = String(raw || "").trim();
+    var m = s.match(/(?:dengan|efeknya|efek)\s+(.+)$/i);
+    var command = m && m[1].length >= 4 ? m[1] : s;
+    command = command
+      .replace(/^(tolong\s+)?(beri|berikan|tambahkan|buat|buatkan|kasih)\s+/i, "")
+      .replace(/\b(pada|di|ke)\s+(foto|gambar)(ku|saya| ini)?\b/gi, "")
+      .replace(/\b(foto|gambar)(ku|saya)?\s+(jadi|menjadi)\s+video\b/gi, "")
+      .replace(/\s+/g, " ").trim();
+    return command.length >= 3 ? command : s;
+  }
+  function designFormatOf(t){
+    var m = t.match(/ (?:ke|menjadi|jadi|to) (eps|pdf|png|jpg|jpeg) /);
+    if (m) return m[1] === "jpeg" ? "jpg" : m[1];
+    if (has(t, "eps")) return "eps";
+    if (has(t, "pdf")) return "pdf";
+    return "eps";
+  }
+  function parseIdeaList(text){
+    var out = [];
+    String(text || "").split("\n").forEach(function(line){
+      var m = line.match(/^\s*\d+[.)]\s+(.+)/);
+      if (m) out.push(m[1].replace(/\*\*/g, "").trim());
+    });
+    return out;
+  }
+
+  /* ---------- otak percakapan ---------- */
+  async function handleMessage(raw, status, opts){
+    opts = opts || {};
+    var t = norm(raw);
+    var words = t.trim() ? t.trim().split(" ").length : 0;
+    var genre = genreOf(t);
+    var topic = topicOf(raw);
+    var isQuestion = /\?/.test(raw) ||
+      /^\s*(apa|siapa|kapan|di mana|dimana|mengapa|kenapa|bagaimana|gimana|berapa|bisakah|bisa tidak|apakah|tolong jelaskan|jelaskan)\b/i
+        .test(raw);
+    var textObjectFirst =
+      /^\s*(tolong\s+)?(buatkan|buat|bikinkan|bikin|tuliskan|tulis|hasilkan|susun|kasih|beri|berikan)\s+(caption|naskah|prompt|ide|judul|hook|hashtag|metadata)\b/i
+        .test(raw);
+    var wantsVideo = !!opts.forceVideo || (!textObjectFirst && (
+      looksLikeStoryboard(raw) ||
+      /\b(buat|buatkan|bikin|bikinkan|generate|jadikan|render|hasilkan|ciptakan)\b[^.\n]{0,34}\b(video|animasi cerita|motion graphics?)\b/i
+        .test(raw) ||
+      hasAny(t, ["video tentang","video cerita","jadikan video",
+        "langsung generate","generate sekarang","buat videonya"]) ||
+      (has(t, "video") && durationOf(raw, t) > 0 && words <= 16 &&
+        !isQuestion)));
+    var wantsTextOutput = hasAny(t, ["naskah","caption","prompt",
+      "ide","judul","hook","hashtag","metadata"]) &&
+      !hasAny(t, ["jadikan video","langsung generate"]);
+
+    /* Lanjutan: ubah video sebelumnya */
+    if (!opts.forceVideo && !opts.forcePhoto) {
+      var ideaPick = raw.match(
+        /(?:video|buat|jadikan)[^.\n]{0,20}nomor\s*(\d+)/i) ||
+        raw.match(/^nomor\s*(\d+)\b/i);
+      if (ideaPick && lastIdeaList.length) {
+        var idea = lastIdeaList[parseInt(ideaPick[1], 10) - 1];
+        if (idea) {
+          var ideaDur = durationOf(raw, t) || 15;
+          status.setText("Siap, kubuatkan ide nomor " + ideaPick[1] +
+            " jadi video…");
+          return await generateStoryInChat(
+            "Buatkan video cerita tentang " + idea + ", durasi " +
+            ideaDur + " detik, narasi dan subtitle", status, {});
+        }
+      }
+      var modified = modifiedPrompt(raw, t);
+      if (modified) {
+        status.setText(modified.note);
+        return await generateStoryInChat(modified.prompt, status,
+          { variant:!!modified.variant, style:modified.style || "" });
+      }
+      if (hasAny(t, ["ganti jadi","buat lebih","durasi saja"]) &&
+          words <= 8 && !lastStoryPrompt) {
+        return {
+          text:"Boleh — tapi video mana yang mau diubah? Buat dulu " +
+            "videonya di sini, misalnya “buat video pelangi 10 " +
+            "detik”, setelah itu kamu bisa bilang “ganti jadi " +
+            "malam” atau “buat lebih horor” dan kubuatkan versi barunya.",
+          actions:[sendAction("Buat video pelangi 10 detik",
+            "Buat video pelangi 10 detik")]
+        };
+      }
+    }
+
+    /* Kode HTML ditempel / storyboard JSON */
+    if (looksLikeStoryboard(raw)) {
+      status.setText("Storyboard JSON terdeteksi — kurender jadi video…");
+      return await generateStoryInChat(raw, status, {});
+    }
+    if (looksLikeHtml(raw)) {
+      return {
+        text:"Kode HTML terdeteksi. Aku bisa merendernya jadi " +
+          "video lewat **Paste Kode HTML** — kode yang memakai " +
+          "`window.renderAtTime` akan dirender frame-by-frame " +
+          "sampai 4K, lengkap dengan progres dan unduhan.\n\n" +
+          "Ketuk tombol di bawah, kodemu sudah terisi siap " +
+          "Terapkan / Preview.",
+        actions:[
+          openToolAction("Render kode ini", "paste", { primary:true,
+            prefillId:"pasteCode", prefillText:raw,
+            focusId:"btnPastePreview" }),
+          { label:"Salin kode", onClick:function(btn){
+              copyPlain(raw, btn);
+            } }
+        ]
+      };
+    }
+
+    /* Naskah jadi panjang ditempel -> langsung video */
+    var detectedKind = "";
+    try {
+      detectedKind = storyDetectInputKind(raw).kind;
+    } catch (err) {}
+    if (!wantsTextOutput && detectedKind === "naskah" && words >= 35 &&
+        !isQuestion) {
+      status.setText("Naskah terdeteksi — kubagi jadi adegan dan " +
+        "kurender videonya…");
+      return await generateStoryInChat(raw, status, {});
+    }
+
+    /* Konverter / EPS */
+    if (hasAny(t, ["konverter","konversi","convert","converter","eps",
+        "ubah format"]) ||
+        (hasAny(t, ["svg","png","jpg","jpeg"]) &&
+         hasAny(t, ["ke eps","ke pdf","ke png","ke jpg","menjadi eps",
+           "menjadi pdf","jadi eps","jadi pdf"]))) {
+      var format = designFormatOf(t);
+      return {
+        text:"Bisa. **Konverter File Desain** mengubah SVG, PNG, " +
+          "dan JPG menjadi **EPS, PNG, JPG, atau PDF** langsung di " +
+          "browser — file tidak diunggah ke server.\n\n" +
+          "Caranya: pilih file → format tujuan sudah kuatur ke **" +
+          format.toUpperCase() + "** → atur ukuran bila perlu → " +
+          "Unduh. Catatan jujur: EPS/PDF dari PNG/JPG berisi gambar " +
+          "raster tertanam, bukan vektor; dari SVG garisnya tetap " +
+          "vektor. Teks di SVG sebaiknya sudah di-outline agar " +
+          "bentuknya tidak berubah.",
+        actions:[
+          openToolAction("Pilih file & konversi ke " +
+            format.toUpperCase(), "design",
+            { primary:true, format:format, clickId:"designInput" }),
+          openToolAction("Buka Konverter", "design",
+            { format:format })
+        ]
+      };
+    }
+
+    /* API / cara pakai / privasi / batas — pengetahuan aplikasi */
+    var known = appAnswer(raw, t);
+    if (known && !wantsVideo) return known;
+
+    /* Efek foto */
+    var mentionsPhoto = hasAny(t, ["foto","gambar","photo"]);
+    var photoIntent = !!opts.forcePhoto ||
+      (mentionsPhoto && (isEffectText(t) ||
+        hasAny(t, ["animasi","bergerak","jadi video","jadikan video",
+          "motion"]))) ||
+      (isEffectText(t) && words <= 16 && !wantsVideo &&
+        hasSelectedPhoto());
+    if (photoIntent && !hasAny(t, ["video cerita","cerita tentang"])) {
+      var command = photoCommandOf(raw);
+      if (hasSelectedPhoto()) {
+        return await generatePhotoInChat(command, status, "");
+      }
+      return {
+        text:"Siap, efeknya **“" + truncate(command, 90) + "”**. " +
+          "Unggah fotonya di sini dan langsung kubuatkan videonya " +
+          "di thread ini — atau lanjut ke Foto Motion dengan " +
+          "perintah yang sudah terisi untuk mengatur skala, format, " +
+          "dan durasi dulu.\n\n" +
+          "Efeknya motion graphics 2D di atas foto: gerakan kamera, " +
+          "cahaya, partikel, dan warna.",
+        actions:[
+          uploadPhotoAction(command),
+          openToolAction("Lanjut Foto Motion", "photo",
+            { prefillId:"command", prefillText:command })
+        ]
+      };
+    }
+
+    /* Video cerita eksplisit / prompt visual */
+    var sceneLike = false;
+    if (!wantsVideo && !wantsTextOutput && !isQuestion &&
+        words >= 3 && words <= 40) {
+      try {
+        sceneLike = typeof storySubjectDetect === "function" &&
+          !!storySubjectDetect(raw, {}) &&
+          hasAny(t, ["di","pada","saat","dengan","bermain","berlari",
+            "terbang","berenang","muncul","tiba","melintasi","hinggap",
+            "menunggu","berputar","memasak","menyiram","menjala",
+            "malam","pagi","siang","senja","hujan","taman","laut",
+            "gunung","kota","desa","hutan","sungai","pantai"]);
+      } catch (err) {}
+    }
+    if (wantsVideo || sceneLike) {
+      if (topic) lastTopic = topic;
+      status.setText(sceneLike && !wantsVideo
+        ? "Prompt visual terdeteksi — kubuatkan videonya…"
+        : "Siap, kubuatkan videonya sekarang…");
+      return await generateStoryInChat(raw, status,
+        { variant:!!opts.variant });
+    }
+
+    /* Musik */
+    if (hasAny(t, ["musik","audio","lagu","soundtrack","backsound"])) {
+      var musicMap = [
+        [["tenang","calm","santai"], "calm", "Tenang"],
+        [["ceria","cheerful","gembira"], "cheerful", "Ceria"],
+        [["sinematik","cinematic","epik"], "cinematic", "Sinematik"],
+        [["lofi","lo fi"], "lofi", "Lo-fi"],
+        [["tanpa musik","matikan musik","hilangkan musik"], "none",
+          "Tanpa Musik"]
+      ];
+      for (var mi = 0; mi < musicMap.length; mi++) {
+        if (hasAny(t, musicMap[mi][0]) &&
+            hasAny(t, ["ganti","ubah","pakai","gunakan","jadikan",
+              "musik","matikan","hilangkan","tanpa"])) {
+          try {
+            setMusic(musicMap[mi][1], false);
+            S.story.musicMode = musicMap[mi][1] === "none"
+              ? "none" : musicMap[mi][1];
+            if ($("storyMusicMode")) {
+              $("storyMusicMode").value = S.story.musicMode;
+            }
+          } catch (err) {}
+          return {
+            text:"Musik latar kuatur ke **" + musicMap[mi][2] +
+              "**. Musik ini ikut terekspor pada video berikutnya " +
+              "yang kamu generate. Musik bawaan dibuat prosedural " +
+              "di perangkat dan bebas dipakai untuk videomu; kamu " +
+              "juga bisa mengunggah musikmu sendiri di Audio & Musik.",
+            actions:[openToolAction("Buka Audio & Musik", "audio")]
+          };
+        }
+      }
+      return {
+        text:"Musik latar bawaan ada empat suasana: **Tenang, " +
+          "Ceria, Sinematik, dan Lo-fi** — dibuat prosedural di " +
+          "perangkat dan ikut terekspor ke file video. Kamu juga " +
+          "bisa mengunggah musikmu sendiri.\n\n" +
+          "Bilang saja “ganti musik jadi tenang” untuk kuatur " +
+          "langsung, atau buka panelnya untuk mendengar pratinjau.",
+        actions:[
+          sendAction("Ganti musik jadi tenang",
+            "Ganti musik jadi tenang"),
+          openToolAction("Buka Audio & Musik", "audio")
+        ]
+      };
+    }
+
+    /* Tool lain: dijawab + aksi inline */
+    if (hasAny(t, ["microstock","metadata","stok video","shutterstock",
+        "adobe stock"])) {
+      if (hasAny(t, ["buatkan","buat","tuliskan","metadata","judul",
+          "deskripsi","keyword","kata kunci"]) && topic) {
+        lastTopic = topic;
+        var metaTitle = titleCase(topic) +
+          " — Seamless Loop Motion Background";
+        var metaDesc = "Animated motion graphics background of " +
+          topic + ", smooth seamless loop, suitable for intro, " +
+          "overlay, presentation, and social media video.";
+        var metaKeys = (topic + " motion graphics background loop " +
+          "animation abstract overlay intro seamless stock footage " +
+          "4k hd vertical social media").split(/\s+/)
+          .filter(function(w, i, arr){
+            return w && arr.indexOf(w) === i;
+          }).slice(0, 30).join(", ");
+        var metaText = "Judul:\n" + metaTitle + "\n\nDeskripsi:\n" +
+          metaDesc + "\n\nKata kunci:\n" + metaKeys;
+        return {
+          text:"Ini metadata microstock untuk **" + topic +
+            "**:\n\n" + metaText + "\n\n" +
+            "Di tool Microstock ada 8 latar generik loop mulus " +
+            "siap render + metadata siap salin. Penerimaan di " +
+            "situs microstock tidak dijamin aplikasi.",
+          copyText:metaText,
+          actions:[
+            { label:"Salin metadata", primary:true,
+              onClick:function(btn){ copyPlain(metaText, btn); } },
+            openToolAction("Buka Microstock", "micro")
+          ]
+        };
+      }
+      return {
+        text:"**Microstock & Metadata** berisi 8 latar generik " +
+          "loop mulus yang bisa dirender jadi video stok, lengkap " +
+          "dengan judul, deskripsi, dan kata kunci siap salin.\n\n" +
+          "Mau kubuatkan metadata untuk tema tertentu? Tulis " +
+          "misalnya “buatkan metadata microstock tentang aurora”.",
+        actions:[openToolAction("Buka Microstock", "micro",
+          { primary:true })]
+      };
+    }
+    if (hasAny(t, ["paste kode","tempel kode","kode html","renderattime",
+        "generator kode","buat kode html","ekspor html"])) {
+      if (hasAny(t, ["buatkan","buat","tuliskan","generator"]) &&
+          !hasAny(t, ["paste","tempel"])) {
+        var snippet = "<!doctype html>\n<html lang=\"id\">\n<head>\n" +
+          "<meta charset=\"utf-8\">\n<title>Motion Graphics</title>\n" +
+          "<style>body{margin:0;background:#05071c;display:grid;" +
+          "place-items:center;min-height:100vh}canvas{width:min(92vw,420px);" +
+          "aspect-ratio:9/16;background:#0a1030}</style>\n</head>\n" +
+          "<body>\n<canvas id=\"scene\" width=\"720\" height=\"1280\"></canvas>\n" +
+          "<script>\nvar canvas=document.getElementById('scene');\n" +
+          "var ctx=canvas.getContext('2d');\n" +
+          "window.renderAtTime=function(t){\n" +
+          "  var w=canvas.width,h=canvas.height;\n" +
+          "  ctx.fillStyle='#05071c';ctx.fillRect(0,0,w,h);\n" +
+          "  var y=h*0.5+Math.sin(t*2)*60;\n" +
+          "  ctx.fillStyle='#00eaff';\n" +
+          "  ctx.beginPath();ctx.arc(w/2,y,90,0,Math.PI*2);ctx.fill();\n" +
+          "  ctx.fillStyle='#ffffff';ctx.font='bold 44px sans-serif';\n" +
+          "  ctx.textAlign='center';ctx.fillText('GerakFoto',w/2,h*0.82);\n" +
+          "};\nwindow.renderAtTime(0);\n<\/script>\n</body>\n</html>";
+        return {
+          text:"Ini contoh kode HTML animasi mandiri dengan " +
+            "`window.renderAtTime(t)` — fungsi inilah yang dipakai " +
+            "GerakFoto untuk merender tiap frame jadi video:\n\n" +
+            snippet + "\n\n" +
+            "Tempel ke **Paste Kode HTML** untuk dirender jadi " +
+            "video, atau pakai **Generator Kode HTML** bila ingin " +
+            "kode dibuat otomatis dari foto dan efek aktifmu.",
+          copyText:snippet,
+          actions:[
+            openToolAction("Render kode ini", "paste",
+              { primary:true, prefillId:"pasteCode",
+                prefillText:snippet, focusId:"btnPastePreview" }),
+            openToolAction("Buka Generator Kode HTML", "htmlgen")
+          ]
+        };
+      }
+      return {
+        text:"**Paste Kode HTML** merender kode animasimu jadi " +
+          "video frame-by-frame (720p–4K). Kodenya perlu " +
+          "mendefinisikan `window.renderAtTime(t)` yang menggambar " +
+          "ke canvas pada waktu t.\n\n" +
+          "Tempel langsung kodemu di chat ini juga bisa — akan " +
+          "kukenali dan kusiapkan tombol rendernya.",
+        actions:[openToolAction("Buka Paste Kode HTML", "paste",
+          { primary:true, focusId:"pasteCode" })]
+      };
+    }
+    if (hasAny(t, ["template","templat"])) {
+      return {
+        text:"**Template Editor** punya 7 template teks, gambar, " +
+          "dan logo siap edit — pilih template, ganti teks/warna/" +
+          "font, lalu ekspor jadi video. Penampilnya muncul setelah " +
+          "kamu memilih template.",
+        actions:[openToolAction("Buka Template Editor", "template",
+          { primary:true })]
+      };
+    }
+    if (hasAny(t, ["proyek","project","riwayat","history","simpanan",
+        "tersimpan"])) {
+      return {
+        text:"**Proyek & Riwayat** menyimpan proyek dan hasil " +
+          "terakhirmu di browser perangkat ini, jadi bisa dibuka " +
+          "lagi dan dilanjutkan. Dari sana kamu juga bisa menghapus " +
+          "simpanan. Kunci API tidak pernah masuk proyek/riwayat.",
+        actions:[openToolAction("Buka Proyek & Riwayat", "project",
+          { primary:true })]
+      };
+    }
+    if (hasAny(t, ["desain teks","preset warna","warna template",
+        "gaya teks","font","logo"])) {
+      return {
+        text:"Pengaturan **teks, warna, font, dan logo** ada di " +
+          "Lanjutan → Desain — Teks, Warna & Gaya. Di sana kamu " +
+          "mengisi teks template, memilih preset warna dan font, " +
+          "serta mengatur animasinya sebelum ekspor.",
+        actions:[openToolAction("Buka Desain Teks & Gaya", "style",
+          { primary:true })]
+      };
+    }
+    if (hasAny(t, ["bantuan","help","privasi","panduan"])) {
+      return {
+        text:"Semua panduan ada di **Bantuan & Privasi**: cara " +
+          "memakai tiap tool, Story Motion, API AI Sendiri, mode " +
+          "aman render, instalasi aplikasi, dan privasi.\n\n" +
+          "Atau tanya langsung di sini, misalnya “bagaimana cara " +
+          "memasang kunci Gemini gratis?”",
+        actions:[openToolAction("Buka Bantuan", "help",
+          { primary:true })]
+      };
+    }
+
+    /* Teks kreatif: ide / naskah / prompt / caption / judul */
+    var creativeKind = "";
+    if (has(t, "caption")) creativeKind = "caption";
+    else if (hasAny(t, ["hashtag","tagar"])) creativeKind = "hashtag";
+    else if (hasAny(t, ["hook","judul"])) creativeKind = "hook";
+    else if (has(t, "ide")) creativeKind = "ide";
+    else if (has(t, "prompt")) creativeKind = "prompt";
+    else if (hasAny(t, ["naskah","cerita","dongeng"]) &&
+        hasAny(t, ["buatkan","buat","tuliskan","tulis","karang",
+          "ceritakan","bikinkan","bikin"])) creativeKind = "naskah";
+    if (creativeKind) {
+      if (topic) lastTopic = topic;
+      var subject = topic || lastTopic || "";
+      /* Caption/naskah dari video terakhir */
+      if (creativeKind === "caption" && S.story.generated &&
+          (S.story.scenes || []).length &&
+          (words <= 6 || !subject)) {
+        var storyCap = "";
+        try { storyCap = storyCaptionText(); } catch (err) {}
+        if (storyCap) {
+          return {
+            text:"Ini caption siap posting untuk video terakhirmu " +
+              "(**" + (S.story.title || "Cerita Motion") + "**):\n\n" +
+              storyCap,
+            copyText:storyCap,
+            actions:[{ label:"Salin caption", primary:true,
+              onClick:function(btn){ copyPlain(storyCap, btn); } }]
+          };
+        }
+      }
+      if (creativeKind === "naskah" && words <= 4 &&
+          S.story.generatedScript) {
+        return {
+          text:"Ini naskah video terakhirmu:\n\n" +
+            S.story.generatedScript,
+          copyText:S.story.generatedScript,
+          actions:[{ label:"Salin naskah", primary:true,
+            onClick:function(btn){
+              copyPlain(S.story.generatedScript, btn);
+            } }]
+        };
+      }
+      var instruction = {
+        caption:"Hasilkan hanya caption siap posting Bahasa " +
+          "Indonesia + hashtag, tanpa penjelasan tambahan.",
+        hashtag:"Hasilkan hanya daftar hashtag relevan, tanpa " +
+          "penjelasan tambahan.",
+        hook:"Hasilkan 8 pilihan hook/judul bernomor, tanpa " +
+          "penjelasan tambahan.",
+        ide:"Hasilkan 7 ide konten bernomor yang konkret dan " +
+          "bisa dijadikan video pendek.",
+        prompt:"Hasilkan hanya satu prompt video siap tempel ke " +
+          "AI/aplikasi video, lengkap dengan subjek, latar, waktu, " +
+          "gaya, durasi, subtitle, dan larangan objek tak diminta.",
+        naskah:"Hasilkan hanya judul lalu naskah cerita per " +
+          "paragraf siap dibacakan, dengan hook, konflik, twist, " +
+          "dan penutup. Tanpa penjelasan tambahan."
+      }[creativeKind];
+      var apiResult = await tryApiAnswer(raw, status, instruction);
+      if (apiResult && apiResult.text) {
+        var apiActions = [{
+          label:"Salin hasil", primary:true,
+          onClick:function(btn){ copyPlain(apiResult.text, btn); }
+        }];
+        if (creativeKind === "naskah") {
+          apiActions.push(makeVideoAction("Jadikan video dari naskah ini",
+            apiResult.text));
+        } else if (creativeKind === "prompt") {
+          apiActions.push(makeVideoAction("Generate video dari prompt ini",
+            apiResult.text));
+        } else if (creativeKind === "ide") {
+          lastIdeaList = parseIdeaList(apiResult.text);
+          if (lastIdeaList.length) {
+            apiActions.push(sendAction("Buat video nomor 1",
+              "Buat video nomor 1, durasi 15 detik"));
+          }
+        } else if (subject) {
+          apiActions.push(makeVideoAction("Buat videonya sekalian",
+            "Buatkan video cerita tentang " + subject +
+            ", durasi 15 detik, narasi dan subtitle"));
+        }
+        return { text:apiResult.text, copyText:apiResult.text,
+          foot:apiResult.foot, actions:apiActions };
+      }
+      var foot = apiResult && apiResult.foot
+        ? apiResult.foot : apiFootNote();
+      if (creativeKind === "caption") {
+        var cap = captionLocal(subject, genre);
+        return {
+          text:"Ini caption siap posting" +
+            (subject ? " untuk **" + subject + "**" : "") +
+            ":\n\n" + cap,
+          copyText:cap, foot:foot,
+          actions:[
+            { label:"Salin caption", primary:true,
+              onClick:function(btn){ copyPlain(cap, btn); } },
+            makeVideoAction("Buat videonya sekalian",
+              "Buatkan video cerita tentang " +
+              (subject || "senja di pantai") +
+              ", durasi 15 detik, narasi dan subtitle")
+          ]
+        };
+      }
+      if (creativeKind === "hashtag") {
+        var tags = hashtagsFor(subject || "video cerita", genre);
+        return {
+          text:"Hashtag untuk **" + (subject || "video ceritamu") +
+            "**:\n\n" + tags,
+          copyText:tags, foot:foot,
+          actions:[{ label:"Salin hashtag", primary:true,
+            onClick:function(btn){ copyPlain(tags, btn); } }]
+        };
+      }
+      if (creativeKind === "hook") {
+        var hooks = hooksLocal(subject, genre);
+        return { text:hooks, copyText:hooks, foot:foot,
+          actions:[{ label:"Salin semua", primary:true,
+            onClick:function(btn){ copyPlain(hooks, btn); } }] };
+      }
+      if (creativeKind === "ide") {
+        var ideas = ideasLocal(subject, genre);
+        lastIdeaList = parseIdeaList(ideas);
+        return { text:ideas, copyText:ideas, foot:foot,
+          actions:[
+            sendAction("Buat video nomor 1",
+              "Buat video nomor 1, durasi 15 detik"),
+            { label:"Salin ide", onClick:function(btn){
+                copyPlain(ideas, btn);
+              } }
+          ] };
+      }
+      if (creativeKind === "prompt") {
+        var promptText = promptLocal(raw, subject, genre);
+        return {
+          text:"Ini prompt siap pakai — tempel ke AI lain, atau " +
+            "langsung kugenerate videonya di sini:\n\n" + promptText,
+          copyText:promptText, foot:foot,
+          actions:[
+            makeVideoAction("Generate video dari prompt ini",
+              promptText, true),
+            { label:"Salin prompt", onClick:function(btn){
+                copyPlain(promptText, btn);
+              } }
+          ]
+        };
+      }
+      /* naskah lokal dari generator cerita */
+      var script = scriptLocal(raw, subject, genre);
+      if (script.text) {
+        return {
+          text:"Ini naskahnya" +
+            (subject ? " tentang **" + subject + "**" : "") +
+            ":\n\n" + script.text +
+            (script.caption
+              ? "\n\nCaption siap posting:\n" + script.caption : ""),
+          copyText:script.text, foot:foot,
+          actions:[
+            makeVideoAction("Jadikan video sekarang", script.prompt,
+              true),
+            { label:"Salin naskah", onClick:function(btn){
+                copyPlain(script.text, btn);
+              } },
+            { label:"Salin caption", onClick:function(btn){
+                copyPlain(script.caption, btn);
+              } }
+          ]
+        };
+      }
+    }
+
+    /* Sapaan / identitas / terima kasih */
+    if (hasAny(t, ["halo","hai","hello","hi","hei","assalamualaikum",
+        "selamat pagi","selamat siang","selamat sore","selamat malam"]) &&
+        words <= 5) {
+      return {
+        text:"Halo! Aku asisten **GerakFoto**. Ketik apa pun di " +
+          "sini — minta dibuatkan video, naskah, caption, efek " +
+          "foto, atau tanya cara pakai aplikasi.\n\n" +
+          "Contoh: “buat video pelangi 10 detik” atau “buatkan " +
+          "naskah horor tentang penjaga kos”.",
+        actions:[
+          sendAction("Buat video pelangi 10 detik",
+            "Buat video pelangi 10 detik"),
+          sendAction("Kamu bisa apa saja?", "Kamu bisa apa saja?")
+        ]
+      };
+    }
+    if (hasAny(t, ["terima kasih","makasih","thanks","mantap","keren",
+        "bagus sekali"]) && words <= 6) {
+      return {
+        text:"Sama-sama! Senang bisa membantu. Kalau mau lanjut, " +
+          "kamu bisa minta versi lain, caption, atau video baru " +
+          "dengan tema berbeda — tinggal ketik saja."
+      };
+    }
+    if (hasAny(t, ["siapa kamu","namamu siapa","nama kamu","kamu siapa",
+        "kamu ai apa","kamu muse"])) {
+      return {
+        text:"Aku asisten AI di dalam **GerakFoto** (Editor Motion " +
+          "Graphics). Aku membantu membuat video cerita dan efek " +
+          "foto langsung dari chat ini, menulis naskah/prompt/" +
+          "caption, dan menjelaskan semua tool di aplikasi.\n\n" +
+          "Tanpa API, aku berjalan lokal di perangkatmu. Dengan " +
+          "kunci API AI milikmu sendiri (misalnya Gemini gratis), " +
+          "jawabanku jadi AI penuh.",
+        actions:[sendAction("Cara pasang kunci Gemini gratis",
+          "Bagaimana cara memasang API AI Sendiri?")]
+      };
+    }
+    if (hasAny(t, ["jam berapa","pukul berapa"])) {
+      var now = new Date();
+      return { text:"Sekarang pukul **" +
+        now.toLocaleTimeString("id-ID",
+          { hour:"2-digit", minute:"2-digit" }) +
+        "** waktu perangkatmu." };
+    }
+    if (hasAny(t, ["tanggal berapa","hari apa","hari ini tanggal"])) {
+      var today = new Date();
+      return { text:"Hari ini **" +
+        today.toLocaleDateString("id-ID",
+          { weekday:"long", day:"numeric", month:"long",
+            year:"numeric" }) + "**." };
+    }
+    /* Hitungan sederhana yang aman */
+    var mathMatch = raw.trim().match(
+      /^(?:berapa\s+)?(-?\d+(?:[.,]\d+)?)\s*([+\-x×*\/:])\s*(-?\d+(?:[.,]\d+)?)\s*\??$/i);
+    if (mathMatch) {
+      var a = parseFloat(mathMatch[1].replace(",", "."));
+      var b = parseFloat(mathMatch[3].replace(",", "."));
+      var op = mathMatch[2].toLowerCase();
+      var result = null;
+      if (op === "+") result = a + b;
+      else if (op === "-") result = a - b;
+      else if (op === "x" || op === "×" || op === "*") result = a * b;
+      else if ((op === "/" || op === ":") && b !== 0) result = a / b;
+      if (result !== null && isFinite(result)) {
+        var shown = Math.round(result * 10000) / 10000;
+        return { text:a + " " + mathMatch[2] + " " + b + " = **" +
+          String(shown).replace(".", ",") + "**." };
+      }
+    }
+    if (hasAny(t, ["ibu kota indonesia","ibukota indonesia"])) {
+      return { text:"Ibu kota Indonesia adalah **Jakarta**." };
+    }
+
+    /* Pertanyaan umum: API bila ada, jujur bila lokal */
+    if (isQuestion || words >= 4) {
+      var general = await tryApiAnswer(raw, status, "");
+      if (general && general.text) {
+        return { text:general.text, foot:general.foot };
+      }
+      var generalFoot = general && general.foot
+        ? general.foot : apiFootNote();
+      return {
+        text:"Untuk pertanyaan umum seperti itu, mode lokal saya " +
+          "belum bisa menjawab dengan andal — aku tidak mau " +
+          "mengarang jawaban.\n\n" +
+          "Yang bisa kulakukan sekarang juga: membuatkan video, " +
+          "naskah, prompt, caption, ide konten, efek foto, dan " +
+          "menjelaskan semua tool GerakFoto. Untuk jawaban AI " +
+          "penuh atas pertanyaan apa pun, pasang satu kunci " +
+          "**Gemini gratis** milikmu di Cerita → API AI Sendiri — " +
+          "setelah itu tanya lagi di sini dan kujawab langsung.",
+        foot:generalFoot,
+        actions:[
+          openToolAction("Pasang kunci API gratis", "story",
+            { primary:true, openId:"storyApiDetails" }),
+          sendAction("Buatkan ide konten", "Buatkan ide konten video pendek")
+        ]
+      };
+    }
+
+    /* Teks pendek / acak: minta klarifikasi dengan contoh nyata */
+    return {
+      text:"Hmm, aku belum menangkap maksud “" +
+        truncate(raw, 60) + "”. Kamu bisa mengetik apa pun di " +
+        "sini, misalnya:\n" +
+        "- “buat video kucing di taman 10 detik”\n" +
+        "- “buatkan naskah horor tentang penjaga kos”\n" +
+        "- “beri efek zoom pelan pada foto”\n" +
+        "- “konverter SVG ke EPS”\n" +
+        "- “bagaimana cara pakai aplikasi ini?”",
+      actions:[
+        sendAction("Buat video pelangi 10 detik",
+          "Buat video pelangi 10 detik"),
+        sendAction("Cara pakai aplikasi", "Bagaimana cara pakai aplikasi ini?")
+      ]
+    };
+  }
+
+  /* ---------- kirim pesan ---------- */
+  async function sendMessage(rawText, opts){
+    opts = opts || {};
+    var raw = String(rawText || "").trim();
+    if (!raw) return;
+    if (busy) return;
+    if (!opts.hideUser) addUser(raw);
+    pushHistory("user", raw);
+    clearSearch();
+    setBusy(true);
+    stopRequested = false;
+    var status = addStatus("Memahami permintaanmu…");
+    try {
+      var result = await handleMessage(raw, status, opts);
+      status.remove();
+      if (result && result.text) {
+        addAssistant(result.text, result);
+        pushHistory("assistant", result.text);
+      }
+    } catch (err) {
+      status.remove();
+      if (err && err.stopped) {
+        addAssistant("Proses kuhentikan. Ketik pesan baru kapan " +
+          "saja bila ingin lanjut.");
+        pushHistory("assistant", "Proses dihentikan pengguna.");
+      } else {
+        addAssistant("Maaf, ada kendala saat memproses pesanmu. " +
+          "Coba kirim lagi, atau buka tool-nya dari toolbar kiri.", {
+          actions:[{ label:"Kirim lagi", primary:true,
+            onClick:function(){ sendMessage(raw, opts); } }]
+        });
+        pushHistory("assistant", "Kendala memproses pesan.");
+      }
+    } finally {
+      setBusy(false);
+      syncComposer();
+      if (window.matchMedia &&
+          window.matchMedia("(pointer:fine)").matches &&
+          currentView === "home") {
+        input.focus();
       }
     }
   }
-  function showEmptySuggestions(){
-    var views = ["photo","story","design","audio","project","help"];
-    renderSuggestions(views.map(function(view){
-      var tool = toolByView(view);
-      return { kind:"tool", view:view, format:"",
-        title:tool.title, desc:tool.desc };
-    }), "Ketik apa yang ingin kamu buat atau cari, atau pilih tool ini:", -1);
-  }
 
-  on(input, "input", function(){
-    syncSearchUI();
-    if (input.value.trim())
-      renderSuggestions(buildSuggestions(input.value), "", 0);
-    else hideSuggestions();
-  });
-  on(input, "focus", function(){
-    if (input.value.trim() && box.hidden)
-      renderSuggestions(buildSuggestions(input.value), "", 0);
-  });
+  /* ---------- event composer & chip ---------- */
+  on(input, "input", syncComposer);
   on(input, "keydown", function(event){
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
-      form.requestSubmit ? form.requestSubmit()
-        : form.dispatchEvent(new Event("submit",
-            { bubbles:true, cancelable:true }));
-    } else if ((event.key === "ArrowDown" || event.key === "ArrowUp") &&
-               !box.hidden && currentSuggestions.length) {
-      event.preventDefault();
-      var next = event.key === "ArrowDown"
-        ? (activeIndex + 1) % currentSuggestions.length
-        : (activeIndex - 1 + currentSuggestions.length) %
-          currentSuggestions.length;
-      setActive(next);
-    } else if (event.key === "Escape") {
-      if (!box.hidden) hideSuggestions();
-      else clearSearch();
+      if (busy) { requestStop(); return; }
+      if (input.value.trim()) sendMessage(input.value);
+    } else if (event.key === "Escape" && input.value) {
+      clearSearch();
     }
   });
   on(form, "submit", function(event){
     event.preventDefault();
-    if (!input.value.trim()) { showEmptySuggestions(); return; }
-    var sug = (activeIndex >= 0 && currentSuggestions[activeIndex]) ||
-      buildSuggestions(input.value)[0];
-    executeSuggestion(sug);
+    if (busy) { requestStop(); return; }
+    if (input.value.trim()) sendMessage(input.value);
+    else input.focus();
   });
   on(btnClear, "click", function(){
     clearSearch();
     input.focus();
   });
-  document.addEventListener("click", function(event){
-    if (!box.hidden && shell && !shell.contains(event.target))
-      hideSuggestions();
-  });
-  document.querySelectorAll("[data-rail]").forEach(function(btn){
-    on(btn, "click", function(){ hideSuggestions(); });
-  });
-  syncSearchUI();
+  on(btnNew, "click", newChat);
+  if (chipsBox) {
+    chipsBox.querySelectorAll("[data-chat-chip]").forEach(function(chip){
+      on(chip, "click", function(){
+        sendMessage(chip.getAttribute("data-chat-chip"));
+      });
+    });
+  }
+  /* Untuk pengujian otomatis; tidak menampilkan kunci apa pun. */
+  window.GerakChat = {
+    send:sendMessage,
+    newChat:newChat,
+    history:function(){ return history.slice(); },
+    busy:function(){ return busy; }
+  };
+  syncComposer();
 });
+
 
 /* ---------- Foto / gambar ---------- */
 function setPhotoFromDataUrl(dataUrl, name, opts){
@@ -20025,7 +21724,12 @@ function storyApiHttpError(status, data, key){
   return new Error(label + (detail
     ? ": " + storyApiSanitizeError(detail, key) : ""));
 }
-async function storyApiFetchText(provider, cfg, promptText, timeoutMs){
+/* opts.json === false: jawaban teks bebas untuk asisten Beranda
+   (tanpa paksaan JSON storyboard). opts.signal: AbortSignal dari
+   tombol Hentikan di thread percakapan. */
+async function storyApiFetchText(provider, cfg, promptText, timeoutMs, opts){
+  opts = opts || {};
+  var wantJson = opts.json !== false;
   if (!cfg.key) throw new Error("Kunci API belum disimpan.");
   if (!cfg.model) throw new Error("Model belum diisi.");
   var endpoint = provider.kind === "gemini"
@@ -20038,9 +21742,11 @@ async function storyApiFetchText(provider, cfg, promptText, timeoutMs){
     headers["x-goog-api-key"] = cfg.key;
     body = {
       contents:[{ role:"user", parts:[{ text:promptText }] }],
-      generationConfig:{
+      generationConfig: wantJson ? {
         temperature:0.35, maxOutputTokens:8192,
         responseMimeType:"application/json"
+      } : {
+        temperature:0.7, maxOutputTokens:4096
       }
     };
   } else if (provider.kind === "anthropic") {
@@ -20053,12 +21759,20 @@ async function storyApiFetchText(provider, cfg, promptText, timeoutMs){
     };
   } else {
     headers.Authorization = "Bearer " + cfg.key;
-    body = {
+    body = wantJson ? {
       model:cfg.model, temperature:0.35, max_tokens:8192,
       response_format:{ type:"json_object" },
       messages:[
         { role:"system",
           content:"Balas hanya JSON valid sesuai instruksi pengguna." },
+        { role:"user", content:promptText }
+      ]
+    } : {
+      model:cfg.model, temperature:0.7, max_tokens:4096,
+      messages:[
+        { role:"system",
+          content:"Kamu asisten AI GerakFoto. Jawab dalam Bahasa " +
+            "Indonesia yang ramah dan jelas." },
         { role:"user", content:promptText }
       ]
     };
@@ -20071,6 +21785,14 @@ async function storyApiFetchText(provider, cfg, promptText, timeoutMs){
   var timer = controller ? setTimeout(function(){
     controller.abort();
   }, timeoutMs || 60000) : null;
+  if (controller && opts.signal) {
+    if (opts.signal.aborted) controller.abort();
+    else if (opts.signal.addEventListener) {
+      opts.signal.addEventListener("abort", function(){
+        try { controller.abort(); } catch (err) {}
+      });
+    }
+  }
   var response;
   try {
     response = await fetch(endpoint, {
