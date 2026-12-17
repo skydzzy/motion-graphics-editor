@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0b0e14">
+<meta name="theme-color" content="#0a0a0c">
 <meta name="description" content="GerakFoto Editor Motion Graphics gratis: ubah foto menjadi video animasi dan buat video cerita Story Motion dengan adegan, subtitle, narasi, musik, ekspor MP4/WebM, dan generator kode HTML mandiri. Semua diproses lokal di perangkat.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -551,9 +551,190 @@
     html{scroll-behavior:auto}
     #btnAdvanced .chev,.acc-head .chev{transition:none}
   }
+
+  /* ===== Tata letak baru: sidebar gelap + tombol + pink + menu melayang ===== */
+  :root{
+    --bg:#0a0a0c; --panel:#171719; --panel2:#202023; --line:#2e2e33;
+    --text:#f5f5f7; --muted:#a9a9b5; --accent:#ff4fa3; --accent2:#ff8ac2;
+    --radius:20px; --rail-w:86px;
+  }
+  body{
+    background:radial-gradient(820px 460px at 88% -12%, rgba(255,79,163,.10) 0%, rgba(10,10,12,0) 55%),var(--bg);
+    padding-left:calc(var(--rail-w) + env(safe-area-inset-left,0px));
+  }
+  .wrap{max-width:840px}
+  header.top h1{font-size:1.28rem;font-weight:800}
+  .card{background:rgba(20,20,22,.88);border-color:#26262b;border-radius:24px;padding:1rem}
+  .num{background:linear-gradient(135deg,#ff5cab,#e8368b)}
+  #btnPhoto{border-color:rgba(255,79,163,.75);border-radius:16px;
+    background:linear-gradient(145deg,rgba(255,79,163,.14),rgba(255,138,194,.07))}
+  #btnPhoto:hover{border-color:var(--accent)}
+  .scale-btn.active,.duration-btn.active,.quality-btn.active,
+  .mode-switch-btn.active,.btn.primary{
+    background:linear-gradient(135deg,#ff5cab,#e8368b);border-color:transparent;color:#fff;
+    box-shadow:0 6px 22px rgba(255,79,163,.28)}
+  .scale-btn.active{box-shadow:0 0 0 2px rgba(255,79,163,.4) inset}
+  .choice-btn.active,.music-btn.active,.btn.active,.pick.active,.chip.active{
+    border-color:var(--accent);box-shadow:0 0 0 2px rgba(255,79,163,.35) inset}
+  .choice-btn.active,.music-btn.active{color:var(--accent2)}
+  .progress>div{background:linear-gradient(90deg,#ff5cab,#ff8ac2)}
+  .onboarding{border-color:rgba(255,79,163,.45);
+    background:linear-gradient(145deg,rgba(255,79,163,.13),rgba(255,138,194,.06));border-radius:20px}
+  .story-panel{border-color:rgba(255,79,163,.4);background:rgba(23,23,25,.7);border-radius:18px}
+  .story-kind-badge{border-color:rgba(255,79,163,.55);background:rgba(255,79,163,.12);color:#ffe3f0}
+  .story-render{border-color:rgba(255,79,163,.45);background:rgba(26,16,22,.65)}
+  .stage{background:#101012;border-color:#26262b;border-radius:20px}
+  .fold,.story-edit,.story-api{background:rgba(23,23,25,.6);border-radius:16px}
+  #advancedPanel{background:rgba(20,20,22,.88);border-radius:20px}
+  #btnAdvanced{background:var(--panel);border-radius:20px}
+  .dialog section.recommended{border-color:var(--accent)}
+  .dialog h3 .tag{background:var(--accent);color:#fff}
+
+  /* Sidebar kiri sempit */
+  .rail{
+    position:fixed;left:0;top:0;bottom:0;z-index:55;width:calc(var(--rail-w) + env(safe-area-inset-left,0px));
+    padding:calc(.85rem + env(safe-area-inset-top,0px)) .45rem
+            calc(.85rem + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))
+            calc(.45rem + env(safe-area-inset-left,0px));
+    background:rgba(15,15,17,.97);border-right:1px solid #232328;
+    display:flex;flex-direction:column;align-items:center;gap:.55rem;
+    overflow-y:auto;scrollbar-width:none;
+  }
+  .rail::-webkit-scrollbar{display:none}
+  .rail-logo{width:46px;height:46px;flex:none;display:grid;place-items:center;color:#fff}
+  .rail-logo svg{width:34px;height:34px}
+  .rail-plus{
+    width:58px;height:58px;flex:none;border:0;border-radius:50%;margin:.35rem 0 .55rem;
+    background:radial-gradient(circle at 32% 28%,#ff8ac2 0%,#ff4fa3 55%,#ef2f8d 100%);
+    color:#1c0a13;font-size:2rem;font-weight:500;line-height:1;
+    display:grid;place-items:center;
+    box-shadow:0 10px 30px rgba(255,79,163,.5),0 0 0 6px rgba(255,79,163,.12);
+    transition:transform .15s ease,box-shadow .15s ease;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  }
+  .rail-plus:hover{transform:scale(1.05)}
+  .rail-plus[aria-expanded="true"]{transform:rotate(45deg);
+    box-shadow:0 10px 34px rgba(255,79,163,.65),0 0 0 8px rgba(255,79,163,.16)}
+  .rail-nav{display:flex;flex-direction:column;align-items:center;gap:.35rem;width:100%}
+  .rail-btn{
+    width:100%;min-height:62px;padding:.3rem .1rem;border:0;background:transparent;
+    display:flex;flex-direction:column;align-items:center;gap:.28rem;
+    color:var(--muted);-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  }
+  .rail-ico{
+    width:50px;height:50px;border-radius:50%;display:grid;place-items:center;
+    background:#1b1b1e;color:#b9b9c4;transition:background .15s ease,color .15s ease;
+  }
+  .rail-ico svg{width:23px;height:23px}
+  .rail-btn span.lbl{font-size:.58rem;font-weight:700;letter-spacing:.02em;line-height:1.15;text-align:center}
+  .rail-btn:hover .rail-ico{background:#26262b;color:#fff}
+  .rail-btn.active{color:#fff}
+  .rail-btn.active .rail-ico{background:#2e2e34;color:var(--accent2);
+    box-shadow:0 0 0 1px rgba(255,79,163,.45) inset}
+  .rail-spacer{flex:1}
+
+  /* Menu melayang dari tombol + */
+  .plus-menu{
+    position:fixed;z-index:60;
+    left:calc(var(--rail-w) + env(safe-area-inset-left,0px) + 10px);
+    top:calc(7.6rem + env(safe-area-inset-top,0px));
+    width:min(312px,calc(100vw - var(--rail-w) - 24px));
+    background:rgba(28,28,31,.98);border:1px solid #35353b;border-radius:28px;
+    padding:.65rem;box-shadow:0 28px 70px rgba(0,0,0,.65);
+    animation:plusMenuIn .16s ease-out;
+  }
+  @keyframes plusMenuIn{from{opacity:0;transform:translateX(-8px) scale(.98)}to{opacity:1;transform:none}}
+  .plus-item{
+    width:100%;min-height:58px;padding:.7rem 1rem;border:0;border-radius:19px;
+    background:transparent;color:#fff;text-align:left;
+    display:flex;align-items:center;gap:1rem;
+    font-size:1.04rem;font-weight:600;letter-spacing:.01em;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  }
+  .plus-item svg{width:25px;height:25px;flex:none;color:#d9d9e1}
+  .plus-item:hover,.plus-item:focus-visible{background:#2e2e34;outline:none}
+  .plus-item:hover svg,.plus-item:focus-visible svg{color:var(--accent2)}
+  .plus-item small{display:block;color:var(--muted);font-size:.76rem;font-weight:500;margin-top:.1rem}
+
+  @media (max-width:560px){
+    :root{--rail-w:68px}
+    .wrap{padding-left:.7rem;padding-right:.7rem}
+    .rail{gap:.4rem;padding-left:.3rem;padding-right:.3rem}
+    .rail-logo{width:40px;height:40px}.rail-logo svg{width:29px;height:29px}
+    .rail-plus{width:52px;height:52px;font-size:1.8rem}
+    .rail-btn{min-height:56px}
+    .rail-ico{width:44px;height:44px}.rail-ico svg{width:21px;height:21px}
+    .rail-btn span.lbl{font-size:.52rem}
+    .plus-menu{top:calc(6.9rem + env(safe-area-inset-top,0px));border-radius:24px}
+    .plus-item{min-height:56px;font-size:1rem;padding:.65rem .85rem}
+    .card{padding:.85rem;border-radius:20px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .plus-menu{animation:none}
+    .rail-plus,.rail-ico{transition:none}
+  }
 </style>
 </head>
 <body>
+<!-- Sidebar utama: logo, tombol + pink, navigasi ikon -->
+<nav class="rail" aria-label="Navigasi utama GerakFoto">
+  <div class="rail-logo" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="M10.2 9.3v5.4l4.6-2.7z" fill="#ff4fa3" stroke="#ff4fa3"/></svg>
+  </div>
+  <button class="rail-plus" id="btnPlus" type="button" aria-label="Buat baru — pilih tool" aria-haspopup="menu" aria-expanded="false" aria-controls="plusMenu">+</button>
+  <div class="rail-nav">
+    <button class="rail-btn active" type="button" data-rail="home" aria-label="Beranda" title="Beranda">
+      <span class="rail-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.2 12 4l8 7.2"/><path d="M6 9.8V20h12V9.8"/><path d="M9.8 20v-5.4h4.4V20"/></svg></span>
+      <span class="lbl">Beranda</span>
+    </button>
+    <button class="rail-btn" type="button" data-rail="photo" aria-label="Foto Motion" title="Foto Motion">
+      <span class="rail-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m5 17.5 4.5-4 3.2 2.8 2.6-2.2L19 17.5"/></svg></span>
+      <span class="lbl">Foto</span>
+    </button>
+    <button class="rail-btn" type="button" data-rail="story" aria-label="Story Motion — video cerita" title="Story Motion">
+      <span class="rail-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="6" width="13" height="12" rx="3"/><path d="m16.5 10.6 4-2.3v7.4l-4-2.3"/></svg></span>
+      <span class="lbl">Cerita</span>
+    </button>
+    <button class="rail-btn" type="button" data-rail="history" aria-label="Riwayat dan proyek" title="Riwayat / Proyek">
+      <span class="rail-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg></span>
+      <span class="lbl">Proyek</span>
+    </button>
+    <button class="rail-btn" type="button" data-rail="advanced" aria-label="Fitur lanjutan" title="Fitur Lanjutan">
+      <span class="rail-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11M20 17h-1"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg></span>
+      <span class="lbl">Lanjutan</span>
+    </button>
+  </div>
+  <div class="rail-spacer"></div>
+  <button class="rail-btn" type="button" data-rail="help" aria-label="Bantuan" title="Bantuan">
+    <span class="rail-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4A2.6 2.6 0 1 1 12 12.4v1.2"/><circle cx="12" cy="16.9" r=".4" fill="currentColor"/></svg></span>
+    <span class="lbl">Bantuan</span>
+  </button>
+</nav>
+
+<!-- Menu melayang dari tombol + -->
+<div class="plus-menu" id="plusMenu" role="menu" aria-label="Buat baru" hidden>
+  <button class="plus-item" type="button" role="menuitem" data-plus="photo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m5 17.5 4.5-4 3.2 2.8 2.6-2.2L19 17.5"/></svg>
+    <span>Foto Motion<small>Foto jadi video animasi</small></span>
+  </button>
+  <button class="plus-item" type="button" role="menuitem" data-plus="story">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="6" width="13" height="12" rx="3"/><path d="m16.5 10.6 4-2.3v7.4l-4-2.3"/></svg>
+    <span>Video Cerita<small>Tempel prompt atau naskah</small></span>
+  </button>
+  <button class="plus-item" type="button" role="menuitem" data-plus="audio">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10v4M9 7v10M13 4.5v15M17 8v8M21 10.5v3"/></svg>
+    <span>Audio &amp; Musik<small>Musik latar untuk video</small></span>
+  </button>
+  <button class="plus-item" type="button" role="menuitem" data-plus="design">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5 4 4L9 19l-4.6 1.1L5.5 15.5z"/><path d="m12.8 7.2 4 4"/></svg>
+    <span>Desain &amp; Konverter<small>SVG / PNG / JPG ke EPS &amp; PDF</small></span>
+  </button>
+  <button class="plus-item" type="button" role="menuitem" data-plus="new">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M12 11v5M9.5 13.5h5"/></svg>
+    <span>Proyek Baru<small>Mulai dari awal</small></span>
+  </button>
+</div>
+
 <main class="wrap">
   <header class="top">
     <h1>Editor Motion Graphics</h1>
@@ -3832,6 +4013,11 @@ function setMode(mode, detail){
     btn.classList.toggle("active", active);
     btn.setAttribute("aria-pressed", active ? "true" : "false");
   });
+  document.querySelectorAll("[data-rail]").forEach(function(btn){
+    var rail = btn.getAttribute("data-rail");
+    btn.classList.toggle("active",
+      rail === mode || (rail === "photo" && mode !== "story"));
+  });
   if (previousMode === "story" && mode !== "story" &&
       typeof stopStoryAudioPreview === "function") stopStoryAudioPreview();
   if (mode === "story" && !S.story.outputEdited &&
@@ -3894,6 +4080,122 @@ safe("navigasi", function(){
         setMode("photo");
       }
     });
+  });
+});
+
+/* ---------- Sidebar + menu melayang tombol + ---------- */
+safe("sidebar", function(){
+  var btnPlus = $("btnPlus"), menu = $("plusMenu");
+  if (!btnPlus || !menu) return;
+  var items = Array.prototype.slice.call(menu.querySelectorAll(".plus-item"));
+
+  function setRailActive(name){
+    document.querySelectorAll("[data-rail]").forEach(function(btn){
+      btn.classList.toggle("active", btn.getAttribute("data-rail") === name);
+    });
+  }
+  function closeMenu(refocus){
+    if (menu.hidden) return;
+    menu.hidden = true;
+    btnPlus.setAttribute("aria-expanded", "false");
+    if (refocus) btnPlus.focus();
+  }
+  function openMenu(){
+    menu.hidden = false;
+    btnPlus.setAttribute("aria-expanded", "true");
+    if (items[0]) items[0].focus();
+  }
+  function scrollToEl(el){
+    if (el) el.scrollIntoView({ behavior:"smooth", block:"start" });
+  }
+  function openAdvanced(accId){
+    var panel = $("advancedPanel"), btnAdv = $("btnAdvanced");
+    if (panel.hidden) {
+      panel.hidden = false;
+      btnAdv.setAttribute("aria-expanded", "true");
+    }
+    if (accId) {
+      document.querySelectorAll(".acc-head").forEach(function(head){
+        var isTarget = head.getAttribute("data-acc") === accId;
+        $(head.getAttribute("data-acc")).hidden = !isTarget;
+        head.setAttribute("aria-expanded", String(isTarget));
+        if (isTarget) scrollToEl(head);
+      });
+    } else {
+      scrollToEl(btnAdv);
+    }
+  }
+  function go(target){
+    if (target === "home") {
+      setMode("photo");
+      setRailActive("home");
+      window.scrollTo({ top:0, behavior:"smooth" });
+    } else if (target === "photo") {
+      setMode("photo");
+      scrollToEl($("photoStepLabel"));
+    } else if (target === "story") {
+      setMode("story");
+      scrollToEl($("storyPanel"));
+    } else if (target === "history") {
+      openAdvanced("accProject");
+      setRailActive("history");
+    } else if (target === "advanced") {
+      openAdvanced(null);
+      setRailActive("advanced");
+    } else if (target === "help") {
+      openAdvanced("accHelp");
+      setRailActive("help");
+    } else if (target === "audio") {
+      setMode("photo");
+      var fold = $("foldMusic");
+      if (fold) { fold.open = true; scrollToEl(fold); }
+    } else if (target === "design") {
+      openAdvanced("accDesign");
+      setRailActive("advanced");
+    } else if (target === "new") {
+      setMode("photo");
+      setRailActive("home");
+      window.scrollTo({ top:0, behavior:"smooth" });
+      var photoBtn = $("btnPhoto");
+      if (photoBtn) setTimeout(function(){
+        try { photoBtn.focus({ preventScroll:true }); } catch (err) { photoBtn.focus(); }
+      }, 350);
+    }
+  }
+
+  on(btnPlus, "click", function(event){
+    event.stopPropagation();
+    if (menu.hidden) openMenu(); else closeMenu(false);
+  });
+  items.forEach(function(item, index){
+    on(item, "click", function(){
+      closeMenu(false);
+      go(item.getAttribute("data-plus"));
+    });
+    on(item, "keydown", function(event){
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        var next = event.key === "ArrowDown"
+          ? items[(index + 1) % items.length]
+          : items[(index - 1 + items.length) % items.length];
+        next.focus();
+      }
+    });
+  });
+  document.querySelectorAll("[data-rail]").forEach(function(btn){
+    on(btn, "click", function(){
+      closeMenu(false);
+      go(btn.getAttribute("data-rail"));
+    });
+  });
+  document.addEventListener("click", function(event){
+    if (!menu.hidden && !menu.contains(event.target) &&
+        event.target !== btnPlus && !btnPlus.contains(event.target)) {
+      closeMenu(false);
+    }
+  });
+  document.addEventListener("keydown", function(event){
+    if (event.key === "Escape" && !menu.hidden) closeMenu(true);
   });
 });
 
@@ -23827,9 +24129,7 @@ if (isTopLevel && window.origin !== "null" &&
   }
 }
 if (serviceWorker) {
-  serviceWorker.register("sw.js", { scope: "./" }).catch(function(){
-    return serviceWorker.register("sw.js");
-  }).catch(function(){ /* editor tetap berjalan tanpa SW */ });
+  serviceWorker.register("sw.js", { scope: "./" }).catch(function(){ /* editor tetap berjalan tanpa SW */ });
 }
 updateUI();
 })();
