@@ -272,7 +272,10 @@
   body.story-mode .examples,body.story-mode .duration-step,
   body.story-mode .command-step,body.story-mode #foldOverlay,
   body.story-mode #foldPhotoFit,body.story-mode .html-gen,
-  body.story-mode #photoStepLabel,body.story-mode #btnPhoto{display:none!important}
+  body.story-mode #photoStepLabel,body.story-mode #btnPhoto,
+  body.story-mode .scale-step,body.story-mode .options,
+  body.story-mode #resultInfo,body.story-mode #foldMusic,
+  body.story-mode .quality-step,body.story-mode #exportSkill{display:none!important}
   .story-panel{margin-top:.85rem;border:1px solid rgba(34,211,238,.45);
     border-radius:12px;padding:.85rem;background:rgba(23,30,45,.55)}
   .story-panel h2{font-size:1.05rem;margin:0 0 .3rem}
@@ -299,6 +302,34 @@
   .scene-btns .btn.danger{color:var(--danger)}
   .story-sub{border-top:1px solid var(--line);margin-top:.85rem;padding-top:.75rem}
   .story-sub h3{font-size:.98rem;margin:0 0 .3rem}
+  /* Story Motion satu kolom: tempel naskah -> generate -> hasil */
+  .story-paste-label{display:block;font-size:1rem;font-weight:800;margin:.2rem 0 .45rem}
+  #storyScript{min-height:190px;font-size:1rem;background:var(--panel)}
+  #storyScript::placeholder{color:#6b7a99}
+  .story-simple{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem;margin-top:.65rem}
+  .story-simple label{display:block;font-size:.84rem;font-weight:800;margin:0 0 .35rem;color:var(--muted)}
+  .story-simple select{min-height:50px;font-weight:700;font-size:.9rem;padding:.45rem .4rem}
+  #btnStoryGenerate{width:100%;min-height:62px;margin-top:.75rem;font-size:1.08rem;border-radius:14px}
+  .story-secondary{display:grid;grid-template-columns:1fr auto;gap:.55rem;margin-top:.55rem}
+  .story-secondary .btn{min-height:48px;font-size:.92rem}
+  .story-result{margin-top:.85rem;border-top:1px solid var(--line);padding-top:.75rem}
+  .story-result h3{font-size:1rem;margin:0 0 .25rem}
+  .story-result-actions{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin-top:.65rem}
+  .story-result-actions .btn{min-height:54px;font-size:.95rem}
+  #btnStoryDownload{grid-column:1/-1;min-height:60px;font-size:1.05rem}
+  .story-edit{margin-top:.85rem;border:1px solid var(--line);border-radius:12px;background:rgba(18,23,34,.55)}
+  .story-edit>summary{min-height:54px;display:flex;align-items:center;gap:.6rem;cursor:pointer;
+    padding:.6rem .8rem;font-weight:800;list-style:none}
+  .story-edit>summary::-webkit-details-marker{display:none}
+  .story-edit>summary small{display:block;color:var(--muted);font-weight:400;font-size:.8rem;margin-top:.12rem;line-height:1.35}
+  .story-edit>summary .chev{margin-left:auto;color:var(--accent);flex:none}
+  .story-edit[open]>summary .chev{transform:rotate(180deg)}
+  .story-edit-body{padding:0 .8rem .85rem;border-top:1px solid var(--line)}
+  @media (max-width:560px){
+    .story-simple{grid-template-columns:1fr 1fr}
+    .story-simple .field:first-child{grid-column:1/-1}
+    #storyScript{min-height:170px}
+  }
   @media (max-width:560px){
     .mode-switch{grid-template-columns:1fr 1fr;gap:.45rem}
     .mode-switch-btn{font-size:.92rem;padding:.5rem .55rem}
@@ -455,7 +486,7 @@
     <ol>
       <li><b>Pilih foto</b> atau coba salah satu contoh.</li>
       <li><b>Pilih gaya animasi</b> yang dibuat otomatis, lalu edit bila mau.</li>
-      <li><b>Ketuk Buat &amp; Unduh Video.</b> Foto dan musikmu tetap diproses di perangkat ini. Mau video cerita? Ketuk mode <b>Story Motion</b> di atas.</li>
+      <li><b>Ketuk Buat &amp; Unduh Video.</b> Foto dan musikmu tetap diproses di perangkat ini. Mau video cerita? Ketuk mode <b>Story Motion</b>, tempel naskah, lalu tekan Generate.</li>
     </ol>
   </section>
 
@@ -463,7 +494,7 @@
   <section class="card" aria-label="Buat video dari foto atau cerita">
     <div class="mode-switch" role="group" aria-label="Pilih mode pembuatan video">
       <button class="mode-switch-btn active" type="button" data-app-mode="photo" aria-pressed="true">Foto Motion<small>Foto + perintah animasi</small></button>
-      <button class="mode-switch-btn" type="button" data-app-mode="story" aria-pressed="false">Story Motion<small>Video cerita: adegan, subtitle &amp; narasi</small></button>
+      <button class="mode-switch-btn" type="button" data-app-mode="story" aria-pressed="false">Story Motion<small>Tempel naskah, langsung generate video cerita</small></button>
     </div>
     <p class="step-label" id="photoStepLabel"><span class="num">1</span>Pilih Foto</p>
     <button id="btnPhoto" type="button" aria-label="Pilih foto yang akan dijadikan video">
@@ -521,103 +552,179 @@
       </div>
     </div>
     <p id="resultInfo" aria-live="polite"></p>
-    <!-- ===== Story Motion ===== -->
+    <!-- ===== Story Motion: satu kolom generate ===== -->
     <section class="story-panel" id="storyPanel" aria-label="Story Motion" hidden>
-      <h2>Story Motion</h2>
-      <p class="hint">Tulis judul dan naskah cerita Bahasa Indonesia, lalu ketuk <b>Bagi Jadi Adegan</b>. Setiap paragraf/kalimat menjadi adegan dengan latar prosedural atau fotomu, subtitle otomatis, kata kunci besar, dan transisi. Visualnya motion graphics 2D (foto/latar + gerakan kamera, cahaya, partikel), bukan video AI generatif. Skala, format, dan FPS mengikuti pilihan di atas — 9:16 cocok untuk Shorts/Reels/TikTok.</p>
-      <div class="field">
-        <label for="storyTitle">Judul cerita</label>
-        <input id="storyTitle" type="text" maxlength="90" placeholder="Contoh: Penjaga Mercusuar yang Mematikan Lampunya">
-      </div>
-      <div class="field">
-        <label for="storyScript">Naskah cerita</label>
-        <textarea id="storyScript" rows="7" placeholder="Tulis ceritamu di sini. Pisahkan adegan dengan baris kosong, atau tulis kalimat-kalimat berurutan dan aplikasi akan membaginya otomatis."></textarea>
-      </div>
-      <div class="story-actions">
-        <button class="btn primary" id="btnStorySplit" type="button">Bagi Jadi Adegan</button>
-        <button class="btn" id="btnStoryExample" type="button">Contoh: Penjaga Mercusuar</button>
-        <button class="btn" id="btnStoryAdd" type="button">+ Tambah Adegan</button>
-        <button class="btn" id="btnStoryPlay" type="button">Putar Cerita</button>
-      </div>
-      <div class="skill-box" id="storySkill">
-        <p class="skill-title">Skill Story Motion</p>
-        <p class="skill-note" id="storySkillNote" aria-live="polite"></p>
-        <div class="skill-row">
-          <button class="skill-btn" id="btnSkillStoryFix" type="button">Rapikan struktur &amp; durasi</button>
-          <button class="skill-btn" id="btnSkillStorySkeleton" type="button">Kerangka hook–twist</button>
-          <button class="skill-btn" id="btnSkillStoryCaption" type="button">Caption pintar</button>
-        </div>
-      </div>
-      <p class="story-summary" id="storySummary" aria-live="polite"></p>
-      <div class="scene-list" id="storyScenes" aria-label="Daftar adegan cerita"></div>
-      <input id="storyPhotoInput" type="file" accept="image/*" hidden>
-
-      <div class="story-sub">
-        <h3>Tampilan cerita</h3>
-        <div class="inline-grid">
-          <div class="field">
-            <label for="storyTransition">Transisi antar adegan</label>
-            <select id="storyTransition">
-              <option value="fade" selected>Lembut (fade)</option>
-              <option value="zoom">Zoom menyatu</option>
-              <option value="none">Tanpa transisi</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="storySubtitleSize">Ukuran subtitle <output id="storySubtitleSizeOut">100%</output></label>
-            <input id="storySubtitleSize" type="range" min="70" max="140" step="5" value="100">
-          </div>
-        </div>
-        <label class="check"><input id="storySubtitles" type="checkbox" checked> Tampilkan subtitle otomatis dari narasi</label>
-        <label class="check"><input id="storyKeywords" type="checkbox" checked> Tampilkan kata kunci besar di setiap adegan</label>
-      </div>
-
-      <div class="story-sub">
-        <h3>Narasi &amp; musik</h3>
-        <p class="hint">Suara perangkat (TTS) bisa dipakai untuk pratinjau tanpa API berbayar. Catatan jujur: di kebanyakan browser, suara TTS <b>tidak bisa ikut terekspor</b> ke file video. Agar narasi ikut terekspor, unggah audio narasi rekamanmu sendiri; bila tidak, hasil ekspor tetap berisi musik + subtitle dan audio narasi bisa ditimpa di editor video mana pun. Musik dipilih di panel <b>Musik</b> di bawah panel ini.</p>
-        <div class="inline-grid">
-          <div class="field">
-            <label for="storyVoice">Suara narasi perangkat</label>
-            <select id="storyVoice"><option value="">Otomatis (Bahasa Indonesia bila ada)</option></select>
-          </div>
-          <div class="field">
-            <label for="storyRate">Kecepatan suara <output id="storyRateOut">1×</output></label>
-            <input id="storyRate" type="range" min="0.7" max="1.3" step="0.05" value="1">
-          </div>
-          <div class="field">
-            <label for="storyNarrationVolume">Volume narasi unggahan <output id="storyNarrationVolumeOut">100%</output></label>
-            <input id="storyNarrationVolume" type="range" min="0" max="100" step="5" value="100">
-          </div>
-          <div class="field">
-            <label for="storyMusicVolume">Volume musik latar <output id="storyMusicVolumeOut">35%</output></label>
-            <input id="storyMusicVolume" type="range" min="0" max="100" step="5" value="35">
-          </div>
-        </div>
-        <div class="story-actions">
-          <button class="btn" id="btnStoryTts" type="button">Putar Narasi Suara</button>
-          <button class="btn" id="btnStoryTtsStop" type="button">Stop Narasi</button>
-          <button class="btn" id="btnStoryNarrationUpload" type="button">Unggah Audio Narasi</button>
-          <button class="btn" id="btnStoryNarrationRemove" type="button">Hapus Audio Narasi</button>
-        </div>
-        <input id="storyNarrationInput" type="file" accept="audio/*" hidden>
-        <p class="status" id="storyNarrationStatus" aria-live="polite">Belum ada audio narasi unggahan. Pratinjau bisa memakai suara perangkat.</p>
-      </div>
-
-      <div class="story-sub">
-        <h3>Ekspor &amp; bagikan</h3>
-        <p class="hint">Ekspor video memakai tombol <b>Buat &amp; Unduh Video</b> di bawah pratinjau, dengan skala/FPS pilihanmu, progres, dan tombol batal. Proyek Story Motion tersimpan otomatis di riwayat lokal (Fitur Lanjutan → Proyek).</p>
-        <div class="story-actions">
-          <button class="btn" id="btnStorySrt" type="button">Unduh Subtitle .srt</button>
-          <button class="btn" id="btnStoryCaption" type="button">Salin Caption + Hashtag</button>
-          <button class="btn" id="btnStoryCopyHtml" type="button">Salin Kode HTML Story</button>
-          <button class="btn" id="btnStoryDownloadHtml" type="button">Unduh HTML Story</button>
+      <h2>Story Motion — Video Cerita</h2>
+      <p class="hint">Tempel naskah dari AI lain atau tulisanmu sendiri, lalu tekan <b>Generate</b>. Judul, adegan, durasi, kata kunci, latar, efek, subtitle, musik, transisi, dan caption dibuat otomatis — kamu tinggal menunggu hasilnya. Visualnya motion graphics 2D, bukan video AI generatif.</p>
+      <label class="story-paste-label" for="storyScript">Tempel naskah cerita di sini</label>
+      <textarea id="storyScript" rows="9" placeholder="Tempel naskah ceritamu di sini…&#10;&#10;Baris pertama boleh jadi judul, contoh:&#10;Ketukan dari Kamar Kosong&#10;&#10;Malam itu hujan turun deras. Rani mendengar ketukan dari kamar yang sudah kosong bertahun-tahun…&#10;&#10;Format Adegan 1 / Narasi / Kata kunci / Latar / Efek juga diterima."></textarea>
+      <div class="story-simple">
+        <div class="field">
+          <label for="storyStyle">Gaya visual</label>
+          <select id="storyStyle">
+            <option value="auto" selected>Otomatis</option>
+            <option value="horor">Horor</option>
+            <option value="sinematik">Sinematik</option>
+            <option value="fantasi">Fantasi</option>
+            <option value="lucu">Lucu</option>
+            <option value="romantis">Romantis</option>
+          </select>
         </div>
         <div class="field">
+          <label for="storyNarrationMode">Suara narasi</label>
+          <select id="storyNarrationMode">
+            <option value="device" selected>Suara Perangkat</option>
+            <option value="none">Tanpa Narasi</option>
+            <option value="upload">Unggah Audio</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="storyMusicMode">Musik</label>
+          <select id="storyMusicMode">
+            <option value="auto" selected>Musik Otomatis</option>
+            <option value="none">Tanpa Musik</option>
+            <option value="calm">Tenang</option>
+            <option value="cheerful">Ceria</option>
+            <option value="cinematic">Sinematik</option>
+            <option value="lofi">Lo-fi</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn primary" id="btnStoryGenerate" type="button">Generate Video Cerita</button>
+      <div class="story-secondary">
+        <button class="btn" id="btnStoryExample" type="button">Pakai Contoh Siap Generate</button>
+        <button class="btn" id="btnStoryClear" type="button">Kosongkan</button>
+      </div>
+      <p class="status" id="storyStatus" aria-live="polite"></p>
+
+      <div class="story-result" id="storyResult" hidden>
+        <h3>Hasil ceritamu siap</h3>
+        <p class="story-summary" id="storySummary" aria-live="polite"></p>
+        <p class="hint" id="storyResultNote"></p>
+        <div class="story-result-actions">
+          <button class="btn primary" id="btnStoryDownload" type="button">Unduh Video</button>
+          <button class="btn" id="btnStoryPlay" type="button">Putar Pratinjau</button>
+          <button class="btn" id="btnStorySrt" type="button">Unduh Subtitle .srt</button>
+          <button class="btn" id="btnStoryCaption" type="button">Salin Caption</button>
+        </div>
+        <div class="field" style="margin-top:.65rem">
           <label for="storyCaption">Caption siap salin (bisa diedit)</label>
           <textarea id="storyCaption" rows="4"></textarea>
         </div>
-        <p class="status" id="storyStatus" aria-live="polite"></p>
       </div>
+
+      <details class="story-edit" id="storyEditDetails">
+        <summary><span>Edit Adegan (Opsional)<small>Judul, adegan, latar, efek, suara, dan ukuran hasil — hanya bila ingin mengubah hasil otomatis</small></span><span class="chev" aria-hidden="true">▾</span></summary>
+        <div class="story-edit-body">
+          <p class="hint">Mengedit adegan di sini tidak mengubah kolom naskah di atas. Bila kamu menekan Generate lagi, aplikasi membaca kolom naskah dari awal.</p>
+          <div class="field">
+            <label for="storyTitle">Judul cerita</label>
+            <input id="storyTitle" type="text" maxlength="90" placeholder="Judul terdeteksi otomatis dari naskah">
+          </div>
+          <div class="skill-box" id="storySkill">
+            <p class="skill-title">Skill Story Motion</p>
+            <p class="skill-note" id="storySkillNote" aria-live="polite"></p>
+            <div class="skill-row">
+              <button class="skill-btn" id="btnSkillStoryFix" type="button">Rapikan struktur &amp; durasi</button>
+              <button class="skill-btn" id="btnSkillStorySkeleton" type="button">Kerangka hook–twist</button>
+              <button class="skill-btn" id="btnSkillStoryCaption" type="button">Caption pintar</button>
+            </div>
+          </div>
+          <div class="story-actions">
+            <button class="btn" id="btnStoryAdd" type="button">+ Tambah Adegan</button>
+            <button class="btn" id="btnStoryCopyHtml" type="button">Salin Kode HTML Story</button>
+            <button class="btn" id="btnStoryDownloadHtml" type="button">Unduh HTML Story</button>
+          </div>
+          <div class="scene-list" id="storyScenes" aria-label="Daftar adegan cerita"></div>
+          <input id="storyPhotoInput" type="file" accept="image/*" hidden>
+
+          <div class="story-sub">
+            <h3>Tampilan &amp; ukuran hasil</h3>
+            <div class="inline-grid">
+              <div class="field">
+                <label for="storyTransition">Transisi antar adegan</label>
+                <select id="storyTransition">
+                  <option value="fade" selected>Lembut (fade)</option>
+                  <option value="zoom">Zoom menyatu</option>
+                  <option value="none">Tanpa transisi</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="storySubtitleSize">Ukuran subtitle <output id="storySubtitleSizeOut">100%</output></label>
+                <input id="storySubtitleSize" type="range" min="70" max="140" step="5" value="100">
+              </div>
+              <div class="field">
+                <label for="storyScale">Skala hasil</label>
+                <select id="storyScale">
+                  <option value="720">720p — ringan</option>
+                  <option value="1080" selected>1080p — disarankan</option>
+                  <option value="1440">1440p</option>
+                  <option value="2160">4K — berat</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="storyFormat">Format hasil</label>
+                <select id="storyFormat">
+                  <option value="9:16" selected>9:16 — Shorts/Reels/TikTok</option>
+                  <option value="16:9">16:9 — YouTube</option>
+                  <option value="1:1">1:1</option>
+                  <option value="4:5">4:5</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="storyFps">FPS hasil</label>
+                <select id="storyFps">
+                  <option value="24">24 fps</option>
+                  <option value="30" selected>30 fps</option>
+                  <option value="60">60 fps</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="storyQuality">Kualitas file</label>
+                <select id="storyQuality">
+                  <option value="low">Rendah — file kecil</option>
+                  <option value="balanced" selected>Seimbang</option>
+                  <option value="high">Tinggi</option>
+                </select>
+              </div>
+            </div>
+            <label class="check"><input id="storySubtitles" type="checkbox" checked> Tampilkan subtitle otomatis dari narasi</label>
+            <label class="check"><input id="storyKeywords" type="checkbox" checked> Tampilkan kata kunci besar di setiap adegan</label>
+          </div>
+
+          <div class="story-sub">
+            <h3>Narasi &amp; musik lanjutan</h3>
+            <p class="hint">Suara perangkat (TTS) dipakai untuk pratinjau tanpa API berbayar. Catatan jujur: di kebanyakan browser, suara TTS <b>tidak bisa ikut terekspor</b> ke file video. Agar narasi ikut terekspor, pilih <b>Unggah Audio</b> di atas dan unggah rekaman narasimu; bila tidak, hasil ekspor berisi musik + subtitle.</p>
+            <div class="inline-grid">
+              <div class="field">
+                <label for="storyVoice">Suara narasi perangkat</label>
+                <select id="storyVoice"><option value="">Otomatis (Bahasa Indonesia bila ada)</option></select>
+              </div>
+              <div class="field">
+                <label for="storyRate">Kecepatan suara <output id="storyRateOut">1×</output></label>
+                <input id="storyRate" type="range" min="0.7" max="1.3" step="0.05" value="1">
+              </div>
+              <div class="field">
+                <label for="storyNarrationVolume">Volume narasi unggahan <output id="storyNarrationVolumeOut">100%</output></label>
+                <input id="storyNarrationVolume" type="range" min="0" max="100" step="5" value="100">
+              </div>
+              <div class="field">
+                <label for="storyMusicVolume">Volume musik latar <output id="storyMusicVolumeOut">35%</output></label>
+                <input id="storyMusicVolume" type="range" min="0" max="100" step="5" value="35">
+              </div>
+            </div>
+            <div class="story-actions">
+              <button class="btn" id="btnStoryTts" type="button">Putar Narasi Suara</button>
+              <button class="btn" id="btnStoryTtsStop" type="button">Stop Narasi</button>
+              <button class="btn" id="btnStoryNarrationUpload" type="button">Unggah Audio Narasi</button>
+              <button class="btn" id="btnStoryNarrationRemove" type="button">Hapus Audio Narasi</button>
+            </div>
+            <input id="storyNarrationInput" type="file" accept="audio/*" hidden>
+            <p class="status" id="storyNarrationStatus" aria-live="polite">Belum ada audio narasi unggahan. Pratinjau bisa memakai suara perangkat.</p>
+          </div>
+          <p class="hint">Proyek Story Motion tersimpan otomatis di riwayat lokal (Fitur Lanjutan → Proyek).</p>
+        </div>
+      </details>
     </section>
 
 
@@ -836,7 +943,7 @@
       <button class="btn" id="btnFullscreen" type="button">Layar Penuh</button>
     </div>
 
-    <div class="field">
+    <div class="field quality-step">
       <label id="qualityLabel">Kualitas file</label>
       <div class="quality-row" role="group" aria-labelledby="qualityLabel">
         <button class="quality-btn" type="button" data-quality="low" aria-pressed="false">Rendah</button>
@@ -1302,7 +1409,7 @@
       </button>
       <div class="acc-body help-copy" id="accHelp" hidden>
         <h3>Tentang aplikasi</h3>
-        <p>Editor Motion Graphics membantu membuat video animasi dari foto, video cerita Story Motion, template, kode HTML, dan aset microstock langsung dari browser. Versi aplikasi: 1.3.0.</p>
+        <p>Editor Motion Graphics membantu membuat video animasi dari foto, video cerita Story Motion, template, kode HTML, dan aset microstock langsung dari browser. Versi aplikasi: 1.4.0.</p>
         <h3>Privasi</h3>
         <p>Foto, logo, musik, naskah cerita, audio narasi, kode, dan file desain diproses lokal di perangkat ini. Aplikasi tidak mengunggah file tersebut ke server. Riwayat proyek disimpan di penyimpanan browser perangkat ini dan dapat dihapus dari menu Proyek.</p>
         <h3>Batas kemampuan</h3>
@@ -1320,7 +1427,7 @@
         <h3>Skill pintar tiap tool</h3>
         <p>Setiap tool punya skill lokal yang bisa diterapkan sekali ketuk: Foto Motion menganalisis suasana, warna, area terang/gelap, dan kualitas foto lalu menyarankan format/skala/durasi; Story Motion memeriksa struktur hook–konflik–twist–penutup, durasi narasi, latar/efek, dan caption; Template Editor mengatur gaya dari tujuanmu; Paste Kode HTML memeriksa renderAtTime, referensi eksternal, dan keamanan kode; Microstock menyarankan tema aman dan metadata relevan; Konverter mendeteksi vektor/raster, teks belum outline, dan filter/mask; Generator Kode HTML punya mode Ringkas/Lengkap; Musik/Teks/Logo menyesuaikan suasana dan kontras; Ekspor punya preset TikTok/Reels/Shorts, YouTube, microstock, dan hemat HP. Semua berjalan di perangkat tanpa API berbayar, dan saran selalu bisa kamu ubah lagi.</p>
         <h3>Pertanyaan umum</h3>
-        <details><summary>Bagaimana cara membuat video cerita Story Motion?</summary><p>Ketuk mode Story Motion di layar utama, tulis judul dan naskah, ketuk Bagi Jadi Adegan, lalu edit teks, kata kunci, durasi, latar/foto, dan efek tiap adegan. Subtitle dibuat otomatis dari narasi. Pratinjau memakai tombol Putar Cerita; ekspor memakai tombol Buat &amp; Unduh Video di bawah pratinjau.</p></details>
+        <details><summary>Bagaimana cara membuat video cerita Story Motion?</summary><p>Ketuk mode Story Motion, tempel naskah cerita (dari AI lain juga bisa) ke satu kolom yang tersedia, lalu tekan Generate Video Cerita. Judul, adegan, durasi, kata kunci, latar, efek, subtitle, musik, dan caption dibuat otomatis. Setelah itu tonton pratinjaunya dan ketuk Unduh Video, Unduh Subtitle .srt, atau Salin Caption. Pengaturan per adegan tetap ada di panel Edit Adegan (Opsional) bila ingin diubah.</p></details>
         <details><summary>Apakah suara narasi ikut terekspor?</summary><p>Suara perangkat (text-to-speech) hanya untuk pratinjau dan di kebanyakan browser tidak bisa direkam ke file video. Unggah audio narasi rekamanmu agar ikut terekspor bersama musik latar, atau timpa audio narasi ke hasil ekspor di editor video lain. Subtitle .srt juga bisa diunduh terpisah.</p></details>
         <details><summary>Mengapa hasil saya WebM, bukan MP4?</summary><p>Format bergantung pada dukungan browser. Aplikasi memilih MP4 bila tersedia; bila tidak, WebM dipakai agar ekspor tetap berhasil. Coba Chrome atau Edge terbaru untuk peluang MP4 lebih besar.</p></details>
         <details><summary>Mengapa ekspor 4K atau 60 fps lama?</summary><p>Jumlah piksel dan frame sangat besar. Untuk HP, mulai dari 1080p dan 30 fps. Kualitas Rendah juga dapat mempercepat dan memperkecil file.</p></details>
@@ -1428,7 +1535,10 @@ var S = {
     title: "", script: "", scenes: [],
     transition: "fade", subtitles: true, subtitleSize: 100,
     keywords: true, voiceURI: "", rate: 1,
-    musicVolume: 35, narrationVolume: 100, narrationName: ""
+    musicVolume: 35, narrationVolume: 100, narrationName: "",
+    style: "auto", detectedStyle: "", narrationMode: "device",
+    musicMode: "auto", generated: false, captionOverride: "",
+    outputEdited: false
   }
 };
 if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -3557,6 +3667,10 @@ function setMode(mode, detail){
   $("btnBackPhoto").hidden = mode === "photo";
   document.body.classList.toggle("story-mode", mode === "story");
   if ($("storyPanel")) $("storyPanel").hidden = mode !== "story";
+  if ($("btnExport")) {
+    $("btnExport").textContent = mode === "story"
+      ? "Unduh Video Cerita" : "Buat & Unduh Video";
+  }
   document.querySelectorAll("[data-app-mode]").forEach(function(btn){
     var active = btn.getAttribute("data-app-mode") === mode ||
       (btn.getAttribute("data-app-mode") === "photo" && mode !== "story");
@@ -5473,14 +5587,31 @@ function storyInferKeyword(text){
   if (quoted) return quoted[1].trim().toUpperCase();
   var words = String(text || "").replace(/[^A-Za-zÀ-ÿ0-9\s-]/g, " ")
     .split(/\s+/).filter(Boolean);
+  var dramatic = ("rahasia ternyata hilang terkunci kosong ketukan badai " +
+    "cahaya terakhir selamat cinta mati hidup pintu suara bayangan janji " +
+    "pulang berani takut gelap terang jatuh bangkit menang kalah pergi " +
+    "datang kembali membuka menutup menemukan kehilangan menunggu").split(" ");
+  function wordScore(word, idx){
+    var lower = word.toLowerCase();
+    if (STORY_STOPWORDS.indexOf(lower) >= 0 || word.length < 3) return -99;
+    var score = word.length;
+    if (/^[A-ZÀ-Þ]/.test(word) && idx > 0) score += 5;
+    if (/\d/.test(word)) score += 5;
+    if (dramatic.indexOf(lower) >= 0) score += 7;
+    return score;
+  }
   var best = "", bestScore = -1;
   words.forEach(function(word, idx){
-    var lower = word.toLowerCase();
-    if (STORY_STOPWORDS.indexOf(lower) >= 0) return;
-    var score = word.length;
-    if (/^[A-ZÀ-Þ]/.test(word) && idx > 0) score += 6;
-    if (/\d/.test(word)) score += 5;
+    var score = wordScore(word, idx);
     if (score > bestScore) { bestScore = score; best = word; }
+    if (idx + 1 < words.length) {
+      var pairScore = score + wordScore(words[idx + 1], idx + 1);
+      var pair = word + " " + words[idx + 1];
+      if (pairScore > bestScore + 4 && pair.length <= 24) {
+        bestScore = pairScore - 4;
+        best = pair;
+      }
+    }
   });
   return (best || "CERITA").toUpperCase();
 }
@@ -5559,6 +5690,708 @@ function splitStoryScript(script){
   });
   return merged.slice(0, 40).map(makeStoryScene);
 }
+
+/* ---------- Parser satu kolom Story Motion ----------
+   Menerima naskah bebas, per paragraf, format Adegan/Narasi/Kata kunci/
+   Latar/Efek, tabel markdown, subtitle .srt, dan JSON dari AI lain.
+   Hasilnya selalu adegan siap render; pengguna tidak perlu mengisi
+   tahapan apa pun selain menempel naskah dan menekan Generate. */
+var STORY_STYLE_LABELS = {
+  auto:"Otomatis", horor:"Horor", sinematik:"Sinematik",
+  fantasi:"Fantasi", lucu:"Lucu", romantis:"Romantis"
+};
+var storyGenerating = false;
+function storyCleanText(text){
+  return String(text || "")
+    .replace(/\*\*/g, "")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/__([^_]+)__/g, "$1")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\s+/g, " ").trim()
+    .replace(/^["“”']+|["“”']+$/g, "").trim();
+}
+function storyParseDurationValue(value){
+  var v = String(value || "").trim().toLowerCase();
+  var clock = v.match(/(\d+):(\d{1,2})(?:[.,](\d+))?/);
+  if (clock) {
+    return clamp(parseInt(clock[1], 10) * 60 + parseInt(clock[2], 10) +
+      (clock[3] ? parseFloat("0." + clock[3]) : 0), 2, 20);
+  }
+  var num = v.match(/(\d+(?:[.,]\d+)?)/);
+  if (!num) return 0;
+  var n = parseFloat(num[1].replace(",", "."));
+  if (/menit/.test(v)) n *= 60;
+  return n > 0 ? clamp(n, 2, 20) : 0;
+}
+function storyBgFromText(text){
+  var t = " " + String(text || "").toLowerCase() + " ";
+  function has(){
+    for (var i = 0; i < arguments.length; i++) {
+      if (t.indexOf(arguments[i]) >= 0) return true;
+    }
+    return false;
+  }
+  if (has("foto saya","foto pengguna","foto adegan")) return "photo";
+  if (has("horor","hantu","kuburan","makam","pohon mati","rumah kosong",
+      "kamar kosong","lorong gelap","kabut tebal")) return "horor";
+  if (has("laut","pantai","kapal","perahu","ombak","mercusuar","dermaga",
+      "nelayan","samudra","pulau","karang")) return "laut";
+  if (has("senja","matahari terbenam","sunset","jingga","sore hari",
+      "golden hour")) return "senja";
+  if (has("kota","gedung","jalan raya","lampu kota","kantor","kereta",
+      "stasiun","pasar","kafe","cafe","sekolah","kampus")) return "kota";
+  if (has("peri","ajaib","kerajaan","istana","naga","sihir","fantasi",
+      "aurora","putri","pangeran","hutan ajaib")) return "fantasi";
+  if (has("hutan","gunung","pohon","desa","sawah","sungai","danau",
+      "taman","bunga","alam","ladang","kebun")) return "alam";
+  if (has("malam","bulan","bintang","tengah malam","tidur","mimpi",
+      "langit gelap")) return "malam";
+  return "";
+}
+function storyDetectStyle(text){
+  var t = " " + String(text || "").toLowerCase() + " ";
+  function score(words){
+    var n = 0;
+    words.forEach(function(w){ if (t.indexOf(w) >= 0) n++; });
+    return n;
+  }
+  var scores = {
+    horor: score(["hantu","horor","seram","menakutkan","kuburan","makam",
+      "ketukan","kamar kosong","bayangan hitam","suara langkah","jumpscare",
+      "arwah","setan","kuntilanak","pocong","merinding"]),
+    lucu: score(["lucu","kocak","ngakak","ketawa","tertawa","jenaka",
+      "konyol","gokil","humor","komedi","bikin ngakak"]),
+    romantis: score(["cinta","romantis","sayang","kekasih","pacar",
+      "menikah","lamaran","rindu","jatuh cinta","bunga mawar"]),
+    fantasi: score(["peri","ajaib","kerajaan","istana","naga","sihir",
+      "fantasi","putri","pangeran","portal","dunia lain","kekuatan ajaib"])
+  };
+  var best = "sinematik", bestScore = 1;
+  Object.keys(scores).forEach(function(key){
+    if (scores[key] > bestScore) { best = key; bestScore = scores[key]; }
+  });
+  return best;
+}
+function storyStyleDefaults(style, idx, text){
+  var inferred = storyInferBg(text);
+  if (style === "horor") {
+    return { bg: idx % 3 === 2 ? "malam" : "horor",
+      effect:"horor, kabut berlapis, petir sesekali, vignette berdenyut, guncangan kamera halus, zoom pelan" };
+  }
+  if (style === "fantasi") {
+    return { bg: ["fantasi","malam","alam"][idx % 3],
+      effect:"fantasi magis, kunang-kunang beterbangan, kilau sparkle, aurora bergelombang, fairy lights hangat berkelip, zoom pelan" };
+  }
+  if (style === "lucu") {
+    return { bg: ["senja","kota","alam"][idx % 3],
+      effect:"ceria, konfeti berjatuhan, bokeh warna-warni, cahaya lembut, zoom pelan" };
+  }
+  if (style === "romantis") {
+    return { bg: idx % 3 === 2 ? "malam" : "senja",
+      effect:"romantis senja, kelopak bunga beterbangan, fairy lights hangat berkelip, bokeh lembut, warna hangat, zoom pelan" };
+  }
+  return { bg: inferred,
+    effect:"sinematik, parallax kedalaman, " +
+      storyDefaultEffect(inferred) };
+}
+function storyMusicForStyle(style, text){
+  var t = String(text || "").toLowerCase();
+  if (style === "horor") return "cinematic";
+  if (style === "lucu") return "cheerful";
+  if (style === "romantis" || style === "fantasi") return "calm";
+  if (/badai|tegang|dramatis|bahaya|perang|kehilangan/.test(t)) {
+    return "cinematic";
+  }
+  if (/ceria|ulang tahun|perayaan|gembira|pesta/.test(t)) return "cheerful";
+  return "calm";
+}
+function storyFinalizeScenes(rawScenes, style){
+  var scenes = [];
+  (rawScenes || []).forEach(function(raw, idx){
+    var text = storyCleanText(raw.text);
+    if (!text) return;
+    var defaults = storyStyleDefaults(style, idx, text);
+    var explicitBg = raw.bg && STORY_BGS.some(function(cfg){
+      return cfg[0] === raw.bg;
+    }) ? raw.bg : storyBgFromText(raw.bgText || "");
+    var bg = explicitBg || defaults.bg;
+    if (bg === "photo" && !raw.photoDataUrl && !S.photo) bg = defaults.bg;
+    var effect = storyCleanText(raw.effectText || raw.effect || "");
+    if (raw.cameraText) {
+      effect = (effect ? effect + ", " : "") +
+        storyCleanText(raw.cameraText);
+    }
+    if (effect && !/zoom|geser|parallax|orbit|dolly/i.test(effect)) {
+      effect += ", zoom pelan, parallax kedalaman";
+    }
+    var duration = Number(raw.duration) > 0
+      ? clamp(Number(raw.duration), 2, 20)
+      : storyEstimateDuration(text);
+    if (idx === 0 && rawScenes.length > 1 && !(Number(raw.duration) > 0)) {
+      duration = Math.max(duration, 4);
+    }
+    scenes.push({
+      id: storyId(), text: text,
+      keyword: storyCleanText(raw.keyword || "").toUpperCase().slice(0, 42) ||
+        storyInferKeyword(text),
+      duration: Math.round(duration * 2) / 2,
+      bg: bg, effect: effect || (style === "sinematik"
+        ? "sinematik, parallax kedalaman, " + storyDefaultEffect(bg)
+        : defaults.effect),
+      photoDataUrl: raw.photoDataUrl || "",
+      photoName: raw.photoName || ""
+    });
+  });
+  /* Gabungkan adegan berurutan bila lebih dari 40, tanpa membuang akhir
+     cerita (twist dan penutup tetap ikut). */
+  while (scenes.length > 40) {
+    var merged = [];
+    for (var i = 0; i < scenes.length; i += 2) {
+      if (i + 1 >= scenes.length) { merged.push(scenes[i]); break; }
+      var a = scenes[i], b = scenes[i + 1];
+      merged.push({
+        id: a.id, text: a.text + " " + b.text, keyword: a.keyword,
+        duration: clamp(a.duration + b.duration, 2, 20),
+        bg: a.bg, effect: a.effect,
+        photoDataUrl: a.photoDataUrl, photoName: a.photoName
+      });
+    }
+    scenes = merged;
+  }
+  return scenes;
+}
+function storyFieldForLabel(label){
+  var l = String(label || "").toLowerCase().replace(/\s+/g, " ").trim();
+  var map = {
+    "narasi":"text","naskah":"text","teks narasi":"text","voice over":"text",
+    "voiceover":"text","vo":"text","dialog":"text","subtitle":"text",
+    "teks":"text","isi":"text","isi narasi":"text","narator":"text",
+    "teks subtitle":"text","subtitle adegan":"text",
+    "kata kunci":"keyword","keyword":"keyword","kata besar":"keyword",
+    "teks besar":"keyword","penekanan":"keyword","judul adegan":"keyword","kata kunci besar":"keyword",
+    "latar":"bg","background":"bg","visual":"bg","deskripsi gambar":"bg",
+    "deskripsi visual":"bg","gambar":"bg","setting":"bg","lokasi":"bg",
+    "prompt gambar":"bg","image prompt":"bg","suasana visual":"bg",
+    "latar visual":"bg","latar belakang":"bg",
+    "efek":"effect","efek motion":"effect","animasi":"effect",
+    "motion":"effect","prompt animasi":"effect","gerakan":"effect",
+    "efek visual":"effect","efek animasi":"effect",
+    "gerakan kamera":"camera","kamera":"camera","camera":"camera",
+    "durasi":"duration","duration":"duration","waktu":"duration",
+    "durasi adegan":"duration",
+    "transisi":"transition","transition":"transition",
+    "musik":"music","musik latar":"music","efek suara":"music",
+    "suara":"music","audio":"music","sfx":"music",
+    "caption":"caption","caption siap posting":"caption",
+    "keterangan":"caption","deskripsi posting":"caption",
+    "hashtag":"hashtags","tagar":"hashtags","hashtags":"hashtags",
+    "judul":"title","judul video":"title","judul cerita":"title",
+    "title":"title","hook":"hook","pembuka":"hook",
+    "pinned comment":"ignore","komentar tersemat":"ignore",
+    "cover":"ignore","thumbnail":"ignore","catatan":"ignore",
+    "format":"ignore","rasio":"ignore","target penonton":"ignore",
+    "penonton":"ignore","gaya visual":"ignore","gaya":"ignore",
+    "tema":"ignore","tokoh":"ignore","tokoh utama":"ignore",
+    "pesan":"ignore","pesan cerita":"ignore","durasi total":"ignore",
+    "total durasi":"ignore","platform":"ignore","bahasa":"ignore",
+    "prompt":"ignore","negative prompt":"ignore"
+  };
+  return map[l] || "";
+}
+var STORY_LABEL_RE = /(Narasi|Teks narasi|Voice ?over|Subtitle|Kata kunci|Deskripsi gambar|Deskripsi visual|Prompt gambar|Prompt animasi|Gerakan kamera|Efek motion|Latar|Visual|Efek|Animasi|Kamera|Durasi|Transisi|Musik latar|Musik|Keyword|Background|Dialog|Gambar|Setting|Lokasi)\s*:\s*/gi;
+function storySplitInline(text){
+  var matches = [], m;
+  STORY_LABEL_RE.lastIndex = 0;
+  while ((m = STORY_LABEL_RE.exec(text)) !== null) {
+    matches.push({ label:m[1], start:m.index,
+      valueStart:m.index + m[0].length });
+    if (m.index === STORY_LABEL_RE.lastIndex) STORY_LABEL_RE.lastIndex++;
+  }
+  if (!matches.length) return null;
+  var segments = [];
+  var head = text.slice(0, matches[0].start).trim()
+    .replace(/[.;\s]+$/, "");
+  if (head) segments.push({ field:"text", value:head });
+  matches.forEach(function(match, i){
+    var end = i + 1 < matches.length ? matches[i + 1].start : text.length;
+    segments.push({ field:storyFieldForLabel(match.label),
+      value:text.slice(match.valueStart, end).trim()
+        .replace(/[;\s]+$/, "") });
+  });
+  return segments;
+}
+function parseStoryInput(rawInput, styleChoice){
+  var raw = String(rawInput || "").replace(/\r\n?/g, "\n").trim();
+  var result = { title:"", scenes:[], caption:"", style:"sinematik",
+    transition:"fade", musicTrack:"calm", format:"bebas" };
+  if (!raw) return result;
+  raw = raw.replace(/^```[a-z0-9]*\s*\n/i, "").replace(/\n```\s*$/, "").trim();
+
+  function finish(rawScenes, fullText){
+    var style = styleChoice && styleChoice !== "auto"
+      ? styleChoice : storyDetectStyle((result.title || "") + " " + fullText);
+    result.style = style;
+    result.scenes = storyFinalizeScenes(rawScenes, style);
+    result.musicTrack = storyMusicForStyle(style, fullText);
+    if (!result.transitionExplicit) {
+      result.transition = style === "lucu" ? "zoom" : "fade";
+    }
+    delete result.transitionExplicit;
+    return result;
+  }
+
+  /* JSON dari AI lain */
+  if (/^[\[{]/.test(raw)) {
+    try {
+      var data = JSON.parse(raw);
+      var list = Array.isArray(data) ? data
+        : (data.scenes || data.adegan || data.scene || []);
+      result.title = storyCleanText(data.title || data.judul || "");
+      result.caption = storyCleanText(data.caption || "");
+      var jsonScenes = (Array.isArray(list) ? list : []).map(function(item){
+        if (typeof item === "string") return { text:item };
+        item = item || {};
+        return {
+          text: item.text || item.narasi || item.subtitle || item.naskah || "",
+          keyword: item.keyword || item.kataKunci || item.kata_kunci || "",
+          bg: item.bg || "", bgText: item.latar || item.background ||
+            item.visual || "",
+          effectText: item.effect || item.efek || item.animasi || "",
+          cameraText: item.camera || item.kamera || "",
+          duration: storyParseDurationValue(item.duration || item.durasi || "")
+        };
+      }).filter(function(sc){ return storyCleanText(sc.text); });
+      if (jsonScenes.length) {
+        result.format = "json";
+        return finish(jsonScenes,
+          jsonScenes.map(function(sc){ return sc.text; }).join(" "));
+      }
+    } catch (err) { /* bukan JSON valid: lanjut parser teks */ }
+  }
+
+  /* Subtitle .srt */
+  if (/-->\s*\d{1,2}:\d{2}/.test(raw)) {
+    var cues = raw.split(/\n\s*\n/).map(function(block){
+      var timing = block.match(/(\d{1,2}):(\d{2}):(\d{2})[,.](\d+)\s*-->\s*(\d{1,2}):(\d{2}):(\d{2})[,.](\d+)/);
+      var text = block.split("\n").filter(function(line){
+        return line.trim() && !/^\d+$/.test(line.trim()) &&
+          line.indexOf("-->") < 0;
+      }).join(" ");
+      var dur = 0;
+      if (timing) {
+        var startSec = (+timing[1]) * 3600 + (+timing[2]) * 60 +
+          (+timing[3]) + (+timing[4]) / 1000;
+        var endSec = (+timing[5]) * 3600 + (+timing[6]) * 60 +
+          (+timing[7]) + (+timing[8]) / 1000;
+        dur = endSec - startSec;
+      }
+      return { text:text, duration:dur >= 2 ? clamp(dur, 2, 20) : 0 };
+    }).filter(function(cue){ return cue.text.trim(); });
+    if (cues.length) {
+      result.format = "srt";
+      var cueScenes = cues.length <= 40 ? cues
+        : splitStoryScript(cues.map(function(c){ return c.text; }).join("\n\n"))
+          .map(function(sc){ return { text:sc.text }; });
+      return finish(cueScenes,
+        cues.map(function(c){ return c.text; }).join(" "));
+    }
+  }
+
+  var lines = raw.split("\n");
+  /* Tabel markdown: | Adegan | Durasi | Narasi | Kata kunci | ... | */
+  var tableScenes = [], tableHeader = null;
+  var nonTableLines = [];
+  lines.forEach(function(line){
+    var trimmed = line.trim();
+    if (trimmed.charAt(0) !== "|" || trimmed.indexOf("|", 1) < 0) {
+      nonTableLines.push(line);
+      return;
+    }
+    var cells = trimmed.replace(/^\||\|$/g, "").split("|")
+      .map(function(c){ return storyCleanText(c); });
+    if (cells.every(function(c){ return /^:?-{2,}:?$/.test(c); })) return;
+    var fields = cells.map(function(c){ return storyFieldForLabel(c); });
+    if (fields.indexOf("text") >= 0 && !tableHeader) {
+      tableHeader = fields;
+      return;
+    }
+    if (tableHeader) {
+      var row = {};
+      tableHeader.forEach(function(field, i){
+        if (!field || !cells[i]) return;
+        if (field === "duration") {
+          row.duration = storyParseDurationValue(cells[i]);
+        } else if (field === "bg") row.bgText = cells[i];
+        else if (field === "effect") row.effectText = cells[i];
+        else if (field === "camera") row.cameraText = cells[i];
+        else if (field === "text" || field === "keyword") row[field] = cells[i];
+      });
+      if (row.text) tableScenes.push(row);
+    }
+  });
+  if (tableScenes.length) lines = nonTableLines;
+
+  var structured = [], current = null, currentField = "";
+  var freeLines = [], captionParts = [], captionMode = false;
+  var ignoreMode = false, transitions = [];
+  function newScene(fromHeader){
+    current = { text:"", keyword:"", bgText:"", effectText:"",
+      cameraText:"", duration:0, fromHeader:!!fromHeader };
+    structured.push(current);
+    currentField = "";
+    captionMode = false;
+    ignoreMode = false;
+    return current;
+  }
+  function applyField(field, value){
+    value = String(value || "").trim();
+    if (!field || field === "ignore") return;
+    if (field === "title") {
+      if (!result.title) result.title = storyCleanText(value).slice(0, 90);
+      return;
+    }
+    if (field === "caption") {
+      captionMode = true;
+      if (value) captionParts.push(value);
+      return;
+    }
+    if (field === "hashtags") {
+      if (value) captionParts.push(value);
+      return;
+    }
+    if (field === "music") return;
+    if (field === "transition") {
+      var tv = value.toLowerCase();
+      transitions.push(/zoom/.test(tv) ? "zoom"
+        : /tanpa|none|potong/.test(tv) ? "none" : "fade");
+      return;
+    }
+    if (field === "hook") {
+      if (!structured.length && !current) { freeLines.push(value); return; }
+      field = "text";
+    }
+    if (!current) {
+      if (field === "text") newScene(false);
+      else return;
+    }
+    if (field === "text" && current.text && !current.fromHeader &&
+        currentField !== "text") {
+      newScene(false);
+    }
+    currentField = field;
+    if (!value) return;
+    if (field === "duration") {
+      current.duration = storyParseDurationValue(value);
+    } else if (field === "bg") {
+      current.bgText = (current.bgText ? current.bgText + " " : "") + value;
+    } else if (field === "effect") {
+      current.effectText = (current.effectText
+        ? current.effectText + ", " : "") + value;
+    } else if (field === "camera") {
+      current.cameraText = (current.cameraText
+        ? current.cameraText + ", " : "") + value;
+    } else if (field === "keyword") {
+      if (!current.keyword) current.keyword = value;
+    } else if (field === "text") {
+      current.text = (current.text ? current.text + " " : "") + value;
+    }
+  }
+  function applySegments(segments){
+    segments.forEach(function(seg){ applyField(seg.field, seg.value); });
+  }
+
+  lines.forEach(function(rawLine){
+    var line = rawLine.trim();
+    if (!line) {
+      if (captionMode) captionParts.push("");
+      else if (!current) freeLines.push("");
+      return;
+    }
+    var noMd = line.replace(/^#{1,6}\s+/, "")
+      .replace(/^>\s+/, "").trim();
+    var heading = /^#{1,6}\s+/.test(line);
+    /* Judul markdown di baris awal */
+    if (heading && !result.title && !structured.length &&
+        !freeLines.some(function(x){ return x.trim(); }) &&
+        !/^(adegan|scene|caption|naskah|subtitle)/i.test(noMd)) {
+      result.title = storyCleanText(noMd).slice(0, 90);
+      return;
+    }
+    /* Baris timestamp: [00:00-00:05] narasi... */
+    var stamp = noMd.match(/^\[?(\d{1,2}):(\d{2})\s*[-–—]\s*(\d{1,2}):(\d{2})\]?\s*[:\-—–]?\s*(.*)$/);
+    if (stamp && stamp[5]) {
+      var stampScene = newScene(true);
+      var stampDur = ((+stamp[3]) * 60 + (+stamp[4])) -
+        ((+stamp[1]) * 60 + (+stamp[2]));
+      if (stampDur > 0) stampScene.duration = clamp(stampDur, 2, 20);
+      var stampInline = storySplitInline(stamp[5]);
+      if (stampInline && stampInline.length > 1) applySegments(stampInline);
+      else applyField("text", stamp[5]);
+      return;
+    }
+    /* Kepala adegan: Adegan 1: ... / Scene 2 - ... / **Adegan 3** */
+    var head = noMd.match(/^\*{0,2}(?:adegan|scene|babak|shot)\s*(?:ke[-\s]?)?(\d+)?\*{0,2}\s*(?:\(([^)]*)\)|\[([^\]]*)\])?\s*([:\-—–.])?\s*(.*)$/i);
+    if (head && (head[1] || head[4])) {
+      var scene = newScene(true);
+      var durText = head[2] || head[3] || "";
+      if (durText) scene.duration = storyParseDurationValue(durText);
+      var rest = storyCleanText(head[5] || "");
+      var restDur = rest.match(/^(\d+(?:[.,]\d+)?)\s*(?:detik|s)\b\s*[-—–:]\s*(.*)$/i);
+      if (restDur) {
+        scene.duration = storyParseDurationValue(restDur[1]);
+        rest = restDur[2];
+      }
+      if (rest) {
+        var inline = storySplitInline(rest);
+        if (inline && inline.length > 1) applySegments(inline);
+        else if (storyWords(rest).length > 4 || /[.!?…]$/.test(rest)) {
+          applyField("text", rest);
+        } else if (!scene.keyword) scene.keyword = rest;
+      }
+      return;
+    }
+    /* Bagian caption / abaikan */
+    if (/^caption(\s+siap posting)?\s*:?\s*$/i.test(noMd) ||
+        /^caption\s*:/i.test(noMd)) {
+      captionMode = true; ignoreMode = false; current = current;
+      var capRest = noMd.replace(/^caption(\s+siap posting)?\s*:?\s*/i, "");
+      if (capRest) captionParts.push(capRest);
+      return;
+    }
+    if (/^(pinned comment|komentar tersemat|cover|thumbnail)\b/i.test(noMd)) {
+      ignoreMode = true; captionMode = false;
+      return;
+    }
+    if (/^(naskah( lengkap| narasi| cerita)?|pembagian adegan|daftar adegan|subtitle per adegan|hasil(nya)?|output)\s*:?\s*$/i.test(noMd)) {
+      ignoreMode = false; captionMode = false;
+      return;
+    }
+    if (!structured.length && !freeLines.some(function(x){ return x.trim(); }) &&
+        /^(berikut|ini dia|tentu|baik|siap|oke)[^.!?]{0,90}:\s*$/i.test(noMd)) {
+      return;
+    }
+    /* Baris label: Narasi: ... / **Kata kunci:** ... / - Latar: ... */
+    var labelMatch = noMd.match(/^(?:[-*•]\s*)?\*{0,2}([A-Za-z][A-Za-z /-]{1,28}?)\*{0,2}\s*(?::|—)\s*(.*)$/);
+    if (labelMatch) {
+      var field = storyFieldForLabel(labelMatch[1]);
+      if (field) {
+        captionMode = field === "caption";
+        ignoreMode = field === "ignore";
+        var value = labelMatch[2] || "";
+        var segs = field === "text" || field === "bg" || field === "effect"
+          ? storySplitInline(value) : null;
+        if (segs && segs.length > 1) {
+          /* Segmen pertama adalah isi label ini sendiri */
+          segs[0].field = field;
+          applySegments(segs);
+        } else {
+          applyField(field, value);
+        }
+        return;
+      }
+    }
+    if (captionMode) { captionParts.push(noMd); return; }
+    if (ignoreMode) return;
+    if (current) {
+      var plainInline = storySplitInline(noMd);
+      if (plainInline && plainInline.length > 1) {
+        applySegments(plainInline);
+      } else if (currentField && currentField !== "text" &&
+          currentField !== "keyword") {
+        applyField(currentField, noMd);
+      } else {
+        applyField("text", noMd);
+      }
+      return;
+    }
+    freeLines.push(noMd);
+  });
+
+  if (transitions.length) {
+    var counts = {};
+    transitions.forEach(function(t){ counts[t] = (counts[t] || 0) + 1; });
+    result.transition = Object.keys(counts).sort(function(a, b){
+      return counts[b] - counts[a];
+    })[0];
+    result.transitionExplicit = true;
+  }
+  result.caption = captionParts.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+
+  var rawScenes = tableScenes.length ? tableScenes
+    : structured.filter(function(sc){ return storyCleanText(sc.text); });
+  if (tableScenes.length) result.format = "tabel";
+  else if (rawScenes.length) result.format = "adegan";
+
+  /* Judul dari baris pertama naskah bebas */
+  var firstIdx = -1;
+  for (var fi = 0; fi < freeLines.length; fi++) {
+    if (freeLines[fi].trim()) { firstIdx = fi; break; }
+  }
+  if (!result.title && firstIdx >= 0) {
+    var firstLine = storyCleanText(freeLines[firstIdx]);
+    var restFree = freeLines.slice(firstIdx + 1);
+    var hasRest = restFree.some(function(x){ return x.trim(); }) ||
+      rawScenes.length > 0;
+    var blankAfter = firstIdx + 1 < freeLines.length &&
+      !freeLines[firstIdx + 1].trim();
+    if (hasRest && firstLine.length <= 90 &&
+        storyWords(firstLine).length <= 12 &&
+        !/[.!?…]$/.test(firstLine) &&
+        (blankAfter || rawScenes.length > 0 ||
+         restFree.join(" ").length > firstLine.length + 30)) {
+      result.title = firstLine;
+      freeLines[firstIdx] = "";
+    }
+  }
+
+  if (!rawScenes.length) {
+    var freeText = freeLines.join("\n").trim();
+    if (!freeText) return finish([], "");
+    var paragraphs = freeText.split(/\n\s*\n/)
+      .map(function(x){ return x.trim(); }).filter(Boolean);
+    var numbered = paragraphs.filter(function(par){
+      return /^\d+\s*[.)]\s+/.test(par);
+    });
+    if (paragraphs.length >= 2 && numbered.length >= paragraphs.length - 0 &&
+        numbered.length >= 2) {
+      result.format = "daftar";
+      rawScenes = paragraphs.map(function(par){
+        return { text: par.replace(/^\d+\s*[.)]\s+/, "")
+          .replace(/\s+/g, " ") };
+      });
+    } else {
+      rawScenes = splitStoryScript(freeText)
+        .map(function(sc){ return { text:sc.text }; });
+    }
+  } else {
+    /* Kepala adegan tanpa narasi: pinjam paragraf bebas berurutan */
+    var freeParas = freeLines.join("\n").split(/\n\s*\n/)
+      .map(function(x){ return storyCleanText(x); }).filter(Boolean);
+    var emptyScenes = structured.filter(function(sc){
+      return !storyCleanText(sc.text);
+    });
+    if (emptyScenes.length && freeParas.length) {
+      emptyScenes.forEach(function(sc, i){
+        if (freeParas[i]) sc.text = freeParas[i];
+      });
+      rawScenes = structured.filter(function(sc){
+        return storyCleanText(sc.text);
+      });
+    }
+  }
+  return finish(rawScenes,
+    rawScenes.map(function(sc){ return sc.text; }).join(" "));
+}
+function storyExampleScript(){
+  return STORY_EXAMPLE.title + "\n\n" +
+    STORY_EXAMPLE.scenes.map(function(cfg){ return cfg[0]; }).join("\n\n");
+}
+function storyNarrationNote(){
+  var mode = S.story.narrationMode || "device";
+  if (mode === "upload") {
+    return storyNarrationBuffer
+      ? "Audio narasi unggahan ikut terekspor bersama musik."
+      : "Mode Unggah Audio dipilih tetapi file narasi belum ada: unggah audio narasi agar ikut terekspor, atau ganti ke Suara Perangkat/Tanpa Narasi.";
+  }
+  if (mode === "none") {
+    return "Tanpa narasi: hasil video berisi subtitle" +
+      (musicSelected() ? " dan musik latar." : ".");
+  }
+  return "Suara perangkat hanya untuk pratinjau dan umumnya tidak ikut " +
+    "terekspor; file video berisi subtitle" +
+    (musicSelected() ? " + musik latar" : "") +
+    ". Pilih Unggah Audio bila narasi harus masuk file.";
+}
+async function generateStoryFromInput(opts){
+  opts = opts || {};
+  if (storyGenerating || S.exporting) return false;
+  var btn = $("btnStoryGenerate");
+  var raw = $("storyScript").value;
+  if (!raw.trim()) {
+    $("storyScript").value = storyExampleScript();
+    S.story.script = $("storyScript").value;
+    setStoryStatus("Kolom naskah masih kosong. Contoh naskah siap generate " +
+      "sudah diisi untukmu — tekan Generate Video Cerita untuk mencobanya, " +
+      "atau hapus dan tempel naskahmu sendiri.", "err");
+    if (btn) btn.focus();
+    return false;
+  }
+  storyGenerating = true;
+  if (btn) { btn.disabled = true; btn.textContent = "Sedang Generate…"; }
+  try {
+    setStoryStatus("Membaca naskahmu…");
+    await sleep(60);
+    var parsed = parseStoryInput(raw, S.story.style || "auto");
+    if (!parsed.scenes.length) {
+      setStoryStatus("Naskah belum terbaca sebagai cerita. Tempel naskah " +
+        "bebas per paragraf, atau format Adegan 1 / Narasi / Kata kunci / " +
+        "Latar / Efek, lalu tekan Generate lagi.", "err");
+      $("storyScript").focus();
+      return false;
+    }
+    setStoryStatus("Membagi menjadi " + parsed.scenes.length +
+      " adegan dan mengatur latar, efek, subtitle, dan musik…");
+    await sleep(60);
+    if (!S.story.outputEdited) {
+      $("selFormat").value = "9:16";
+      $("selScale").value = "1080";
+      $("selFps").value = "30";
+      S.quality = "balanced";
+      document.querySelectorAll(".quality-btn[data-quality]")
+        .forEach(function(qb){
+          var active = qb.getAttribute("data-quality") === "balanced";
+          qb.classList.toggle("active", active);
+          qb.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+      syncScaleButtons();
+      sizePreview();
+    }
+    S.story.title = parsed.title || "Cerita Motion";
+    S.story.scenes = parsed.scenes;
+    S.story.script = raw;
+    S.story.transition = parsed.transition || "fade";
+    S.story.subtitles = true;
+    S.story.keywords = true;
+    S.story.detectedStyle = parsed.style;
+    S.story.captionOverride = parsed.caption || "";
+    S.story.generated = true;
+    storyCaptionEdited = false;
+    storyImages = {};
+    if ((S.story.musicMode || "auto") === "auto") {
+      if (!(S.music === "upload" && S.musicBuffer)) {
+        setMusic(parsed.musicTrack, false);
+      }
+      S.story.musicVolume = 30;
+    } else if (S.story.musicMode === "none") {
+      setMusic("none", false);
+    } else {
+      setMusic(S.story.musicMode, false);
+      S.story.musicVolume = 30;
+    }
+    S.time = 0;
+    storyChanged(true);
+    var total = storyTotal();
+    setStoryStatus("Selesai: “" + S.story.title + "” menjadi " +
+      parsed.scenes.length + " adegan, total " + fmtClock(total) +
+      ", gaya " + (STORY_STYLE_LABELS[parsed.style] || parsed.style) +
+      (musicSelected()
+        ? ", musik " + (S.music === "upload" ? S.musicName
+            : MUSIC_TRACKS[S.music].name) : ", tanpa musik") +
+      ". Tonton pratinjaunya, lalu ketuk Unduh Video. " +
+      storyNarrationNote(), "ok");
+    if (typeof markProjectDirty === "function") markProjectDirty();
+    stage.scrollIntoView({ behavior:"smooth", block:"center" });
+    if (opts.play !== false) startStoryPreview();
+    return true;
+  } finally {
+    storyGenerating = false;
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = "Generate Video Cerita";
+    }
+  }
+}
+
 var STORY_EXAMPLE = {
   title: "Penjaga Mercusuar yang Mematikan Lampunya",
   scenes: [
@@ -5581,15 +6414,18 @@ function loadStoryExample(announce){
     sc.effect = storyDefaultEffect(cfg[2]);
     return sc;
   });
-  S.story.script = S.story.scenes.map(function(sc){ return sc.text; }).join("\n\n");
+  /* Contoh hanya untuk pratinjau awal; kolom tempel tetap kosong agar
+     pengguna langsung bisa menempel naskahnya sendiri. */
+  S.story.script = "";
+  S.story.generated = false;
+  S.story.captionOverride = "";
   storyCaptionEdited = false;
   S.time = 0;
   syncStoryUI(true);
   drawFrame();
   if (announce) {
-    setStoryStatus("Contoh cerita siap: " + S.story.scenes.length +
-      " adegan, total " + Math.round(storyTotal()) +
-      " detik. Ketuk Putar Cerita untuk pratinjau, atau edit adegannya.", "ok");
+    setStoryStatus("Contoh pratinjau siap. Tempel naskahmu lalu tekan " +
+      "Generate Video Cerita.", "ok");
   }
 }
 function setStoryStatus(msg, cls){
@@ -5614,6 +6450,11 @@ function ensureStoryImages(){
   });
 }
 function storyCaptionText(){
+  if (S.story.captionOverride) {
+    var override = S.story.captionOverride.trim();
+    return /#\w+/.test(override) ? override
+      : override + "\n\n#StoryMotion #CeritaPendek #GerakFoto #VideoCerita";
+  }
   var title = (S.story.title || "Cerita Motion").trim();
   var first = S.story.scenes && S.story.scenes[0]
     ? S.story.scenes[0].text : "";
@@ -5626,6 +6467,11 @@ function storyCaptionText(){
   if (bgs.horor) tags.push("#CeritaHoror");
   if (bgs.fantasi) tags.push("#Fantasi");
   if (bgs.senja) tags.push("#Senja");
+  if (S.story.detectedStyle === "lucu") tags.push("#CeritaLucu");
+  if (S.story.detectedStyle === "romantis") tags.push("#CeritaRomantis");
+  if (S.story.detectedStyle === "horor" && tags.indexOf("#CeritaHoror") < 0) {
+    tags.push("#CeritaHoror");
+  }
   return title + "\n\n" + hook +
     "\n\nTonton sampai akhir, ada pesan di adegan terakhir.\n\n" +
     tags.join(" ");
@@ -5638,6 +6484,17 @@ function syncStoryUI(renderScenes){
   if (document.activeElement !== $("storyScript")) {
     $("storyScript").value = S.story.script || "";
   }
+  if ($("storyStyle")) $("storyStyle").value = S.story.style || "auto";
+  if ($("storyNarrationMode")) {
+    $("storyNarrationMode").value = S.story.narrationMode || "device";
+  }
+  if ($("storyMusicMode")) {
+    $("storyMusicMode").value = S.story.musicMode || "auto";
+  }
+  if ($("storyScale")) $("storyScale").value = $("selScale").value;
+  if ($("storyFormat")) $("storyFormat").value = $("selFormat").value;
+  if ($("storyFps")) $("storyFps").value = $("selFps").value;
+  if ($("storyQuality")) $("storyQuality").value = S.quality || "balanced";
   $("storyTransition").value = S.story.transition || "fade";
   $("storySubtitles").checked = S.story.subtitles !== false;
   $("storyKeywords").checked = S.story.keywords !== false;
@@ -5654,11 +6511,25 @@ function syncStoryUI(renderScenes){
   $("storyNarrationVolumeOut").textContent =
     $("storyNarrationVolume").value + "%";
   var total = storyTotal();
-  $("storySummary").textContent = (S.story.scenes || []).length +
+  var sceneCount = (S.story.scenes || []).length;
+  var styleLabel = STORY_STYLE_LABELS[S.story.detectedStyle] ||
+    STORY_STYLE_LABELS[S.story.style] || "Otomatis";
+  $("storySummary").textContent = (S.story.title
+      ? "“" + S.story.title + "” • " : "") + sceneCount +
     " adegan • total " + fmtClock(total) + " (" + Math.round(total) +
-    " detik) • subtitle otomatis • " +
-    (storyNarrationBuffer ? "narasi unggahan siap terekspor"
-      : "narasi suara perangkat untuk pratinjau");
+    " detik) • gaya " + styleLabel + " • subtitle otomatis • " +
+    (musicSelected()
+      ? "musik " + (S.music === "upload" ? S.musicName
+          : MUSIC_TRACKS[S.music].name)
+      : "tanpa musik") + " • " +
+    $("selFormat").value + " " + $("selScale").value + "p " +
+    $("selFps").value + " fps";
+  if ($("storyResult")) {
+    $("storyResult").hidden = !(S.story.generated && sceneCount);
+  }
+  if ($("storyResultNote")) {
+    $("storyResultNote").textContent = storyNarrationNote();
+  }
   if ($("mainScrubber") && S.mode === "story") {
     $("mainScrubber").max = Math.round(total * 100);
   }
@@ -5737,7 +6608,7 @@ function renderStoryEditor(){
     box.appendChild(card);
   });
   if (!(S.story.scenes || []).length) {
-    box.innerHTML = '<p class="status">Belum ada adegan. Tulis naskah lalu ketuk Bagi Jadi Adegan, atau pakai contoh Penjaga Mercusuar.</p>';
+    box.innerHTML = '<p class="status">Belum ada adegan. Tempel naskah di kolom atas lalu tekan Generate Video Cerita.</p>';
   }
 }
 function findStoryScene(id){
@@ -5748,11 +6619,9 @@ function findStoryScene(id){
   return null;
 }
 function storyChanged(structural){
-  S.story.script = (S.story.scenes || [])
-    .map(function(sc){ return sc.text; }).join("\n\n");
-  if (document.activeElement !== $("storyScript")) {
-    $("storyScript").value = S.story.script;
-  }
+  /* Kolom naskah adalah sumber generate berikutnya; edit adegan tidak
+     menimpanya agar format tempelan pengguna tetap utuh. */
+  if ((S.story.scenes || []).length) S.story.generated = true;
   storyCaptionEdited = false;
   syncStoryUI(!!structural);
   drawFrame();
@@ -6457,7 +7326,7 @@ function stopStoryAudioPreview(){
   stopStoryMusicPreview();
   if (storyAudioEl && !storyAudioEl.paused) storyAudioEl.pause();
   var btn = $("btnStoryPlay");
-  if (btn) btn.textContent = "Putar Cerita";
+  if (btn) btn.textContent = "Putar Pratinjau";
 }
 function startStoryMusicPreview(){
   if (!musicSelected()) return;
@@ -6477,25 +7346,19 @@ function startStoryMusicPreview(){
       settings.duration * 1000 + 300);
   } catch (err) { stopStoryMusicPreview(); }
 }
-function playStoryPreview(){
+function startStoryPreview(){
   if (!(S.story.scenes || []).length) {
-    setStoryStatus("Buat adegan dulu: tulis naskah lalu ketuk Bagi Jadi Adegan, atau pakai contoh.", "err");
-    return;
+    setStoryStatus("Tempel naskah lalu tekan Generate Video Cerita dulu.", "err");
+    return false;
   }
-  var isPlayingAudio = storyTtsActive ||
-    (storyAudioEl && !storyAudioEl.paused) || !!storyMusicHandle;
-  if (S.playing && isPlayingAudio) {
-    S.playing = false;
-    refreshPlayBtn();
-    stopStoryAudioPreview();
-    return;
-  }
+  stopStoryAudioPreview();
   if (S.time >= storyTotal() - 0.05) S.time = 0;
   S.playing = true;
   refreshPlayBtn();
-  $("btnStoryPlay").textContent = "Jeda Cerita";
+  if ($("btnStoryPlay")) $("btnStoryPlay").textContent = "Jeda Pratinjau";
   startStoryMusicPreview();
-  if (storyNarrationBuffer && storyAudioEl) {
+  var mode = S.story.narrationMode || "device";
+  if (mode === "upload" && storyNarrationBuffer && storyAudioEl) {
     try {
       storyAudioEl.currentTime = Math.min(S.time,
         Math.max(0, (storyAudioEl.duration || S.time) - 0.05));
@@ -6504,15 +7367,42 @@ function playStoryPreview(){
       var played = storyAudioEl.play();
       if (played && played.catch) played.catch(function(){});
     } catch (err) {}
-    setStoryStatus("Memutar cerita dengan audio narasi unggahan dan musik latar.", "ok");
-  } else {
+  } else if (mode === "device") {
     var info = storySceneAt(S.time);
-    var started = speakStoryFrom(info ? info.index : 0);
-    setStoryStatus(started
-      ? "Memutar cerita dengan suara perangkat. Ingat: suara ini untuk pratinjau dan umumnya tidak ikut terekspor; unggah audio narasi agar ikut ke file video."
-      : "Memutar pratinjau visual cerita.", started ? "ok" : "");
+    speakStoryFrom(info ? info.index : 0);
   }
-  stage.scrollIntoView({ behavior:"smooth", block:"center" });
+  drawFrame();
+  return true;
+}
+function playStoryPreview(){
+  if (!(S.story.scenes || []).length) {
+    setStoryStatus("Tempel naskah lalu tekan Generate Video Cerita dulu.", "err");
+    return;
+  }
+  var isPlayingAudio = storyTtsActive ||
+    (storyAudioEl && !storyAudioEl.paused) || !!storyMusicHandle;
+  if (S.playing && (isPlayingAudio ||
+      (S.story.narrationMode || "device") === "none" || !musicSelected())) {
+    S.playing = false;
+    refreshPlayBtn();
+    stopStoryAudioPreview();
+    return;
+  }
+  if (startStoryPreview()) {
+    var mode = S.story.narrationMode || "device";
+    setStoryStatus(mode === "upload" && storyNarrationBuffer
+      ? "Memutar pratinjau dengan audio narasi unggahan dan musik latar."
+      : mode === "none"
+        ? "Memutar pratinjau tanpa narasi" +
+          (musicSelected() ? ", dengan musik latar." : ".")
+        : mode === "upload"
+          ? "Memutar pratinjau visual dan musik. Audio narasi belum " +
+            "diunggah, jadi belum ada suara narasi."
+          : "Memutar pratinjau dengan suara perangkat. Suara ini tidak " +
+            "ikut terekspor; pilih Unggah Audio agar narasi masuk file.",
+      "ok");
+    stage.scrollIntoView({ behavior:"smooth", block:"center" });
+  }
 }
 function storyPreviewTick(){
   if (S.mode !== "story") return;
@@ -6522,17 +7412,14 @@ function storyPreviewTick(){
         storyMusicHandle) {
       stopStoryAudioPreview();
     }
-    if (btn) btn.textContent = "Putar Cerita";
+    if (btn) btn.textContent = "Putar Pratinjau";
     return;
   }
   if (storyAudioEl && !storyAudioEl.paused &&
       isFinite(storyAudioEl.currentTime)) {
     S.time = Math.min(storyAudioEl.currentTime, storyTotal() - 0.001);
   }
-  if (btn && (storyTtsActive || storyMusicHandle ||
-      (storyAudioEl && !storyAudioEl.paused))) {
-    btn.textContent = "Jeda Cerita";
-  }
+  if (btn) btn.textContent = "Jeda Pratinjau";
 }
 
 /* ---------- Ekspor teks: SRT, caption, HTML ---------- */
@@ -6879,24 +7766,104 @@ safe("story motion", function(){
     S.story.script = this.value;
     if (typeof markProjectDirty === "function") markProjectDirty();
   });
-  on($("btnStorySplit"), "click", function(){
-    var scenes = splitStoryScript($("storyScript").value);
-    if (!scenes.length) {
-      setStoryStatus("Tulis naskah ceritanya dulu, lalu ketuk Bagi Jadi Adegan.", "err");
-      $("storyScript").focus();
-      return;
-    }
-    S.story.title = $("storyTitle").value.trim();
-    S.story.scenes = scenes;
-    S.time = 0;
-    storyChanged(true);
-    setStoryStatus("Naskah dibagi menjadi " + scenes.length +
-      " adegan, total " + fmtClock(storyTotal()) +
-      ". Latar, kata kunci, dan durasi dibuat otomatis dan bisa kamu edit per adegan.", "ok");
-    stage.scrollIntoView({ behavior:"smooth", block:"center" });
+  on($("btnStoryGenerate"), "click", function(){
+    generateStoryFromInput();
   });
   on($("btnStoryExample"), "click", function(){
-    loadStoryExample(true);
+    $("storyScript").value = storyExampleScript();
+    S.story.script = $("storyScript").value;
+    generateStoryFromInput();
+  });
+  on($("btnStoryClear"), "click", function(){
+    stopStoryAudioPreview();
+    $("storyScript").value = "";
+    S.story.script = "";
+    S.story.generated = false;
+    S.story.captionOverride = "";
+    syncStoryUI(false);
+    setStoryStatus("Kolom naskah dikosongkan. Tempel naskah baru lalu " +
+      "tekan Generate Video Cerita, atau pakai contoh siap generate.");
+    $("storyScript").focus();
+    if (typeof markProjectDirty === "function") markProjectDirty();
+  });
+  on($("storyStyle"), "change", function(){
+    S.story.style = this.value;
+    setStoryStatus(this.value === "auto"
+      ? "Gaya visual otomatis: aplikasi membaca suasana naskah saat Generate."
+      : "Gaya visual " + STORY_STYLE_LABELS[this.value] +
+        " dipilih. Tekan Generate untuk menerapkannya ke cerita.");
+    if (typeof markProjectDirty === "function") markProjectDirty();
+  });
+  on($("storyNarrationMode"), "change", function(){
+    S.story.narrationMode = this.value;
+    stopStoryAudioPreview();
+    syncStoryUI(false);
+    if (this.value === "upload" && !storyNarrationBuffer) {
+      setStoryStatus("Pilih file audio narasi rekamanmu. Audio itu akan " +
+        "ikut terekspor bersama musik dan subtitle.");
+      $("storyNarrationInput").click();
+    } else {
+      setStoryStatus(storyNarrationNote());
+    }
+    if (typeof markProjectDirty === "function") markProjectDirty();
+  });
+  on($("storyMusicMode"), "change", function(){
+    S.story.musicMode = this.value;
+    if (this.value === "none") {
+      setMusic("none", false);
+      setStoryStatus("Tanpa musik latar.");
+    } else if (this.value !== "auto") {
+      setMusic(this.value, false);
+      S.story.musicVolume = 30;
+      setStoryStatus("Musik " + MUSIC_TRACKS[this.value].name +
+        " dipilih sebagai latar narasi.");
+    } else {
+      setStoryStatus("Musik otomatis: dipilih dari suasana cerita saat Generate.");
+    }
+    syncStoryUI(false);
+    if (typeof markProjectDirty === "function") markProjectDirty();
+  });
+  on($("btnStoryDownload"), "click", function(){
+    if (!(S.story.scenes || []).length || !S.story.generated) {
+      setStoryStatus("Generate video ceritanya dulu, lalu unduh hasilnya.", "err");
+      return;
+    }
+    stopStoryAudioPreview();
+    exportVideo();
+  });
+  /* Ukuran hasil di Edit Adegan (Opsional), tersinkron dengan kontrol utama */
+  on($("storyScale"), "change", function(){
+    S.story.outputEdited = true;
+    setScale(this.value);
+    syncStoryUI(false);
+    if (typeof markProjectDirty === "function") markProjectDirty();
+  });
+  on($("storyFormat"), "change", function(){
+    S.story.outputEdited = true;
+    $("selFormat").value = this.value;
+    sizePreview();
+    refreshResultInfo();
+    drawFrame();
+    syncStoryUI(false);
+    if (typeof markProjectDirty === "function") markProjectDirty();
+  });
+  on($("storyFps"), "change", function(){
+    S.story.outputEdited = true;
+    $("selFps").value = this.value;
+    refreshResultInfo();
+    syncStoryUI(false);
+    if (typeof markProjectDirty === "function") markProjectDirty();
+  });
+  on($("storyQuality"), "change", function(){
+    S.story.outputEdited = true;
+    S.quality = this.value;
+    document.querySelectorAll(".quality-btn[data-quality]")
+      .forEach(function(qb){
+        var active = qb.getAttribute("data-quality") === S.quality;
+        qb.classList.toggle("active", active);
+        qb.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+    refreshResultInfo();
     if (typeof markProjectDirty === "function") markProjectDirty();
   });
   on($("btnStoryAdd"), "click", function(){
@@ -6980,6 +7947,7 @@ safe("story motion", function(){
       return actx.decodeAudioData(buf.slice(0)).then(function(decoded){
         storyNarrationBuffer = decoded;
         S.story.narrationName = file.name;
+        S.story.narrationMode = "upload";
         if (actx.close) actx.close().catch(function(){});
         if (storyNarrationUrl) URL.revokeObjectURL(storyNarrationUrl);
         storyNarrationUrl = URL.createObjectURL(file);
@@ -7011,6 +7979,7 @@ safe("story motion", function(){
     stopStoryAudioPreview();
     storyNarrationBuffer = null;
     S.story.narrationName = "";
+    if (S.story.narrationMode === "upload") S.story.narrationMode = "device";
     storyAudioEl = null;
     if (storyNarrationUrl) URL.revokeObjectURL(storyNarrationUrl);
     storyNarrationUrl = "";
@@ -7023,7 +7992,7 @@ safe("story motion", function(){
   on($("storyCaption"), "input", function(){ storyCaptionEdited = true; });
   on($("btnStorySrt"), "click", function(){
     if (!(S.story.scenes || []).length) {
-      setStoryStatus("Buat adegan dulu sebelum mengunduh subtitle.", "err");
+      setStoryStatus("Generate video ceritanya dulu sebelum mengunduh subtitle.", "err");
       return;
     }
     downloadTextFile(buildStorySrt(), storySlug() + ".srt",
@@ -7037,7 +8006,7 @@ safe("story motion", function(){
   });
   on($("btnStoryCopyHtml"), "click", function(){
     if (!(S.story.scenes || []).length) {
-      setStoryStatus("Buat adegan dulu sebelum membuat kode HTML Story.", "err");
+      setStoryStatus("Generate video ceritanya dulu sebelum membuat kode HTML Story.", "err");
       return;
     }
     copyText(buildStoryHtml(), $("storyStatus"),
@@ -7045,7 +8014,7 @@ safe("story motion", function(){
   });
   on($("btnStoryDownloadHtml"), "click", function(){
     if (!(S.story.scenes || []).length) {
-      setStoryStatus("Buat adegan dulu sebelum mengunduh HTML Story.", "err");
+      setStoryStatus("Generate video ceritanya dulu sebelum mengunduh HTML Story.", "err");
       return;
     }
     downloadTextFile(buildStoryHtml(), storySlug() + ".html",
@@ -7424,8 +8393,8 @@ function refreshStorySkill(){
   var a = skillStoryAnalysis();
   if (!a.scenes.length) {
     skillNote("storySkillNote",
-      "Tulis naskah lalu ketuk <b>Rapikan struktur &amp; durasi</b>, atau " +
-      "mulai dari <b>Kerangka hook–twist</b> bila belum ada ide.");
+      "Tempel naskah di kolom Story Motion lalu tekan <b>Generate</b>, " +
+      "atau mulai dari <b>Kerangka hook–twist</b> bila belum ada ide.");
     return;
   }
   var missing = [];
@@ -8027,20 +8996,23 @@ safe("skill pintar", function(){
         "<b>Rapikan struktur &amp; durasi</b>.");
       return;
     }
-    if (!$("storyTitle").value.trim()) {
-      $("storyTitle").value = "Rahasia yang Diremehkan";
-      S.story.title = $("storyTitle").value;
-    }
-    var skeleton = [
+    var skeletonTitle = $("storyTitle").value.trim() ||
+      "Rahasia yang Diremehkan";
+    var skeletonBody = [
       "Semua orang mengira dia biasa saja. Tidak ada yang tahu rahasia yang ia simpan setiap malam.",
       "Suatu hari masalah datang tiba-tiba, dan pilihan yang ia ambil bisa mengubah segalanya.",
       "Ia mencoba bertahan meski semua orang meragukannya, karena ia tahu apa yang sedang ia jaga.",
       "Ternyata hal yang selama ini dianggap kelemahannya justru menyelamatkan semua orang.",
       "Sejak hari itu tidak ada lagi yang memandang rendah dirinya. Kadang cahaya paling setia datang dari orang yang paling diremehkan."
     ].join("\n\n");
+    var skeleton = skeletonTitle + "\n\n" + skeletonBody;
     $("storyScript").value = skeleton;
     S.story.script = skeleton;
-    S.story.scenes = splitStoryScript(skeleton);
+    var parsedSkeleton = parseStoryInput(skeleton, S.story.style || "auto");
+    S.story.title = parsedSkeleton.title || skeletonTitle;
+    S.story.scenes = parsedSkeleton.scenes;
+    S.story.detectedStyle = parsedSkeleton.style;
+    S.story.generated = true;
     S.time = 0;
     storyChanged(true);
     skillSig.story = skillStorySig();
@@ -8052,17 +9024,29 @@ safe("skill pintar", function(){
       S.story.scenes.length + " adegan. Edit tiap adegan agar jadi ceritamu.", "ok");
   });
   on($("btnSkillStoryFix"), "click", function(){
-    if (!(S.story.scenes || []).length) {
-      var split = splitStoryScript($("storyScript").value);
-      if (!split.length) {
+    var pasted = $("storyScript").value;
+    if (pasted.trim() && (!S.story.generated || pasted !== S.story.script)) {
+      var parsedFix = parseStoryInput(pasted, S.story.style || "auto");
+      if (!parsedFix.scenes.length) {
         skillNote("storySkillNote",
-          "<span class=\"warn\">Tulis naskah dulu</span>, atau ketuk " +
-          "Kerangka hook–twist untuk mulai dari struktur siap edit.");
+          "<span class=\"warn\">Naskah belum terbaca.</span> Periksa " +
+          "kolom tempelnya, atau ketuk Kerangka hook–twist.");
         $("storyScript").focus();
         return;
       }
-      S.story.title = $("storyTitle").value.trim();
-      S.story.scenes = split;
+      S.story.title = parsedFix.title || S.story.title;
+      S.story.scenes = parsedFix.scenes;
+      S.story.script = pasted;
+      S.story.detectedStyle = parsedFix.style;
+      S.story.captionOverride = parsedFix.caption || "";
+      S.story.generated = true;
+    }
+    if (!(S.story.scenes || []).length) {
+      skillNote("storySkillNote",
+        "<span class=\"warn\">Tempel naskah dulu</span>, atau ketuk " +
+        "Kerangka hook–twist untuk mulai dari struktur siap edit.");
+      $("storyScript").focus();
+      return;
     }
     var scenes = S.story.scenes;
     scenes.forEach(function(sc, idx){
@@ -8076,8 +9060,10 @@ safe("skill pintar", function(){
         sc.keyword = storyInferKeyword(sc.text);
       }
       if (!(sc.bg === "photo" && sc.photoDataUrl)) {
-        sc.bg = storyInferBg(sc.text);
-        sc.effect = storyDefaultEffect(sc.bg);
+        var fixDefaults = storyStyleDefaults(
+          S.story.detectedStyle || "sinematik", idx, sc.text);
+        sc.bg = fixDefaults.bg;
+        sc.effect = fixDefaults.effect;
       }
     });
     S.story.transition = "fade";
@@ -8085,7 +9071,7 @@ safe("skill pintar", function(){
     S.story.keywords = true;
     S.story.subtitleSize = $("selFormat").value === "9:16" ? 100 : 90;
     var musicMsg = "";
-    if (S.music === "none") {
+    if (S.music === "none" && S.story.musicMode !== "none") {
       musicMsg = " " + applySkillMusic().replace(/<[^>]+>/g, "");
     }
     S.time = 0;
@@ -8107,15 +9093,24 @@ safe("skill pintar", function(){
       " adegan, total " + fmtClock(storyTotal()) + ".", "ok");
   });
   on($("btnSkillStoryCaption"), "click", function(){
-    if (!(S.story.scenes || []).length) {
-      var split = splitStoryScript($("storyScript").value);
-      if (!split.length) {
-        skillNote("storySkillNote",
-          "<span class=\"warn\">Buat adegan dulu</span> sebelum caption pintar.");
-        return;
+    var pastedCaption = $("storyScript").value;
+    if (pastedCaption.trim() &&
+        (!S.story.generated || pastedCaption !== S.story.script)) {
+      var parsedCaption = parseStoryInput(pastedCaption,
+        S.story.style || "auto");
+      if (parsedCaption.scenes.length) {
+        S.story.title = parsedCaption.title || S.story.title;
+        S.story.scenes = parsedCaption.scenes;
+        S.story.script = pastedCaption;
+        S.story.detectedStyle = parsedCaption.style;
+        S.story.generated = true;
+        storyChanged(true);
       }
-      S.story.scenes = split;
-      storyChanged(true);
+    }
+    if (!(S.story.scenes || []).length) {
+      skillNote("storySkillNote",
+        "<span class=\"warn\">Generate ceritanya dulu</span> sebelum caption pintar.");
+      return;
     }
     var scenes = S.story.scenes;
     var title = (S.story.title || $("storyTitle").value ||
@@ -8316,13 +9311,20 @@ async function exportVideo(){
     return;
   }
   if (S.mode === "story" && !(S.story.scenes || []).length) {
-    setExportStatus("Buat adegan Story Motion dulu: tulis naskah lalu ketuk Bagi Jadi Adegan, atau pakai contoh Penjaga Mercusuar.", "err");
+    setExportStatus("Generate video ceritanya dulu: tempel naskah di Story Motion lalu tekan Generate Video Cerita.", "err");
     $("storyPanel").scrollIntoView({ behavior:"smooth", block:"start" });
     return;
   }
-  if (S.mode === "story" && S.story.narrationName && !storyNarrationBuffer) {
-    setExportStatus("Proyek ini memakai audio narasi unggahan (" +
-      S.story.narrationName + "), tetapi file audionya tidak ikut tersimpan di riwayat. Unggah lagi audio narasinya di panel Story Motion, atau ketuk Hapus Audio Narasi untuk ekspor dengan musik + subtitle saja.", "err");
+  if (S.mode === "story" &&
+      (S.story.narrationMode === "upload" || S.story.narrationName) &&
+      !storyNarrationBuffer) {
+    setExportStatus("Suara narasi diatur ke Unggah Audio" +
+      (S.story.narrationName ? " (" + S.story.narrationName + ")" : "") +
+      ", tetapi file audionya belum ada di sesi ini. Unggah lagi audio " +
+      "narasinya, atau ganti Suara narasi menjadi Suara Perangkat/Tanpa " +
+      "Narasi untuk ekspor dengan musik + subtitle saja.", "err");
+    setStoryStatus("Unggah audio narasi dulu, atau ganti pilihan Suara " +
+      "narasi di atas, lalu ketuk Unduh Video lagi.", "err");
     $("storyPanel").scrollIntoView({ behavior:"smooth", block:"start" });
     return;
   }
@@ -8358,6 +9360,7 @@ async function exportVideo(){
   }
 
   S.exporting = true; S.cancelExport = false;
+  $("exportBox").scrollIntoView({ behavior:"smooth", block:"center" });
   if (autosaveTimer) { clearTimeout(autosaveTimer); autosaveTimer = null; }
   setControlsEnabled(false);
   $("resultBox").hidden = true;
@@ -8571,12 +9574,15 @@ async function exportVideo(){
     (narrationSelected() && !audioWarning
       ? " Audio narasi unggahan ikut terekspor." : "") +
     (S.mode === "story" && !narrationSelected()
-      ? " Narasi suara perangkat (TTS) tidak ikut terekspor karena browser " +
-        "tidak bisa merekamnya; video ini berisi subtitle" +
-        (musicSelected() ? " + musik latar" : "") + ". Unggah " +
-        "audio narasi rekamanmu agar ikut terekspor, atau timpa audio " +
-        "narasi ke file ini di editor video lain. Subtitle .srt juga " +
-        "bisa diunduh dari panel Story Motion." : "") +
+      ? (S.story.narrationMode === "none"
+          ? " Video ini tanpa narasi, berisi subtitle" +
+            (musicSelected() ? " + musik latar." : ".")
+          : " Narasi suara perangkat (TTS) tidak ikut terekspor karena " +
+            "browser tidak bisa merekamnya; video ini berisi subtitle" +
+            (musicSelected() ? " + musik latar" : "") + ". Pilih Unggah " +
+            "Audio dan unggah rekaman narasimu agar ikut terekspor. " +
+            "Subtitle .srt juga bisa diunduh dari hasil Story Motion.")
+      : "") +
     audioWarning + " Unduhan dimulai; bila tidak, ketuk Unduh Lagi.", "ok");
   dl.click();
   if (typeof markProjectDirty === "function") markProjectDirty(true);
@@ -8734,7 +9740,14 @@ function collectProject(){
       musicVolume: S.story.musicVolume === undefined ? 35 : S.story.musicVolume,
       narrationVolume: S.story.narrationVolume === undefined
         ? 100 : S.story.narrationVolume,
-      narrationName: S.story.narrationName || ""
+      narrationName: S.story.narrationName || "",
+      style: S.story.style || "auto",
+      detectedStyle: S.story.detectedStyle || "",
+      narrationMode: S.story.narrationMode || "device",
+      musicMode: S.story.musicMode || "auto",
+      generated: !!S.story.generated,
+      captionOverride: S.story.captionOverride || "",
+      outputEdited: !!S.story.outputEdited
     },
     fields: {}, checks: {}
   };
@@ -8836,10 +9849,18 @@ function applyProjectInner(data){
           };
         })
       : [];
+    var restoredScript = data.story.script ||
+      restoredScenes.map(function(sc){ return sc.text; }).join("\n\n");
+    /* Proyek lama menyimpan judul terpisah dari naskah; gabungkan kembali
+       sebagai baris pertama agar Generate ulang tidak kehilangan judul. */
+    if (data.story.title && restoredScript &&
+        restoredScript.indexOf(data.story.title) !== 0 &&
+        !/^\s*(judul|title)\s*:/i.test(restoredScript)) {
+      restoredScript = data.story.title + "\n\n" + restoredScript;
+    }
     S.story = {
       title: data.story.title || "",
-      script: data.story.script ||
-        restoredScenes.map(function(sc){ return sc.text; }).join("\n\n"),
+      script: restoredScript,
       scenes: restoredScenes,
       transition: data.story.transition || "fade",
       subtitles: data.story.subtitles !== false,
@@ -8851,7 +9872,17 @@ function applyProjectInner(data){
         ? 35 : data.story.musicVolume,
       narrationVolume: data.story.narrationVolume === undefined
         ? 100 : data.story.narrationVolume,
-      narrationName: data.story.narrationName || ""
+      narrationName: data.story.narrationName || "",
+      style: data.story.style || "auto",
+      detectedStyle: data.story.detectedStyle || "",
+      narrationMode: data.story.narrationMode ||
+        (data.story.narrationName ? "upload" : "device"),
+      musicMode: data.story.musicMode || "auto",
+      generated: data.story.generated !== undefined
+        ? !!data.story.generated : restoredScenes.length > 0,
+      captionOverride: data.story.captionOverride || "",
+      outputEdited: data.story.outputEdited !== undefined
+        ? !!data.story.outputEdited : restoredScenes.length > 0
     };
     storyImages = {};
     storyCaptionEdited = false;
@@ -11501,7 +12532,9 @@ if (isTopLevel && window.origin !== "null" &&
   }
 }
 if (serviceWorker) {
-  serviceWorker.register("sw.js", { scope: "./" }).catch(function(){ /* editor tetap berjalan tanpa SW */ });
+  serviceWorker.register("sw.js", { scope: "./" }).catch(function(){
+    return serviceWorker.register("sw.js", { scope: "./" });
+  }).catch(function(){ /* editor tetap berjalan tanpa SW */ });
 }
 updateUI();
 })();
