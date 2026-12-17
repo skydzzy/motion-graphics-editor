@@ -335,6 +335,13 @@
   #storyResultVideo{width:min(100%,340px);display:block;margin:.7rem auto .2rem;
     border-radius:12px;border:1px solid var(--line);background:#000}
   #btnStoryCancelRender{width:100%;min-height:50px;margin-top:.6rem}
+  #btnStorySafeRetry{width:100%;min-height:54px;margin-top:.6rem}
+  .story-safe-note{border:1px solid rgba(52,211,153,.45);border-radius:9px;
+    padding:.5rem .65rem;background:rgba(6,40,28,.45);color:#bbf7d0}
+  .story-checkpoint{margin-top:.8rem;border:1px solid rgba(250,204,21,.55);
+    border-radius:12px;padding:.8rem;background:rgba(45,35,4,.55)}
+  .story-checkpoint h4{margin:0 0 .35rem;font-size:1rem}
+  .story-checkpoint .btn{width:100%;min-height:52px;margin-top:.55rem}
   .story-visual-list{display:grid;gap:.4rem;margin:.6rem 0 0;padding:0;list-style:none}
   .story-visual-list li{color:var(--muted);font-size:.86rem;line-height:1.45;
     border:1px solid var(--line);border-radius:9px;padding:.45rem .6rem;
@@ -617,6 +624,7 @@
           </select>
         </div>
       </div>
+      <p class="hint story-safe-note" id="storySafeNote">Mode Aman HP aktif: 720×1280 • 24 fps • bitrate hemat. Render cerita panjang jauh lebih ringan dan tidak mudah crash. Kualitas lebih tinggi bisa dipilih di Edit Adegan (Opsional), tetapi 1080p/1440p/4K dan 60 fps dapat crash di HP.</p>
       <button class="btn primary" id="btnStoryGenerate" type="button">Generate Video Cerita</button>
       <div class="story-secondary">
         <button class="btn" id="btnStoryExample" type="button">Contoh Naskah</button>
@@ -624,6 +632,12 @@
         <button class="btn" id="btnStoryClear" type="button">Kosongkan</button>
       </div>
       <p class="status" id="storyStatus" aria-live="polite"></p>
+      <div class="story-checkpoint" id="storyCheckpointBox" hidden>
+        <h4>Render sebelumnya terputus</h4>
+        <p class="hint">Prompt/naskah dan adeganmu tersimpan sebagai checkpoint sebelum render, jadi tidak hilang. Lanjutkan dengan Mode Aman 720p agar tidak crash lagi.</p>
+        <button class="btn primary" id="btnStoryCheckpointResume" type="button">Lanjutkan Mode Aman 720p</button>
+        <button class="btn" id="btnStoryCheckpointDismiss" type="button">Abaikan Checkpoint</button>
+      </div>
 
       <div class="story-result" id="storyResult" hidden>
         <h3>Hasil ceritamu siap</h3>
@@ -641,6 +655,7 @@
           </div>
           <p class="status" id="storyRenderStatus" aria-live="polite"></p>
           <button class="btn" id="btnStoryCancelRender" type="button" hidden>Batalkan Render</button>
+          <button class="btn primary" id="btnStorySafeRetry" type="button" hidden>Coba Mode Aman 720p</button>
           <video id="storyResultVideo" controls playsinline loop hidden></video>
         </div>
         <div class="field" style="margin-top:.65rem">
@@ -708,10 +723,10 @@
               <div class="field">
                 <label for="storyScale">Skala hasil</label>
                 <select id="storyScale">
-                  <option value="720">720p — ringan</option>
-                  <option value="1080" selected>1080p — disarankan</option>
-                  <option value="1440">1440p</option>
-                  <option value="2160">4K — berat</option>
+                  <option value="720" selected>720p — Mode Aman HP (disarankan)</option>
+                  <option value="1080">1080p — dapat crash di HP</option>
+                  <option value="1440">1440p — berat, dapat crash di HP</option>
+                  <option value="2160">4K — sangat berat, dapat crash di HP</option>
                 </select>
               </div>
               <div class="field">
@@ -726,9 +741,9 @@
               <div class="field">
                 <label for="storyFps">FPS hasil</label>
                 <select id="storyFps">
-                  <option value="24">24 fps</option>
-                  <option value="30" selected>30 fps</option>
-                  <option value="60">60 fps</option>
+                  <option value="24" selected>24 fps — Mode Aman HP</option>
+                  <option value="30">30 fps</option>
+                  <option value="60">60 fps — dapat crash di HP</option>
                 </select>
               </div>
               <div class="field">
@@ -740,6 +755,7 @@
                 </select>
               </div>
             </div>
+            <p class="hint" id="storyQualityHint">Mode Aman HP: 720p • 24 fps. Pilihan 1080p/1440p/4K dan 60 fps tetap tersedia, tetapi dapat crash di HP terutama untuk cerita panjang. Bila perangkat terdeteksi lemah/memori rendah, render otomatis diturunkan ke Mode Aman.</p>
             <label class="check"><input id="storySubtitles" type="checkbox" checked> Tampilkan subtitle otomatis dari narasi</label>
             <label class="check"><input id="storyKeywords" type="checkbox" checked> Tampilkan kata kunci besar di setiap adegan</label>
           </div>
@@ -1168,7 +1184,7 @@
           <label for="pasteDuration">Durasi render <output id="pasteDurationOut">8 dtk</output></label>
           <input id="pasteDuration" aria-label="Durasi render" type="range" min="3" max="15" step="1" value="8">
         </div>
-        <p class="hint">Skala, format, dan FPS render mengikuti pilihan 2–4 di atas. Render 4K/60fps berat untuk HP — mulai dari 1080p/30fps.</p>
+        <p class="hint">Skala, format, dan FPS render mengikuti pilihan 2–4 di atas. Render 4K/60fps berat dan dapat crash di HP — mulai dari 720p/24fps (Mode Aman).</p>
 
         <div class="field">
           <label for="promptTheme">Pembuat prompt — tema animasi</label>
@@ -1482,7 +1498,7 @@
         <details><summary>Bagaimana cara membuat video cerita Story Motion?</summary><p>Ketuk mode Story Motion, lalu tempel salah satu dari dua hal ke satu kolom yang tersedia: <b>prompt/perintah</b> (misalnya “Buatkan video cerita horor tentang penjaga kos, durasi 60 detik, narasi dan subtitle, plot twist…”) atau <b>naskah cerita jadi</b> dari AI lain. Aplikasi mendeteksinya otomatis: prompt dibuatkan cerita lokal (judul, hook, konflik, twist, penutup, adegan visual animasi dengan latar spesifik, tokoh siluet bergerak, objek penting, kamera, efek, kata kunci, subtitle, musik, caption) dan prompt-nya tidak dibacakan; naskah jadi langsung dibuat adegan visual. Setelah Generate, aplikasi <b>langsung merender file video MP4/WebM</b> dengan progres dan tombol batal, lalu menampilkan pemutar hasil dan tombol Unduh Video — tidak berhenti di naskah/pratinjau. Pilihan audio: Video + Musik, Video + Audio Narasi Unggahan, atau Pratinjau Suara Perangkat (TTS hanya pratinjau, tidak masuk file). Naskah hasil generate tampil dan bisa diedit lalu dirender ulang. Generator cerita dari prompt berbasis templat dan kata kunci lokal, bukan AI generatif eksternal, jadi detail ceritanya mengikuti unsur yang terbaca dari prompt-mu.</p></details>
         <details><summary>Apakah suara narasi ikut terekspor?</summary><p>Suara perangkat (text-to-speech) hanya untuk pratinjau dan di kebanyakan browser tidak bisa direkam ke file video. Unggah audio narasi rekamanmu agar ikut terekspor bersama musik latar, atau timpa audio narasi ke hasil ekspor di editor video lain. Subtitle .srt juga bisa diunduh terpisah.</p></details>
         <details><summary>Mengapa hasil saya WebM, bukan MP4?</summary><p>Format bergantung pada dukungan browser. Aplikasi memilih MP4 bila tersedia; bila tidak, WebM dipakai agar ekspor tetap berhasil. Coba Chrome atau Edge terbaru untuk peluang MP4 lebih besar.</p></details>
-        <details><summary>Mengapa ekspor 4K atau 60 fps lama?</summary><p>Jumlah piksel dan frame sangat besar. Untuk HP, mulai dari 1080p dan 30 fps. Kualitas Rendah juga dapat mempercepat dan memperkecil file.</p></details>
+        <details><summary>Mengapa render bisa crash atau aplikasi tertutup?</summary><p>Resolusi/FPS/bitrate besar membuat file dan frame menumpuk di memori HP, terutama cerita panjang di 1080p/1440p/4K atau 60 fps. Story Motion sekarang memakai Mode Aman HP sebagai default (720×1280, 24 fps, bitrate moderat, efek diringankan), menyimpan checkpoint prompt/naskah sebelum render, dan otomatis menurunkan kualitas bila perangkat terdeteksi lemah/memori rendah. Bila render gagal, ketuk <b>Coba Mode Aman 720p</b>.</p></details>
         <details><summary>Apakah foto saya dikirim ke internet?</summary><p>Tidak untuk proses editor ini. Foto dibaca dan dirender lokal. Bila kamu membagikan hasil video atau file HTML, file itu tentu berpindah sesuai tujuan yang kamu pilih.</p></details>
         <details><summary>Mengapa musik unggahan tidak ada di file HTML?</summary><p>File musik dapat besar dan berlisensi, jadi tidak ditanam otomatis. Musik bawaan synth ikut dibuat ulang di file HTML; musik unggahan perlu ditambahkan kembali secara manual.</p></details>
         <details><summary>Bagaimana agar teks tidak tertutup tombol media sosial?</summary><p>Nyalakan Area Aman di bawah pratinjau dan jaga teks/logo penting tetap di dalam garis panduan.</p></details>
@@ -1560,6 +1576,7 @@ var S = {
   playing: true,
   exporting: false,
   cancelExport: false,
+  renderLite: false,
   photo: null,
   photoUrl: null,
   photoDataUrl: "",
@@ -1638,8 +1655,20 @@ function qualityFactor(){
   return S.quality === "low" ? 0.065 : S.quality === "high" ? 0.23 : 0.14;
 }
 function estimatedBitrate(size, fps){
-  return Math.round(Math.min(60000000,
-    Math.max(1800000, size.w * size.h * fps * qualityFactor())));
+  var rate = Math.round(Math.min(60000000,
+    Math.max(1200000, size.w * size.h * fps * qualityFactor())));
+  if (S.mode === "story") {
+    /* Bitrate moderat Story Motion: file cerita 60 detik tidak lagi
+       puluhan MB yang menumpuk di memori sampai aplikasi tertutup.
+       Mode Aman 720p/24fps ≈ 2,6 Mbps (≈20 MB per menit). */
+    var shortSide = Math.min(size.w, size.h);
+    var cap = shortSide <= 720 ? 2600000
+      : shortSide <= 1080 ? 5000000
+      : shortSide <= 1440 ? 8000000 : 14000000;
+    if (fps >= 60) cap = Math.round(cap * 1.4);
+    rate = Math.min(rate, cap);
+  }
+  return rate;
 }
 function estimatedFileSize(size, fps){
   var dur = effectiveDuration();
@@ -1684,6 +1713,10 @@ function setScale(value){
   if (S.exporting) return;
   var v = String(value);
   if (["720","1080","1440","2160"].indexOf(v) < 0) return;
+  if (S.mode === "story") {
+    S.story.outputEdited = true;
+    S.story.autoSafeApplied = false;
+  }
   $("selScale").value = v;
   syncScaleButtons();
   sizePreview();
@@ -1709,12 +1742,15 @@ function refreshResultInfo(){
     (narrationSelected() ? " • narasi unggahan aktif" : "") +
     (picked ? " • file <b>" + picked.ext.toUpperCase() + "</b>"
             : " • <b>format file terpilih belum didukung browser ini</b>") +
-    (heavy ? "<br><b>Perhatian:</b> 4K/60 fps berat untuk banyak HP. " +
-      "Bila ekspor gagal atau sangat lama, turunkan ke 1080p/30 fps." : "") +
-    (S.mode === "story" && durNow > 60 &&
-     parseInt($("selScale").value, 10) >= 1440
-      ? "<br><b>Perhatian:</b> cerita panjang di skala besar lama diekspor. " +
-        "Untuk HP, 1080p/30 fps biasanya paling aman." : "");
+    (heavy ? "<br><b>Perhatian:</b> 4K/60 fps berat untuk banyak HP dan " +
+      "dapat membuat aplikasi tertutup saat render. Mode Aman HP " +
+      "720p/24 fps jauh lebih ringan." : "") +
+    (S.mode === "story" &&
+     (parseInt($("selScale").value, 10) >= 1080 || fpsNow >= 60)
+      ? "<br><b>Perhatian:</b> 1080p/1440p/4K dan 60 fps dapat crash " +
+        "di HP, terutama untuk cerita panjang. Mode Aman HP " +
+        "720×1280 • 24 fps disarankan; perangkat lemah/memori rendah " +
+        "otomatis diturunkan ke Mode Aman saat render." : "");
   var sup = $("supportInfo");
   if (sup) {
     sup.textContent = "Dukungan browser ini: MP4 " +
@@ -2748,7 +2784,7 @@ function drawFairyLights(c, w, h, t){
     { y:0.02,  sag:0.11,  n:15, ph:3.4 }
   ];
   c.save();
-  rows.forEach(function(row, ri){
+  (S.renderLite ? rows.slice(0, 2) : rows).forEach(function(row, ri){
     var pts = [];
     for (var i = 0; i <= row.n; i++) {
       var fx2 = i / row.n;
@@ -3733,6 +3769,20 @@ function setMode(mode, detail){
   });
   if (previousMode === "story" && mode !== "story" &&
       typeof stopStoryAudioPreview === "function") stopStoryAudioPreview();
+  if (mode === "story" && !S.story.outputEdited &&
+      typeof applyStorySafeMode === "function") {
+    /* Masuk Story Motion tanpa pilihan kualitas sendiri = Mode Aman. */
+    applyStorySafeMode(true);
+  }
+  if (mode !== "story" && previousMode === "story" &&
+      S.story.autoSafeApplied && !S.story.outputEdited) {
+    /* Kembali ke Foto Motion: pulihkan default foto 1080p/30fps. */
+    $("selScale").value = "1080";
+    $("selFps").value = "30";
+    S.story.autoSafeApplied = false;
+    syncScaleButtons();
+    sizePreview();
+  }
   if (mode === "story" && typeof syncStoryUI === "function") syncStoryUI();
   S.time = Math.min(S.time, Math.max(0, effectiveDuration() - 0.001));
   var isPaste = mode === "paste";
@@ -3982,8 +4032,19 @@ safe("kontrol utama", function(){
   on($("selScale"), "change", function(){
     syncScaleButtons(); sizePreview(); refreshResultInfo(); refreshPrompt(); drawFrame();
   });
-  on($("selFps"), "change", function(){ refreshResultInfo(); refreshPrompt(); });
+  on($("selFps"), "change", function(){
+    if (S.mode === "story") {
+      S.story.outputEdited = true;
+      S.story.autoSafeApplied = false;
+      if (typeof syncStoryUI === "function") syncStoryUI(false);
+    }
+    refreshResultInfo(); refreshPrompt();
+  });
   on($("selFormat"), "change", function(){
+    if (S.mode === "story") {
+      S.story.outputEdited = true;
+      S.story.autoSafeApplied = false;
+    }
     sizePreview(); refreshResultInfo(); refreshPrompt(); drawFrame();
     if (S.mode === "paste") requestPasteRender(S.time, false);
   });
@@ -4624,7 +4685,11 @@ function scheduleMusic(audioCtx, destination, opts){
   return {
     master: master,
     stop: function(){
-      nodes.forEach(function(node){ try { node.stop(); } catch (err) {} });
+      nodes.forEach(function(node){
+        try { node.stop(); } catch (err) {}
+        try { node.disconnect(); } catch (err) {}
+      });
+      nodes.length = 0;
       try { master.disconnect(); } catch (err) {}
       if (comp) try { comp.disconnect(); } catch (err) {}
     }
@@ -7461,6 +7526,236 @@ function downloadStoryVideoFile(){
     "ketuk tombol Unduh Video lagi atau putar videonya di pemutar hasil.", "ok");
   return true;
 }
+
+/* ---------- Mode Aman HP & checkpoint Story Motion ----------
+   Crash di ±70% render disebabkan kombinasi 1080×1920/30fps, bitrate
+   ±8,7 Mbps (file 60 detik ±65 MB ditahan sebagai potongan blob di
+   memori), efek partikel/gradasi penuh tiap frame, dan pembaruan DOM
+   tiap frame. Mode Aman menurunkan ketiganya sekaligus. */
+var STORY_CHECKPOINT_KEY = "emg-story-checkpoint-v1";
+function storyDeviceProfile(){
+  var ua = navigator.userAgent || "";
+  var mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua) ||
+    (navigator.maxTouchPoints > 1 &&
+     Math.min(window.innerWidth || 9999, window.innerHeight || 9999) < 820);
+  var reasons = [];
+  if (typeof navigator.deviceMemory === "number" &&
+      navigator.deviceMemory > 0 && navigator.deviceMemory <= 4) {
+    reasons.push("memori perangkat ±" + navigator.deviceMemory + " GB");
+  }
+  if (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) {
+    reasons.push(navigator.hardwareConcurrency + " inti CPU");
+  }
+  try {
+    var mem = performance && performance.memory;
+    if (mem && mem.jsHeapSizeLimit &&
+        mem.usedJSHeapSize / mem.jsHeapSizeLimit > 0.72) {
+      reasons.push("memori browser hampir penuh");
+    }
+  } catch (err) {}
+  return { mobile: mobile, weak: reasons.length > 0, reasons: reasons };
+}
+function storySafeActive(){
+  if (!S.story.outputEdited) return true;
+  return parseInt($("selScale").value, 10) <= 720 &&
+    (parseInt($("selFps").value, 10) || 30) <= 24;
+}
+function storyEffectiveScale(){
+  return S.story.outputEdited ? $("selScale").value : "720";
+}
+function storyEffectiveFps(){
+  return S.story.outputEdited ? $("selFps").value : "24";
+}
+function applyStorySafeMode(skipSync){
+  $("selScale").value = "720";
+  $("selFps").value = "24";
+  S.quality = "balanced";
+  document.querySelectorAll(".quality-btn[data-quality]")
+    .forEach(function(qb){
+      var active = qb.getAttribute("data-quality") === "balanced";
+      qb.classList.toggle("active", active);
+      qb.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+  S.story.autoSafeApplied = true;
+  syncScaleButtons();
+  sizePreview();
+  refreshResultInfo();
+  if (!skipSync && typeof syncStoryUI === "function") syncStoryUI(false);
+}
+/* Turunkan otomatis bila perangkat lemah, atau cerita panjang di skala
+   besar pada HP. Mengembalikan alasan (string) atau "" bila tidak turun. */
+function maybeAutoSafeStoryRender(){
+  var scale = parseInt($("selScale").value, 10) || 1080;
+  var fps = parseInt($("selFps").value, 10) || 30;
+  if (scale <= 720 && fps <= 24) return "";
+  var dur = storyTotal();
+  var prof = storyDeviceProfile();
+  var reason = "";
+  if (prof.weak) {
+    reason = "Perangkat terdeteksi lemah (" + prof.reasons.join(", ") +
+      "), render otomatis diturunkan ke Mode Aman HP 720p/24fps " +
+      "agar aplikasi tidak tertutup di tengah render.";
+  } else if (prof.mobile && dur > 45 && scale >= 1080) {
+    reason = "Cerita " + Math.round(dur) + " detik di " + scale +
+      "p berisiko crash di HP, render otomatis diturunkan ke " +
+      "Mode Aman HP 720p/24fps.";
+  } else if (prof.mobile && dur > 20 && scale >= 1440) {
+    reason = "Cerita " + Math.round(dur) + " detik di " + scale +
+      "p berisiko crash di HP, render otomatis diturunkan ke " +
+      "Mode Aman HP 720p/24fps.";
+  } else if (prof.mobile && dur > 30 && fps >= 60) {
+    reason = "60 fps untuk cerita " + Math.round(dur) +
+      " detik berisiko crash di HP, render otomatis diturunkan ke " +
+      "Mode Aman HP 720p/24fps.";
+  }
+  if (reason) applyStorySafeMode(false);
+  return reason;
+}
+function showStorySafeRetry(show){
+  var btn = $("btnStorySafeRetry");
+  if (btn) { btn.hidden = !show; btn.disabled = false; }
+}
+/* Lepaskan hasil render lama sebelum render baru: blob URL, pemutar,
+   dan referensi blob tidak boleh menumpuk di memori HP. */
+function releasePreviousResult(){
+  try {
+    if (typeof resultUrl !== "undefined" && resultUrl) {
+      URL.revokeObjectURL(resultUrl);
+    }
+  } catch (err) {}
+  if (typeof resultUrl !== "undefined") resultUrl = null;
+  if (typeof resultBlob !== "undefined") resultBlob = null;
+  if (storyVideoState.url && storyVideoState.url !== resultUrl) {
+    try { URL.revokeObjectURL(storyVideoState.url); } catch (err) {}
+  }
+  storyVideoState.url = ""; storyVideoState.fileName = "";
+  storyVideoState.ext = ""; storyVideoState.size = 0;
+  storyVideoState.signature = "";
+  ["resultVideo", "storyResultVideo"].forEach(function(id){
+    var v = $(id);
+    if (v) {
+      try { v.pause(); } catch (err) {}
+      v.removeAttribute("src");
+      try { v.load(); } catch (err) {}
+      if (id === "storyResultVideo") v.hidden = true;
+    }
+  });
+  var dl = $("btnDownload");
+  if (dl) dl.removeAttribute("href");
+}
+function releaseStoryImages(){
+  try {
+    Object.keys(storyImages || {}).forEach(function(key){
+      var img = storyImages[key];
+      if (img) { img.onload = null; img.onerror = null;
+        try { img.removeAttribute("src"); } catch (err) {} }
+    });
+  } catch (err) {}
+  storyImages = {};
+}
+/* Checkpoint ringan sebelum render: hanya teks/adegan/pengaturan,
+   tanpa foto besar, agar prompt/naskah tidak hilang bila aplikasi
+   tertutup di tengah render. */
+function saveStoryCheckpoint(rendering){
+  try {
+    var data = {
+      app: "gerakfoto-story-checkpoint", version: 1,
+      savedAt: Date.now(), rendering: !!rendering,
+      script: ($("storyScript") ? $("storyScript").value : "") ||
+        S.story.script || "",
+      generatedScript: S.story.generatedScript || "",
+      title: S.story.title || "",
+      scenes: (S.story.scenes || []).map(function(sc){
+        return { id: sc.id, text: sc.text, keyword: sc.keyword || "",
+          duration: clamp(Number(sc.duration) || 5, 1, 30),
+          bg: sc.bg || "malam", effect: sc.effect || "",
+          visual: sc.visual || null,
+          photoDataUrl: sc.photoDataUrl &&
+            sc.photoDataUrl.length < 150000 ? sc.photoDataUrl : "",
+          photoName: sc.photoName || "" };
+      }),
+      style: S.story.style || "auto",
+      detectedStyle: S.story.detectedStyle || "",
+      inputKind: S.story.inputKind || "",
+      transition: S.story.transition || "fade",
+      subtitles: S.story.subtitles !== false,
+      keywords: S.story.keywords !== false,
+      subtitleSize: S.story.subtitleSize || 100,
+      narrationMode: S.story.narrationMode || "music",
+      musicMode: S.story.musicMode || "auto",
+      musicVolume: S.story.musicVolume === undefined
+        ? 35 : S.story.musicVolume,
+      captionOverride: S.story.captionOverride || "",
+      promptSummary: S.story.promptSummary || "",
+      variant: Number(S.story.variant) || 0,
+      generated: !!S.story.generated
+    };
+    localStorage.setItem(STORY_CHECKPOINT_KEY, JSON.stringify(data));
+    return true;
+  } catch (err) { return false; }
+}
+function clearStoryCheckpoint(){
+  try { localStorage.removeItem(STORY_CHECKPOINT_KEY); } catch (err) {}
+  var box = $("storyCheckpointBox");
+  if (box) box.hidden = true;
+}
+/* Bila render sebelumnya terputus (aplikasi tertutup), pulihkan
+   prompt/naskah + adegan dan tawarkan lanjut Mode Aman. */
+function restoreStoryCheckpoint(){
+  var data = null;
+  try {
+    var raw = localStorage.getItem(STORY_CHECKPOINT_KEY);
+    if (raw) data = JSON.parse(raw);
+  } catch (err) {}
+  if (!data || !data.rendering) return false;
+  if (!data.script && !(data.scenes || []).length) return false;
+  S.story.title = data.title || S.story.title || "";
+  S.story.script = data.script || "";
+  S.story.scenes = (data.scenes || []).filter(function(sc){
+    return sc && sc.text;
+  }).map(function(sc, idx){
+    return { id: sc.id || storyId(), text: String(sc.text),
+      keyword: String(sc.keyword || ""),
+      duration: clamp(Number(sc.duration) || 5, 1, 30),
+      bg: sc.bg || "malam", effect: String(sc.effect || ""),
+      visual: storySanitizeVisual(sc.visual, String(sc.text),
+        data.detectedStyle || "sinematik", idx),
+      photoDataUrl: sc.photoDataUrl || "",
+      photoName: sc.photoName || "" };
+  });
+  S.story.style = data.style || "auto";
+  S.story.detectedStyle = data.detectedStyle || "";
+  S.story.inputKind = data.inputKind || "";
+  S.story.transition = data.transition || "fade";
+  S.story.subtitles = data.subtitles !== false;
+  S.story.keywords = data.keywords !== false;
+  S.story.subtitleSize = data.subtitleSize || 100;
+  S.story.narrationMode = data.narrationMode || "music";
+  S.story.musicMode = data.musicMode || "auto";
+  S.story.musicVolume = data.musicVolume === undefined
+    ? 35 : data.musicVolume;
+  S.story.captionOverride = data.captionOverride || "";
+  S.story.promptSummary = data.promptSummary || "";
+  S.story.variant = Number(data.variant) || 0;
+  S.story.generated = !!data.generated && S.story.scenes.length > 0;
+  S.story.generatedScript = data.generatedScript ||
+    storyGeneratedScriptText(S.story.title, S.story.scenes);
+  S.story.outputEdited = false;
+  storyGenScriptDirty = false;
+  storyCaptionEdited = false;
+  releaseStoryImages();
+  applyStorySafeMode(true);
+  if ($("storyScript")) $("storyScript").value = S.story.script;
+  syncStoryUI(true);
+  var box = $("storyCheckpointBox");
+  if (box) box.hidden = false;
+  setStoryStatus("Render sebelumnya terputus, tetapi prompt/naskah dan " +
+    S.story.scenes.length + " adeganmu tersimpan. Ketuk Lanjutkan " +
+    "Mode Aman 720p untuk merender ulang dengan aman.", "err");
+  drawFrame();
+  return true;
+}
+
 async function renderStoryVideo(){
   if (S.exporting || storyVideoState.rendering) return false;
   if (!(S.story.scenes || []).length || !S.story.generated) {
@@ -7491,13 +7786,21 @@ async function renderStoryVideo(){
   stopStoryAudioPreview();
   S.playing = false;
   refreshPlayBtn();
+  if (!S.story.outputEdited) applyStorySafeMode(false);
+  var autoSafeReason = maybeAutoSafeStoryRender();
+  showStorySafeRetry(false);
+  /* Checkpoint SEBELUM render: bila aplikasi tertutup di tengah
+     render, prompt/naskah dan adegan bisa dilanjutkan Mode Aman. */
+  saveStoryCheckpoint(true);
   storyVideoState.rendering = true;
   setStoryRenderUI("Merender file video…",
     "Adegan visual animasi sedang direkam menjadi file " +
     "MP4/WebM sepanjang " + fmtClock(storyTotal()) +
     ". Jangan tutup halaman ini; kamu bisa membatalkannya.", 0, true);
-  setStoryRenderStatus("Menyiapkan render " + (S.story.scenes || []).length +
-    " adegan visual…");
+  setStoryRenderStatus((autoSafeReason ? autoSafeReason + " " : "") +
+    "Menyiapkan render " + (S.story.scenes || []).length +
+    " adegan visual" + (storySafeActive()
+      ? " (Mode Aman HP 720p/24fps)" : "") + "…");
   if ($("storyRenderBox")) {
     $("storyRenderBox").scrollIntoView({ behavior:"smooth", block:"center" });
   }
@@ -7506,6 +7809,10 @@ async function renderStoryVideo(){
       noAutoDownload:true });
   } finally {
     storyVideoState.rendering = false;
+    /* Render selesai/gagal/batal secara normal: checkpoint tidak lagi
+       menandai render terputus. Bila aplikasi tertutup paksa, baris
+       ini tidak berjalan dan checkpoint tetap bisa dilanjutkan. */
+    saveStoryCheckpoint(false);
     if ($("btnStoryCancelRender")) $("btnStoryCancelRender").hidden = true;
     syncStoryUI(false);
   }
@@ -7537,7 +7844,7 @@ async function applyGeneratedScript(){
   S.story.generatedScript = storyGeneratedScriptText(
     S.story.title, parsed.scenes);
   storyGenScriptDirty = false;
-  storyImages = {};
+  releaseStoryImages();
   S.time = 0;
   storyChanged(true);
   setStoryStatus("Naskah diperbarui: " + parsed.scenes.length +
@@ -7602,18 +7909,11 @@ async function generateStoryFromInput(opts){
       " adegan, latar, efek, subtitle, dan musik…");
     await sleep(60);
     if (!S.story.outputEdited) {
+      /* Default Story Motion = Mode Aman HP: 720×1280, 24 fps,
+         bitrate moderat. Pilihan lebih tinggi tetap ada di
+         Edit Adegan (Opsional) dengan peringatan crash. */
       $("selFormat").value = "9:16";
-      $("selScale").value = "1080";
-      $("selFps").value = "30";
-      S.quality = "balanced";
-      document.querySelectorAll(".quality-btn[data-quality]")
-        .forEach(function(qb){
-          var active = qb.getAttribute("data-quality") === "balanced";
-          qb.classList.toggle("active", active);
-          qb.setAttribute("aria-pressed", active ? "true" : "false");
-        });
-      syncScaleButtons();
-      sizePreview();
+      applyStorySafeMode(true);
     }
     S.story.title = parsed.title || "Cerita Motion";
     S.story.scenes = parsed.scenes;
@@ -7630,7 +7930,7 @@ async function generateStoryFromInput(opts){
     S.story.promptSummary = parsed.promptSummary || "";
     storyGenScriptDirty = false;
     storyCaptionEdited = false;
-    storyImages = {};
+    releaseStoryImages();
     if ((S.story.musicMode || "auto") === "auto") {
       if (!(S.music === "upload" && S.musicBuffer)) {
         setMusic(parsed.musicTrack, false);
@@ -7784,9 +8084,15 @@ function syncStoryUI(renderScenes){
   if ($("storyMusicMode")) {
     $("storyMusicMode").value = S.story.musicMode || "auto";
   }
-  if ($("storyScale")) $("storyScale").value = $("selScale").value;
+  if ($("storyScale")) {
+    $("storyScale").value = typeof storyEffectiveScale === "function"
+      ? storyEffectiveScale() : $("selScale").value;
+  }
   if ($("storyFormat")) $("storyFormat").value = $("selFormat").value;
-  if ($("storyFps")) $("storyFps").value = $("selFps").value;
+  if ($("storyFps")) {
+    $("storyFps").value = typeof storyEffectiveFps === "function"
+      ? storyEffectiveFps() : $("selFps").value;
+  }
   if ($("storyQuality")) $("storyQuality").value = S.quality || "balanced";
   $("storyTransition").value = S.story.transition || "fade";
   $("storySubtitles").checked = S.story.subtitles !== false;
@@ -7815,8 +8121,13 @@ function syncStoryUI(renderScenes){
       ? "musik " + (S.music === "upload" ? S.musicName
           : MUSIC_TRACKS[S.music].name)
       : "tanpa musik") + " • " +
-    $("selFormat").value + " " + $("selScale").value + "p " +
-    $("selFps").value + " fps";
+    $("selFormat").value + " " +
+    (typeof storyEffectiveScale === "function"
+      ? storyEffectiveScale() : $("selScale").value) + "p " +
+    (typeof storyEffectiveFps === "function"
+      ? storyEffectiveFps() : $("selFps").value) + " fps" +
+    (typeof storySafeActive === "function" && storySafeActive()
+      ? " (Mode Aman HP)" : "");
   if ($("storyResult")) {
     $("storyResult").hidden = !(S.story.generated && sceneCount);
   }
@@ -7905,6 +8216,29 @@ function syncStoryUI(renderScenes){
     }
   }
   updateStoryDetectHint();
+  var safeNow = typeof storySafeActive === "function" && storySafeActive();
+  if ($("storySafeNote")) {
+    $("storySafeNote").textContent = safeNow
+      ? "Mode Aman HP aktif: " + storyEffectiveScale() + "p • " +
+        storyEffectiveFps() + " fps • bitrate hemat. Render cerita " +
+        "panjang jauh lebih ringan dan tidak mudah crash. Kualitas " +
+        "lebih tinggi bisa dipilih di Edit Adegan (Opsional), tetapi " +
+        "1080p/1440p/4K dan 60 fps dapat crash di HP."
+      : "Perhatian: pengaturan sekarang " + $("selScale").value +
+        "p • " + $("selFps").value + " fps. 1080p/1440p/4K dan " +
+        "60 fps dapat crash di HP, terutama cerita panjang. Bila " +
+        "perangkat terdeteksi lemah/memori rendah, render otomatis " +
+        "diturunkan ke Mode Aman HP 720p/24fps.";
+  }
+  if ($("storyQualityHint")) {
+    $("storyQualityHint").textContent = safeNow
+      ? "Mode Aman HP aktif: 720p • 24 fps • bitrate moderat. " +
+        "Pilihan 1080p/1440p/4K dan 60 fps tetap tersedia, tetapi " +
+        "dapat crash di HP terutama untuk cerita panjang."
+      : "Pengaturan sekarang di atas Mode Aman. 1080p/1440p/4K dan " +
+        "60 fps dapat crash di HP; perangkat lemah/memori rendah " +
+        "otomatis diturunkan ke 720p/24fps saat render.";
+  }
   if ($("mainScrubber") && S.mode === "story") {
     $("mainScrubber").max = Math.round(total * 100);
   }
@@ -8016,7 +8350,9 @@ function storyChunks(text){
 }
 function drawStoryEffects(c, w, h, fx, p, t){
   var minSide = Math.min(w, h), i, it, x, y, a;
-  if (fx.stars) for (i = 0; i < F.stars.length; i++) {
+  /* Mode Aman HP: separuh partikel, tanpa mengurangi cerita. */
+  var step = S.renderLite ? 2 : 1;
+  if (fx.stars) for (i = 0; i < F.stars.length; i += step) {
     it = F.stars[i];
     a = 0.35 + 0.65 * Math.abs(Math.sin(t * 1.4 + it.ph));
     c.fillStyle = "rgba(255,252,230," + (a * 0.9).toFixed(3) + ")";
@@ -8050,12 +8386,12 @@ function drawStoryEffects(c, w, h, fx, p, t){
     }
     c.restore();
   }
-  if (fx.fog) for (i = 0; i < 7; i++) {
+  if (fx.fog) for (i = 0; i < (S.renderLite ? 4 : 7); i++) {
     x = (frac(i * 0.23 + p * (0.05 + i * 0.012) * (i % 2 ? 1 : -1) + 1) * 1.4 - 0.2) * w;
     softBlob(c, x, h * (0.58 + (i % 3) * 0.13), w * 0.42, h * 0.07,
       "rgba(210,225,240,0.16)");
   }
-  if (fx.smoke) for (i = 0; i < F.smoke.length; i++) {
+  if (fx.smoke) for (i = 0; i < F.smoke.length; i += step) {
     it = F.smoke[i];
     var rise = frac(it.y + p * 0.7 * it.s);
     softBlob(c, it.x * w + Math.sin(t + it.ph) * w * 0.02,
@@ -8066,7 +8402,7 @@ function drawStoryEffects(c, w, h, fx, p, t){
     c.strokeStyle = "rgba(180,215,255,0.55)";
     c.lineWidth = Math.max(1, minSide * 0.0025);
     c.beginPath();
-    for (i = 0; i < F.rain.length; i++) {
+    for (i = 0; i < F.rain.length; i += step) {
       it = F.rain[i];
       var len = minSide * 0.05;
       x = it.x * w; y = frac(it.y + p * 2.6 * it.s) * (h + len) - len;
@@ -8074,7 +8410,7 @@ function drawStoryEffects(c, w, h, fx, p, t){
     }
     c.stroke();
   }
-  if (fx.snow) for (i = 0; i < F.snow.length; i++) {
+  if (fx.snow) for (i = 0; i < F.snow.length; i += step) {
     it = F.snow[i];
     x = (it.x + Math.sin(t * 0.8 + it.ph) * 0.02) * w;
     y = frac(it.y + p * 0.35 * it.s) * h;
@@ -8089,7 +8425,7 @@ function drawStoryEffects(c, w, h, fx, p, t){
   fallFields.forEach(function(cfg){
     if (!cfg[0]) return;
     var field = cfg[1];
-    for (var j = 0; j < field.length; j++) {
+    for (var j = 0; j < field.length; j += step) {
       var jt = field[j];
       var jx = (jt.x + Math.sin(t * 1.1 + jt.ph) * 0.03) * w;
       var jy = frac(jt.y + p * cfg[3] * jt.s) * h * 1.1 - h * 0.05;
@@ -8103,7 +8439,7 @@ function drawStoryEffects(c, w, h, fx, p, t){
       c.restore();
     }
   });
-  if (fx.bubbles) for (i = 0; i < F.bubbles.length; i++) {
+  if (fx.bubbles) for (i = 0; i < F.bubbles.length; i += step) {
     it = F.bubbles[i];
     var riseB = frac(it.y + p * 0.4 * it.s);
     c.strokeStyle = "rgba(190,235,255,0.75)";
@@ -8113,13 +8449,13 @@ function drawStoryEffects(c, w, h, fx, p, t){
       h * (1 - riseB), minSide * (0.008 + it.r * 0.02), 0, Math.PI * 2);
     c.stroke();
   }
-  if (fx.bokeh) for (i = 0; i < F.bokeh.length; i++) {
+  if (fx.bokeh) for (i = 0; i < F.bokeh.length; i += step) {
     it = F.bokeh[i];
     y = frac(it.y - p * 0.1 * it.s + 1) * h;
     softBlob(c, it.x * w, y, minSide * (0.03 + it.r * 0.07),
       minSide * (0.03 + it.r * 0.07), "rgba(255,220,160,0.20)");
   }
-  if (fx.fireflies) for (i = 0; i < F.fireflies.length; i++) {
+  if (fx.fireflies) for (i = 0; i < F.fireflies.length; i += step) {
     it = F.fireflies[i];
     a = 0.3 + 0.7 * Math.abs(Math.sin(t * 1.8 + it.ph));
     x = (it.x + Math.sin(t * 0.5 + it.ph) * 0.04) * w;
@@ -8129,7 +8465,7 @@ function drawStoryEffects(c, w, h, fx, p, t){
     c.fillStyle = "rgba(230,255,190," + a.toFixed(3) + ")";
     c.beginPath(); c.arc(x, y, Math.max(1.2, minSide * 0.004), 0, Math.PI * 2); c.fill();
   }
-  if (fx.sparkle) for (i = 0; i < F.sparkles.length; i++) {
+  if (fx.sparkle) for (i = 0; i < F.sparkles.length; i += step) {
     it = F.sparkles[i];
     a = Math.pow(Math.abs(Math.sin(t * 1.6 + it.ph)), 3);
     if (a < 0.1) continue;
@@ -9941,10 +10277,11 @@ function drawStoryScene(c, w, h, t){
   var transition = S.story.transition || "fade";
   var remain = info.duration - info.local;
   var scenes = S.story.scenes || [];
-  if (transition !== "none" && remain < 0.45 &&
+  var transDur = S.renderLite ? 0.25 : 0.45;
+  if (transition !== "none" && remain < transDur &&
       info.index < scenes.length - 1) {
     var next = scenes[info.index + 1];
-    var mixAmt = clamp(1 - remain / 0.45, 0, 1);
+    var mixAmt = clamp(1 - remain / transDur, 0, 1);
     mixAmt = mixAmt * mixAmt * (3 - 2 * mixAmt);
     c.save();
     c.globalAlpha = mixAmt;
@@ -9954,7 +10291,7 @@ function drawStoryScene(c, w, h, t){
       c.scale(zScale, zScale);
       c.translate(-w / 2, -h / 2);
     }
-    drawStoryBase(c, w, h, next, 0.45 - remain, info.index + 1);
+    drawStoryBase(c, w, h, next, transDur - remain, info.index + 1);
     c.restore();
   }
   drawStoryText(c, w, h, info, ((t % storyTotal()) + storyTotal()) % storyTotal());
@@ -10527,8 +10864,11 @@ safe("story motion", function(){
     S.story.promptSummary = "";
     S.story.variant = 0;
     storyGenScriptDirty = false;
-    storyVideoState = { url:"", fileName:"", ext:"", size:0,
-      signature:"", rendering:false };
+    storyCaptionEdited = false;
+    releasePreviousResult();
+    releaseStoryImages();
+    clearStoryCheckpoint();
+    showStorySafeRetry(false);
     if ($("storyRenderBox")) $("storyRenderBox").hidden = true;
     if ($("storyResultVideo")) {
       $("storyResultVideo").removeAttribute("src");
@@ -10600,13 +10940,53 @@ safe("story motion", function(){
   });
   on($("btnStoryCancelRender"), "click", function(){
     S.cancelExport = true;
+    if ($("btnStoryCancelRender")) $("btnStoryCancelRender").disabled = true;
     setStoryRenderStatus("Membatalkan render…");
+  });
+  on($("btnStorySafeRetry"), "click", async function(){
+    if (S.exporting || storyVideoState.rendering) return;
+    applyStorySafeMode(false);
+    S.story.outputEdited = false;
+    showStorySafeRetry(false);
+    setStoryStatus("Mode Aman HP aktif: 720×1280 • 24 fps. " +
+      "Merender ulang ceritamu sekarang…", "ok");
+    if ((S.story.scenes || []).length && S.story.generated) {
+      await renderStoryVideo();
+    } else {
+      await generateStoryFromInput();
+    }
+  });
+  on($("btnStoryCheckpointResume"), "click", async function(){
+    if (S.exporting || storyVideoState.rendering) return;
+    var box = $("storyCheckpointBox");
+    if (box) box.hidden = true;
+    applyStorySafeMode(false);
+    S.story.outputEdited = false;
+    setStoryStatus("Melanjutkan checkpoint dengan Mode Aman HP " +
+      "720×1280 • 24 fps…", "ok");
+    if ((S.story.scenes || []).length && S.story.generated) {
+      await renderStoryVideo();
+    } else {
+      await generateStoryFromInput();
+    }
+  });
+  on($("btnStoryCheckpointDismiss"), "click", function(){
+    clearStoryCheckpoint();
+    setStoryStatus("Checkpoint diabaikan. Prompt/naskah di kolom " +
+      "tetap bisa kamu edit atau generate lagi.");
   });
   /* Ukuran hasil di Edit Adegan (Opsional), tersinkron dengan kontrol utama */
   on($("storyScale"), "change", function(){
     S.story.outputEdited = true;
+    S.story.autoSafeApplied = false;
     setScale(this.value);
     syncStoryUI(false);
+    if (parseInt(this.value, 10) >= 1080) {
+      setStoryStatus("Perhatian: " + this.value + "p dapat crash di " +
+        "HP, terutama untuk cerita panjang. Mode Aman 720p/24fps " +
+        "disarankan; perangkat lemah otomatis diturunkan saat render.",
+        "err");
+    }
     if (typeof markProjectDirty === "function") markProjectDirty();
   });
   on($("storyFormat"), "change", function(){
@@ -10620,9 +11000,14 @@ safe("story motion", function(){
   });
   on($("storyFps"), "change", function(){
     S.story.outputEdited = true;
+    S.story.autoSafeApplied = false;
     $("selFps").value = this.value;
     refreshResultInfo();
     syncStoryUI(false);
+    if (parseInt(this.value, 10) >= 60) {
+      setStoryStatus("Perhatian: 60 fps dapat crash di HP, terutama " +
+        "untuk cerita panjang. Mode Aman 720p/24fps disarankan.", "err");
+    }
     if (typeof markProjectDirty === "function") markProjectDirty();
   });
   on($("storyQuality"), "change", function(){
@@ -11634,7 +12019,7 @@ function refreshExportSkill(){
     "60 fps menggandakan frame dibanding 30 fps; untuk motion graphics 30 fps biasanya cukup");
   if (S.mode === "story" && effectiveDuration() > 60 &&
       parseInt($("selScale").value, 10) >= 1440) warns.push(
-    "cerita panjang di skala besar lama diekspor; 1080p/30 fps lebih aman di HP");
+    "cerita panjang di skala besar dapat crash di HP; Mode Aman 720p/24 fps disarankan");
   skillNote("exportSkillNote",
     "Pengaturan sekarang: " + skillExportEstimateText() + "." +
     (warns.length ? "<br><span class=\"warn\">Perhatian:</span> " +
@@ -11654,7 +12039,7 @@ function applyExportGoal(goal){
     cfg = { format:"16:9", scale:2160, fps:30, quality:"high",
       duration:10, label:"Microstock" };
   } else {
-    cfg = { format:$("selFormat").value, scale:720, fps:30,
+    cfg = { format:$("selFormat").value, scale:720, fps:24,
       quality:"low", duration:6, label:"Hemat untuk HP" };
   }
   skillExportGoal = goal;
@@ -12178,7 +12563,9 @@ async function exportVideo(opts){
       setStoryRenderUI("Render gagal dimulai",
         "Browser ini belum mendukung format rekaman video. Coba " +
         "Chrome/Edge/Firefox/Safari terbaru.", 0, false);
-      setStoryRenderStatus("Format file belum didukung browser ini.", "err");
+      setStoryRenderStatus("Format file belum didukung browser ini. " +
+        "Coba Mode Aman 720p, atau browser terbaru.", "err");
+      showStorySafeRetry(true);
     }
     return false;
   }
@@ -12198,12 +12585,21 @@ async function exportVideo(opts){
       setStoryRenderUI("Render gagal dimulai",
         "Browser ini belum mendukung perekaman canvas. Coba browser " +
         "terbaru.", 0, false);
-      setStoryRenderStatus("Perekaman canvas belum didukung.", "err");
+      setStoryRenderStatus("Perekaman canvas belum didukung di browser " +
+        "ini. Coba Mode Aman 720p di Chrome/Edge/Firefox/Safari terbaru.",
+        "err");
+      showStorySafeRetry(true);
     }
     return false;
   }
 
   S.exporting = true; S.cancelExport = false;
+  /* Hasil lama dilepas sebelum render baru agar blob tidak menumpuk;
+     checkpoint menjaga prompt/naskah bila render terputus. */
+  releasePreviousResult();
+  S.renderLite = S.mode === "story" &&
+    (parseInt($("selScale").value, 10) <= 720 ||
+     storyDeviceProfile().mobile);
   if (!opts.storyAuto) {
     $("exportBox").scrollIntoView({ behavior:"smooth", block:"center" });
   }
@@ -12281,6 +12677,9 @@ async function exportVideo(opts){
           var baseHandle = musicHandle;
           musicHandle = { stop: function(){
             try { narrationSource.stop(); } catch (err) {}
+            try { narrationSource.disconnect(); } catch (err) {}
+            try { narrationGain.disconnect(); } catch (err) {}
+            narrationSource.buffer = null;
             if (baseHandle) baseHandle.stop();
           } };
         }
@@ -12313,8 +12712,10 @@ async function exportVideo(opts){
       failed = "Perekam browser berhenti di tengah render.";
       try { recorder.stop(); } catch (err) {}
     };
-    recorder.start(250);
+    recorder.start(1000);
     start = performance.now();
+    var storyStartsAt = S.mode === "story" ? storyStarts() : [];
+    var lastSceneIdx = -1, lastProgressAt = 0, lastPct = -1;
 
     for (var frame = 0; frame < totalFrames; frame++) {
       if (S.cancelExport || failed) break;
@@ -12349,24 +12750,51 @@ async function exportVideo(opts){
         renderScene(ectx, size.w, size.h, t, transparent);
       }
       if (track && track.requestFrame) track.requestFrame();
-      var pct = Math.round((frame + 1) / totalFrames * 100);
-      var elapsed = (performance.now() - start) / 1000;
-      var eta = frame > 2
-        ? Math.max(0, elapsed / (frame + 1) * (totalFrames - frame - 1))
-        : exportDuration;
-      $("progressFill").style.width = pct + "%";
-      $("progressBar").setAttribute("aria-valuenow", String(pct));
-      setExportStatus("Tahap render frame: " + pct + "% (" + (frame + 1) +
-        "/" + totalFrames + " frame) • sisa kira-kira " +
-        eta.toFixed(1).replace(".", ",") + " detik. Jangan tutup halaman ini.");
-      if (S.mode === "story") {
-        setStoryRenderUI(undefined, undefined, pct, true);
-        setStoryRenderStatus("Merender adegan visual: " + pct + "% • " +
-          "sisa kira-kira " + eta.toFixed(1).replace(".", ",") +
-          " detik. Kamu bisa membatalkan render ini.");
+      var pct = Math.min(100,
+        Math.round((frame + 1) / totalFrames * 100));
+      /* Segmen per adegan: jeda napas singkat antar adegan agar
+         browser sempat membersihkan memori; frame yang terlewat
+         dikompensasi dueFrame sehingga durasi/audio tetap sinkron. */
+      if (S.mode === "story" && storyStartsAt.length) {
+        var sceneIdx = 0;
+        while (sceneIdx < storyStartsAt.length - 1 &&
+               t >= storyStartsAt[sceneIdx + 1]) sceneIdx++;
+        if (sceneIdx !== lastSceneIdx) {
+          var firstScene = lastSceneIdx < 0;
+          lastSceneIdx = sceneIdx;
+          setStoryRenderStatus("Merender adegan " + (sceneIdx + 1) +
+            " dari " + storyStartsAt.length + " • " + pct + "% • " +
+            "sisa kira-kira " +
+            Math.max(0, exportDuration - t).toFixed(0) +
+            " detik. Kamu bisa membatalkan render ini.");
+          if (!firstScene) await sleep(40);
+        }
+      }
+      /* Progres akurat tetapi DOM hanya diperbarui saat persen
+         berubah / tiap 250 ms, bukan tiap frame. */
+      var nowMs = performance.now();
+      if (pct !== lastPct || nowMs - lastProgressAt > 250) {
+        lastPct = pct; lastProgressAt = nowMs;
+        var eta = Math.max(0, exportDuration - t);
+        $("progressFill").style.width = pct + "%";
+        $("progressBar").setAttribute("aria-valuenow", String(pct));
+        setExportStatus("Tahap render frame: " + pct + "% • sisa " +
+          "kira-kira " + eta.toFixed(1).replace(".", ",") +
+          " detik. Jangan tutup halaman ini.");
+        if (S.mode === "story") {
+          setStoryRenderUI(undefined, undefined, pct, true);
+          if (lastSceneIdx >= 0) {
+            setStoryRenderStatus("Merender adegan " +
+              (lastSceneIdx + 1) + " dari " + storyStartsAt.length +
+              " • " + pct + "% • sisa kira-kira " +
+              eta.toFixed(0) + " detik. Kamu bisa membatalkan " +
+              "render ini.");
+          }
+        }
       }
       var wait = start + (frame + 1) * 1000 / fps - performance.now();
       if (wait > 0) await sleep(wait);
+      else if (frame % 3 === 0) await sleep(0); /* beri browser napas */
     }
     if (!S.cancelExport && !failed) {
       var remain = start + exportDuration * 1000 + 80 - performance.now();
@@ -12383,9 +12811,24 @@ async function exportVideo(opts){
     try { await finished; } catch (err) {}
   }
   if (musicHandle) musicHandle.stop();
+  musicHandle = null;
   if (audioCtx && audioCtx.close) audioCtx.close().catch(function(){});
+  audioCtx = null;
   if (wakeLock && wakeLock.release) wakeLock.release().catch(function(){});
   document.removeEventListener("visibilitychange", onVisibility);
+  /* Lepaskan stream/track/canvas render agar memori frame dan
+     encoder tidak tertahan setelah selesai/gagal/batal. */
+  try {
+    if (stream && stream.getTracks) {
+      stream.getTracks().forEach(function(tr){
+        try { tr.stop(); } catch (err) {}
+      });
+    }
+  } catch (err) {}
+  stream = null; track = null; recorder = null; finished = null;
+  try { expCanvas.width = 0; expCanvas.height = 0; } catch (err) {}
+  ectx = null;
+  S.renderLite = false;
   S.exporting = false;
   $("btnCancel").hidden = true;
   setControlsEnabled(true);
@@ -12398,34 +12841,38 @@ async function exportVideo(opts){
       (S.mode === "paste"
         ? " Pastikan kode mendefinisikan window.renderAtTime dan menggambar di canvas."
         : " Coba turunkan skala/FPS atau kualitas file, lalu ketuk Coba Lagi."), "err");
+    chunks.length = 0;
     if (S.mode === "story") {
       setStoryRenderUI("Render gagal",
-        "Coba turunkan skala hasil ke 720p di Edit Adegan (Opsional), " +
-        "lalu ketuk Render & Unduh Video lagi.", 0, false);
+        "Prompt/naskah dan adeganmu tetap aman (checkpoint tersimpan). " +
+        "Ketuk Coba Mode Aman 720p untuk merender ulang dengan " +
+        "pengaturan paling ringan.", 0, false);
       setStoryRenderStatus("Render berhenti: " + failed, "err");
       setStoryStatus("Render video gagal: " + failed +
-        " Coba skala 720p lalu render lagi.", "err");
+        " Ketuk Coba Mode Aman 720p untuk mencoba lagi.", "err");
+      showStorySafeRetry(true);
     }
     return false;
   }
   if (S.cancelExport) {
+    chunks.length = 0;
+    showStorySafeRetry(false);
     $("progressFill").style.width = "0%";
     $("progressBar").setAttribute("aria-valuenow", "0");
     setExportStatus("Pembuatan video dibatalkan. Pengaturanmu tetap aman.");
     if (S.mode === "story") {
       setStoryRenderUI("Render dibatalkan",
-        storyVideoState.url
-          ? "Video hasil render sebelumnya masih bisa diputar/diunduh " +
-            "di bawah, tetapi mungkin belum memakai perubahan terbaru."
-          : "Adegan visual dan naskahmu tetap aman. Ketuk Render & " +
-            "Unduh Video bila ingin merender lagi.",
-        storyVideoState.url ? 100 : 0, false);
+        "Adegan visual dan naskahmu tetap aman. Ketuk Render & " +
+        "Unduh Video bila ingin merender lagi, atau Coba Mode Aman " +
+        "720p untuk pengaturan paling ringan.", 0, false);
+      showStorySafeRetry(true);
       setStoryRenderStatus("Render dibatalkan olehmu.", "err");
       setStoryStatus("Render video dibatalkan. Adegan dan naskah tetap aman.");
     }
     return false;
   }
   var blob = new Blob(chunks, { type: picked.mime });
+  chunks.length = 0; /* potongan tidak lagi ditahan terpisah */
   if (!blob.size) {
     $("btnRetryExport").hidden = false;
     setExportStatus("Video gagal dibuat di browser ini. Coba skala 720p, 30 fps, kualitas Rendah, atau browser lain.", "err");
@@ -12433,13 +12880,13 @@ async function exportVideo(opts){
       setStoryRenderUI("Render gagal",
         "Coba skala 720p, 30 fps, kualitas Rendah, atau browser lain.",
         0, false);
-      setStoryRenderStatus("File video kosong dari perekam browser.", "err");
+      setStoryRenderStatus("File video kosong dari perekam browser. " +
+        "Ketuk Coba Mode Aman 720p untuk mencoba lagi.", "err");
+      showStorySafeRetry(true);
     }
     return false;
   }
-  if (resultUrl && resultUrl !== storyVideoState.url) {
-    URL.revokeObjectURL(resultUrl);
-  }
+  showStorySafeRetry(false);
   resultBlob = blob;
   resultFileName = exportFileName(size, fps, picked.ext);
   resultUrl = URL.createObjectURL(blob);
@@ -12817,7 +13264,7 @@ function applyProjectInner(data){
         ? !!data.story.generated : restoredScenes.length > 0,
       captionOverride: data.story.captionOverride || "",
       outputEdited: data.story.outputEdited !== undefined
-        ? !!data.story.outputEdited : restoredScenes.length > 0,
+        ? !!data.story.outputEdited : false,
       inputKind: data.story.inputKind ||
         (restoredScript ? storyDetectInputKind(restoredScript).kind : ""),
       generatedScript: data.story.generatedScript ||
@@ -12826,7 +13273,7 @@ function applyProjectInner(data){
       variant: Number(data.story.variant) || 0
     };
     storyGenScriptDirty = false;
-    storyImages = {};
+    releaseStoryImages();
     storyCaptionEdited = false;
     if (S.story.narrationName && !storyNarrationBuffer) {
       $("storyNarrationStatus").textContent =
@@ -13114,6 +13561,7 @@ function loop(stamp){
       drawFrame();
     }
   }
+  if (S.exporting) return; /* render: jangan bebani DOM tiap frame */
   var label = fmtTime(S.time) + " / " +
     (Math.round(loopDuration * 10) / 10).toString().replace(".", ",") + " dtk";
   if ($("mainScrubber") &&
@@ -13144,6 +13592,12 @@ safe("init utama", function(){
   refreshPlayBtn();
   syncDuration(8);
   setMode("photo");
+  /* Render terputus (aplikasi tertutup): pulihkan checkpoint dan
+     langsung tampilkan Story Motion dengan tombol Mode Aman. */
+  if (typeof restoreStoryCheckpoint === "function" &&
+      restoreStoryCheckpoint()) {
+    setMode("story");
+  }
   drawFrame();
   requestAnimationFrame(loop);
 });
