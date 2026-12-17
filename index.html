@@ -328,6 +328,18 @@
   .story-result-actions{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin-top:.65rem}
   .story-result-actions .btn{min-height:54px;font-size:.95rem}
   #btnStoryDownload{grid-column:1/-1;min-height:60px;font-size:1.05rem}
+  .story-render{margin-top:.8rem;border:1px solid rgba(34,211,238,.5);
+    border-radius:12px;padding:.8rem;background:rgba(8,20,32,.65)}
+  .story-render h4{margin:0 0 .35rem;font-size:1rem}
+  .story-render .progress{margin-top:.55rem}
+  #storyResultVideo{width:min(100%,340px);display:block;margin:.7rem auto .2rem;
+    border-radius:12px;border:1px solid var(--line);background:#000}
+  #btnStoryCancelRender{width:100%;min-height:50px;margin-top:.6rem}
+  .story-visual-list{display:grid;gap:.4rem;margin:.6rem 0 0;padding:0;list-style:none}
+  .story-visual-list li{color:var(--muted);font-size:.86rem;line-height:1.45;
+    border:1px solid var(--line);border-radius:9px;padding:.45rem .6rem;
+    background:rgba(18,23,34,.55)}
+  .story-visual-list b{color:#e0f7ff}
   .story-edit{margin-top:.85rem;border:1px solid var(--line);border-radius:12px;background:rgba(18,23,34,.55)}
   .story-edit>summary{min-height:54px;display:flex;align-items:center;gap:.6rem;cursor:pointer;
     padding:.6rem .8rem;font-weight:800;list-style:none}
@@ -500,7 +512,7 @@
     <ol>
       <li><b>Pilih foto</b> atau coba salah satu contoh.</li>
       <li><b>Pilih gaya animasi</b> yang dibuat otomatis, lalu edit bila mau.</li>
-      <li><b>Ketuk Buat &amp; Unduh Video.</b> Foto dan musikmu tetap diproses di perangkat ini. Mau video cerita? Ketuk mode <b>Story Motion</b>, tempel prompt atau naskah, lalu tekan Generate.</li>
+      <li><b>Ketuk Buat &amp; Unduh Video.</b> Foto dan musikmu tetap diproses di perangkat ini. Mau video cerita? Ketuk mode <b>Story Motion</b>, tempel prompt atau naskah, lalu tekan Generate — file videonya langsung dirender sampai muncul pemutar dan tombol unduh.</li>
     </ol>
   </section>
 
@@ -569,7 +581,7 @@
     <!-- ===== Story Motion: satu kolom generate ===== -->
     <section class="story-panel" id="storyPanel" aria-label="Story Motion" hidden>
       <h2>Story Motion — Video Cerita</h2>
-      <p class="hint">Tempel <b>prompt/perintah</b> atau <b>naskah cerita jadi</b> dari AI lain, lalu tekan <b>Generate</b>. Prompt akan dibuatkan cerita otomatis (judul, hook, konflik, twist, adegan, subtitle, musik, caption); naskah jadi langsung dibuat video. Kamu tinggal menunggu hasilnya. Visualnya motion graphics 2D, bukan video AI generatif.</p>
+      <p class="hint">Tempel <b>prompt/perintah</b> atau <b>naskah cerita jadi</b> dari AI lain, lalu tekan <b>Generate Video Cerita</b>. Aplikasi membuat adegan visual animasi (latar, tokoh siluet bergerak, objek penting, kamera, efek, subtitle) lalu <b>langsung merender file video MP4/WebM</b> — tunggu progresnya, hasilnya bisa diputar dan diunduh di panel hasil. Visualnya motion graphics 2D prosedural lokal, bukan video AI generatif.</p>
       <label class="story-paste-label" for="storyScript">Tempel prompt atau naskah cerita di sini</label>
       <textarea id="storyScript" rows="9" placeholder="Tempel prompt ATAU naskah cerita di sini…&#10;&#10;Contoh prompt:&#10;Buatkan video cerita horor tentang penjaga kos, durasi 60 detik, narasi dan subtitle, plot twist di akhir.&#10;&#10;Contoh naskah jadi:&#10;Ketukan dari Kamar Kosong&#10;&#10;Malam itu hujan turun deras. Rani mendengar ketukan dari kamar yang sudah kosong bertahun-tahun…"></textarea>
       <p class="story-detect" id="storyDetectHint" aria-live="polite"></p>
@@ -586,15 +598,15 @@
           </select>
         </div>
         <div class="field">
-          <label for="storyNarrationMode">Suara narasi</label>
+          <label for="storyNarrationMode">Audio hasil video</label>
           <select id="storyNarrationMode">
-            <option value="device" selected>Suara Perangkat</option>
-            <option value="none">Tanpa Narasi</option>
-            <option value="upload">Unggah Audio</option>
+            <option value="music" selected>Video + Musik</option>
+            <option value="upload">Video + Audio Narasi Unggahan</option>
+            <option value="device">Pratinjau Suara Perangkat</option>
           </select>
         </div>
         <div class="field">
-          <label for="storyMusicMode">Musik</label>
+          <label for="storyMusicMode">Musik latar</label>
           <select id="storyMusicMode">
             <option value="auto" selected>Musik Otomatis</option>
             <option value="none">Tanpa Musik</option>
@@ -619,12 +631,24 @@
         <p class="story-kind-badge" id="storyKindBadge" aria-live="polite"></p>
         <p class="hint" id="storyKindNote"></p>
         <p class="hint" id="storyResultNote"></p>
+        <ul class="story-visual-list" id="storyVisualList" aria-label="Visual tiap adegan"></ul>
+        <div class="story-render" id="storyRenderBox" hidden>
+          <h4 id="storyRenderTitle">Merender file video…</h4>
+          <p class="hint" id="storyRenderNote">Jangan tutup halaman ini. Render berjalan sepanjang durasi cerita.</p>
+          <div class="progress" role="progressbar" aria-label="Kemajuan render video cerita"
+               aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="storyRenderBar">
+            <div id="storyRenderFill"></div>
+          </div>
+          <p class="status" id="storyRenderStatus" aria-live="polite"></p>
+          <button class="btn" id="btnStoryCancelRender" type="button" hidden>Batalkan Render</button>
+          <video id="storyResultVideo" controls playsinline loop hidden></video>
+        </div>
         <div class="field" style="margin-top:.65rem">
           <label for="storyGeneratedScript">Naskah hasil generate (bisa diedit)</label>
           <textarea id="storyGeneratedScript" rows="8"></textarea>
-          <p class="hint" id="storyGenScriptHint">Inilah naskah yang dibacakan narasi dan ditampilkan sebagai subtitle. Edit bila mau, lalu ketuk Perbarui Video — atau langsung Unduh/Putar, perubahanmu diterapkan otomatis.</p>
+          <p class="hint" id="storyGenScriptHint">Inilah naskah yang ditampilkan sebagai subtitle (dan dibacakan hanya pada mode Pratinjau Suara Perangkat). Edit bila mau, lalu ketuk Perbarui Video untuk merender ulang file videonya.</p>
           <div class="story-gen-actions">
-            <button class="btn" id="btnStoryApplyScript" type="button">Perbarui Video dari Naskah Ini</button>
+            <button class="btn" id="btnStoryApplyScript" type="button">Perbarui &amp; Render Ulang Video</button>
             <button class="btn" id="btnStoryCopyScript" type="button">Salin Naskah</button>
             <button class="btn" id="btnStoryVariant" type="button" hidden>Buat Versi Cerita Lain dari Prompt Ini</button>
           </div>
@@ -722,7 +746,7 @@
 
           <div class="story-sub">
             <h3>Narasi &amp; musik lanjutan</h3>
-            <p class="hint">Suara perangkat (TTS) dipakai untuk pratinjau tanpa API berbayar. Catatan jujur: di kebanyakan browser, suara TTS <b>tidak bisa ikut terekspor</b> ke file video. Agar narasi ikut terekspor, pilih <b>Unggah Audio</b> di atas dan unggah rekaman narasimu; bila tidak, hasil ekspor berisi musik + subtitle.</p>
+            <p class="hint">Pilihan audio di atas: <b>Video + Musik</b> merender file berisi musik + subtitle; <b>Video + Audio Narasi Unggahan</b> memasukkan rekaman narasimu ke file; <b>Pratinjau Suara Perangkat</b> membacakan naskah dengan TTS hanya saat pratinjau — suara TTS <b>tidak masuk file video</b> karena browser tidak bisa merekamnya.</p>
             <div class="inline-grid">
               <div class="field">
                 <label for="storyVoice">Suara narasi perangkat</label>
@@ -748,7 +772,7 @@
               <button class="btn" id="btnStoryNarrationRemove" type="button">Hapus Audio Narasi</button>
             </div>
             <input id="storyNarrationInput" type="file" accept="audio/*" hidden>
-            <p class="status" id="storyNarrationStatus" aria-live="polite">Belum ada audio narasi unggahan. Pratinjau bisa memakai suara perangkat.</p>
+            <p class="status" id="storyNarrationStatus" aria-live="polite">Belum ada audio narasi unggahan. Hasil bawaan: Video + Musik.</p>
           </div>
           <p class="hint">Proyek Story Motion tersimpan otomatis di riwayat lokal (Fitur Lanjutan → Proyek).</p>
         </div>
@@ -1455,7 +1479,7 @@
         <h3>Skill pintar tiap tool</h3>
         <p>Setiap tool punya skill lokal yang bisa diterapkan sekali ketuk: Foto Motion menganalisis suasana, warna, area terang/gelap, dan kualitas foto lalu menyarankan format/skala/durasi; Story Motion membedakan prompt dan naskah jadi, membuat cerita lokal dari prompt, lalu memeriksa struktur hook–konflik–twist–penutup, durasi narasi, latar/efek, dan caption; Template Editor mengatur gaya dari tujuanmu; Paste Kode HTML memeriksa renderAtTime, referensi eksternal, dan keamanan kode; Microstock menyarankan tema aman dan metadata relevan; Konverter mendeteksi vektor/raster, teks belum outline, dan filter/mask; Generator Kode HTML punya mode Ringkas/Lengkap; Musik/Teks/Logo menyesuaikan suasana dan kontras; Ekspor punya preset TikTok/Reels/Shorts, YouTube, microstock, dan hemat HP. Semua berjalan di perangkat tanpa API berbayar, dan saran selalu bisa kamu ubah lagi.</p>
         <h3>Pertanyaan umum</h3>
-        <details><summary>Bagaimana cara membuat video cerita Story Motion?</summary><p>Ketuk mode Story Motion, lalu tempel salah satu dari dua hal ke satu kolom yang tersedia: <b>prompt/perintah</b> (misalnya “Buatkan video cerita horor tentang penjaga kos, durasi 60 detik, narasi dan subtitle, plot twist…”) atau <b>naskah cerita jadi</b> dari AI lain. Aplikasi mendeteksinya otomatis: prompt dibuatkan cerita lokal (judul, hook, konflik, twist, penutup, adegan, kata kunci, latar, efek, subtitle, musik, caption) dan prompt-nya tidak dibacakan; naskah jadi langsung dibuat video. Naskah hasil generate tampil dan bisa diedit sebelum diunduh. Generator cerita dari prompt berbasis templat dan kata kunci lokal, bukan AI generatif eksternal, jadi detail ceritanya mengikuti unsur yang terbaca dari prompt-mu.</p></details>
+        <details><summary>Bagaimana cara membuat video cerita Story Motion?</summary><p>Ketuk mode Story Motion, lalu tempel salah satu dari dua hal ke satu kolom yang tersedia: <b>prompt/perintah</b> (misalnya “Buatkan video cerita horor tentang penjaga kos, durasi 60 detik, narasi dan subtitle, plot twist…”) atau <b>naskah cerita jadi</b> dari AI lain. Aplikasi mendeteksinya otomatis: prompt dibuatkan cerita lokal (judul, hook, konflik, twist, penutup, adegan visual animasi dengan latar spesifik, tokoh siluet bergerak, objek penting, kamera, efek, kata kunci, subtitle, musik, caption) dan prompt-nya tidak dibacakan; naskah jadi langsung dibuat adegan visual. Setelah Generate, aplikasi <b>langsung merender file video MP4/WebM</b> dengan progres dan tombol batal, lalu menampilkan pemutar hasil dan tombol Unduh Video — tidak berhenti di naskah/pratinjau. Pilihan audio: Video + Musik, Video + Audio Narasi Unggahan, atau Pratinjau Suara Perangkat (TTS hanya pratinjau, tidak masuk file). Naskah hasil generate tampil dan bisa diedit lalu dirender ulang. Generator cerita dari prompt berbasis templat dan kata kunci lokal, bukan AI generatif eksternal, jadi detail ceritanya mengikuti unsur yang terbaca dari prompt-mu.</p></details>
         <details><summary>Apakah suara narasi ikut terekspor?</summary><p>Suara perangkat (text-to-speech) hanya untuk pratinjau dan di kebanyakan browser tidak bisa direkam ke file video. Unggah audio narasi rekamanmu agar ikut terekspor bersama musik latar, atau timpa audio narasi ke hasil ekspor di editor video lain. Subtitle .srt juga bisa diunduh terpisah.</p></details>
         <details><summary>Mengapa hasil saya WebM, bukan MP4?</summary><p>Format bergantung pada dukungan browser. Aplikasi memilih MP4 bila tersedia; bila tidak, WebM dipakai agar ekspor tetap berhasil. Coba Chrome atau Edge terbaru untuk peluang MP4 lebih besar.</p></details>
         <details><summary>Mengapa ekspor 4K atau 60 fps lama?</summary><p>Jumlah piksel dan frame sangat besar. Untuk HP, mulai dari 1080p dan 30 fps. Kualitas Rendah juga dapat mempercepat dan memperkecil file.</p></details>
@@ -1490,7 +1514,7 @@
     <section data-platform="android">
       <h3>Android (Chrome)</h3>
       <ol>
-        <li>Buka <a id="linkAppPage" href="data:text/html;base64,PCFkb2N0eXBlIGh0bWw+CjxodG1sIGxhbmc9ImlkIj4KPGhlYWQ+CjxtZXRhIGNoYXJzZXQ9InV0Zi04Ij4KPG1ldGEgbmFtZT0idmlld3BvcnQiIGNvbnRlbnQ9IndpZHRoPWRldmljZS13aWR0aCwgaW5pdGlhbC1zY2FsZT0xLCB2aWV3cG9ydC1maXQ9Y292ZXIiPgo8bWV0YSBuYW1lPSJjb2xvci1zY2hlbWUiIGNvbnRlbnQ9ImRhcmsiPgo8bWV0YSBuYW1lPSJ0aGVtZS1jb2xvciIgY29udGVudD0iIzBiMGUxNCI+CjxtZXRhIG5hbWU9ImRlc2NyaXB0aW9uIiBjb250ZW50PSJFZGl0b3IgTW90aW9uIEdyYXBoaWNzIOKAlCBidWF0IHZpZGVvIGFuaW1hc2kgbGFuZ3N1bmcgZGFyaSBicm93c2VyLCBiaXNhIGRpaW5zdGFsIHNlYmFnYWkgYXBsaWthc2kuIj4KPG1ldGEgbmFtZT0ibW9iaWxlLXdlYi1hcHAtY2FwYWJsZSIgY29udGVudD0ieWVzIj4KPG1ldGEgbmFtZT0iYXBwbGUtbW9iaWxlLXdlYi1hcHAtY2FwYWJsZSIgY29udGVudD0ieWVzIj4KPG1ldGEgbmFtZT0iYXBwbGUtbW9iaWxlLXdlYi1hcHAtc3RhdHVzLWJhci1zdHlsZSIgY29udGVudD0iYmxhY2stdHJhbnNsdWNlbnQiPgo8bWV0YSBuYW1lPSJhcHBsZS1tb2JpbGUtd2ViLWFwcC10aXRsZSIgY29udGVudD0iTW90aW9uIEdyYXBoaWNzIj4KPGxpbmsgcmVsPSJtYW5pZmVzdCIgaHJlZj0ibWFuaWZlc3Qud2VibWFuaWZlc3QiPgo8bGluayByZWw9Imljb24iIHR5cGU9ImltYWdlL3BuZyIgc2l6ZXM9IjE5MngxOTIiIGhyZWY9Imljb24tMTkyLnBuZyI+CjxsaW5rIHJlbD0iYXBwbGUtdG91Y2gtaWNvbiIgc2l6ZXM9IjE4MHgxODAiIGhyZWY9ImFwcGxlLXRvdWNoLWljb24ucG5nIj4KPHRpdGxlPkVkaXRvciBNb3Rpb24gR3JhcGhpY3M8L3RpdGxlPgo8c3R5bGU+CiAgKntib3gtc2l6aW5nOmJvcmRlci1ib3h9CiAgaHRtbCxib2R5e2hlaWdodDoxMDAlfQogIGJvZHl7CiAgICBtYXJnaW46MDsgYmFja2dyb3VuZDojMGIwZTE0OyBjb2xvcjojZWVmMmZmOwogICAgZm9udC1mYW1pbHk6c3lzdGVtLXVpLC1hcHBsZS1zeXN0ZW0sIlNlZ29lIFVJIixSb2JvdG8sc2Fucy1zZXJpZjsKICAgIG92ZXJmbG93OmhpZGRlbjsKICB9CiAgaWZyYW1lI2VkaXRvcnsKICAgIHBvc2l0aW9uOmZpeGVkOyBpbnNldDowOyB3aWR0aDoxMDAlOyBoZWlnaHQ6MTAwJTsgaGVpZ2h0OjEwMGR2aDsKICAgIGJvcmRlcjowOyBkaXNwbGF5OmJsb2NrOyBiYWNrZ3JvdW5kOiMwYjBlMTQ7CiAgfQogICNsb2FkaW5newogICAgcG9zaXRpb246Zml4ZWQ7IGluc2V0OjA7IGRpc3BsYXk6ZmxleDsgZmxleC1kaXJlY3Rpb246Y29sdW1uOwogICAgYWxpZ24taXRlbXM6Y2VudGVyOyBqdXN0aWZ5LWNvbnRlbnQ6Y2VudGVyOyBnYXA6MXJlbTsgdGV4dC1hbGlnbjpjZW50ZXI7CiAgICBwYWRkaW5nOmNhbGMoMS41cmVtICsgZW52KHNhZmUtYXJlYS1pbnNldC10b3AsMHB4KSkgMS41cmVtCiAgICAgICAgICAgIGNhbGMoMS41cmVtICsgZW52KHNhZmUtYXJlYS1pbnNldC1ib3R0b20sMHB4KSk7CiAgICBiYWNrZ3JvdW5kOnJhZGlhbC1ncmFkaWVudCg5MDBweCA1MDBweCBhdCA4MCUgLTEwJSwgIzFjMjQ0MCAwJSwgIzBiMGUxNCA1NSUpOwogICAgei1pbmRleDoyOwogIH0KICAjbG9hZGluZyBpbWd7d2lkdGg6OTZweDsgaGVpZ2h0Ojk2cHg7IGJvcmRlci1yYWRpdXM6MjJweH0KICAjbG9hZGluZyBwe21hcmdpbjowOyBjb2xvcjojOWFhN2MyOyBsaW5lLWhlaWdodDoxLjU1OyBtYXgtd2lkdGg6MzQwcHh9CiAgI2xvYWRpbmcgLnNwaW5uZXJ7CiAgICB3aWR0aDozNHB4OyBoZWlnaHQ6MzRweDsgYm9yZGVyLXJhZGl1czo1MCU7CiAgICBib3JkZXI6M3B4IHNvbGlkICMyNjMxNGE7IGJvcmRlci10b3AtY29sb3I6IzIyZDNlZTsKICAgIGFuaW1hdGlvbjpzcGluIC44cyBsaW5lYXIgaW5maW5pdGU7CiAgfQogIEBrZXlmcmFtZXMgc3Bpbnt0b3t0cmFuc2Zvcm06cm90YXRlKDM2MGRlZyl9fQogIEBtZWRpYSAocHJlZmVycy1yZWR1Y2VkLW1vdGlvbjpyZWR1Y2UpeyAjbG9hZGluZyAuc3Bpbm5lcnthbmltYXRpb246bm9uZX0gfQogICNsb2FkRXJyb3J7ZGlzcGxheTpub25lOyBmbGV4LWRpcmVjdGlvbjpjb2x1bW47IGFsaWduLWl0ZW1zOmNlbnRlcjsgZ2FwOi44cmVtfQogICNsb2FkRXJyb3IgYnV0dG9uewogICAgbWluLWhlaWdodDo0NHB4OyBwYWRkaW5nOi41NXJlbSAxLjFyZW07IGJvcmRlci1yYWRpdXM6MTBweDsgYm9yZGVyOjA7CiAgICBiYWNrZ3JvdW5kOmxpbmVhci1ncmFkaWVudCgxMzVkZWcsIzA4OTFiMiwjN2MzYWVkKTsgY29sb3I6I2ZmZjsKICAgIGZvbnQ6aW5oZXJpdDsgZm9udC13ZWlnaHQ6NzAwOyBjdXJzb3I6cG9pbnRlcjsKICB9Cjwvc3R5bGU+CjwvaGVhZD4KPGJvZHk+CjxkaXYgaWQ9ImxvYWRpbmciIHJvbGU9InN0YXR1cyI+CiAgPGltZyBzcmM9Imljb24tMTkyLnBuZyIgYWx0PSIiPgogIDxkaXYgY2xhc3M9InNwaW5uZXIiIGlkPSJzcGlubmVyIiBhcmlhLWhpZGRlbj0idHJ1ZSI+PC9kaXY+CiAgPHAgaWQ9ImxvYWRpbmdUZXh0Ij5NZW11YXQgRWRpdG9yIE1vdGlvbiBHcmFwaGljc+KApjwvcD4KICA8ZGl2IGlkPSJsb2FkRXJyb3IiPgogICAgPHA+RWRpdG9yIGJlbHVtIGJpc2EgZGltdWF0LiBQZXJpa3NhIGtvbmVrc2kgaW50ZXJuZXRtdSwgbGFsdSBjb2JhIGxhZ2kuCiAgICAgICBTZXRlbGFoIGJlcmhhc2lsIGRpYnVrYSBzZWthbGksIGFwbGlrYXNpIGJpc2EgZGlwYWthaSBvZmZsaW5lLjwvcD4KICAgIDxidXR0b24gdHlwZT0iYnV0dG9uIiBpZD0iYnRuUmV0cnkiPkNvYmEgTGFnaTwvYnV0dG9uPgogIDwvZGl2Pgo8L2Rpdj4KPGlmcmFtZSBpZD0iZWRpdG9yIiB0aXRsZT0iRWRpdG9yIE1vdGlvbiBHcmFwaGljcyIKICAgICAgICBhbGxvdz0iY2xpcGJvYXJkLXJlYWQ7IGNsaXBib2FyZC13cml0ZSI+PC9pZnJhbWU+Cgo8c2NyaXB0PgooZnVuY3Rpb24oKXsKInVzZSBzdHJpY3QiOwp2YXIgZnJhbWUgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgiZWRpdG9yIik7CnZhciBsb2FkaW5nID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoImxvYWRpbmciKTsKdmFyIHNwaW5uZXIgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgic3Bpbm5lciIpOwp2YXIgbG9hZGluZ1RleHQgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgibG9hZGluZ1RleHQiKTsKdmFyIGxvYWRFcnJvciA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJsb2FkRXJyb3IiKTsKCi8qIC0tLS0gU2VydmljZSB3b3JrZXI6IGFwcCBzaGVsbCBvZmZsaW5lIC0tLS0gKi8KdmFyIHNlcnZpY2VXb3JrZXIgPSBudWxsOwppZiAod2luZG93Lm9yaWdpbiAhPT0gIm51bGwiICYmCiAgICAobG9jYXRpb24ucHJvdG9jb2wgPT09ICJodHRwczoiIHx8IGxvY2F0aW9uLmhvc3RuYW1lID09PSAibG9jYWxob3N0IiB8fAogICAgIGxvY2F0aW9uLmhvc3RuYW1lID09PSAiMTI3LjAuMC4xIikpIHsKICB0cnkgeyBzZXJ2aWNlV29ya2VyID0gbmF2aWdhdG9yLnNlcnZpY2VXb3JrZXIgfHwgbnVsbDsgfSBjYXRjaCAoZXJyKSB7CiAgICBzZXJ2aWNlV29ya2VyID0gbnVsbDsgLyoga29udGVrcyBzYW5kYm94OiBqYWxhbiB0YW5wYSBTVyAqLwogIH0KfQppZiAoc2VydmljZVdvcmtlcikgewogIHNlcnZpY2VXb3JrZXIucmVnaXN0ZXIoInN3LmpzIikuY2F0Y2goZnVuY3Rpb24oKXsgLyogYWJhaWthbiAqLyB9KTsKfQoKLyogLS0tLSBTdGF0dXMgaW5zdGFsYXNpICsgamVtYmF0YW4ga2UgZWRpdG9yIGRpIGRhbGFtIGlmcmFtZSAtLS0tICovCnZhciBkZWZlcnJlZFByb21wdCA9IG51bGw7CnZhciBpbnN0YWxsZWQgPSBmYWxzZTsKCmZ1bmN0aW9uIGlzU3RhbmRhbG9uZSgpewogIHJldHVybiAod2luZG93Lm1hdGNoTWVkaWEgJiYKICAgICAgICAgIHdpbmRvdy5tYXRjaE1lZGlhKCIoZGlzcGxheS1tb2RlOiBzdGFuZGFsb25lKSIpLm1hdGNoZXMpIHx8CiAgICAgICAgIHdpbmRvdy5uYXZpZ2F0b3Iuc3RhbmRhbG9uZSA9PT0gdHJ1ZTsKfQpmdW5jdGlvbiBzZW5kVG9FZGl0b3IobXNnKXsKICBpZiAoZnJhbWUuY29udGVudFdpbmRvdykgewogICAgdHJ5IHsgZnJhbWUuY29udGVudFdpbmRvdy5wb3N0TWVzc2FnZShtc2csICIqIik7IH0gY2F0Y2ggKGVycikge30KICB9Cn0KZnVuY3Rpb24gc2VuZFN0YXR1cygpewogIHNlbmRUb0VkaXRvcih7CiAgICB0eXBlOiAiZW1nLXB3YS1zdGF0dXMiLAogICAgc3RhbmRhbG9uZTogaXNTdGFuZGFsb25lKCksCiAgICBjYW5JbnN0YWxsOiAhIWRlZmVycmVkUHJvbXB0LAogICAgaW5zdGFsbGVkOiBpbnN0YWxsZWQgfHwgaXNTdGFuZGFsb25lKCkKICB9KTsKfQoKd2luZG93LmFkZEV2ZW50TGlzdGVuZXIoImJlZm9yZWluc3RhbGxwcm9tcHQiLCBmdW5jdGlvbihldmVudCl7CiAgZXZlbnQucHJldmVudERlZmF1bHQoKTsKICBkZWZlcnJlZFByb21wdCA9IGV2ZW50OwogIHNlbmRTdGF0dXMoKTsKfSk7CndpbmRvdy5hZGRFdmVudExpc3RlbmVyKCJhcHBpbnN0YWxsZWQiLCBmdW5jdGlvbigpewogIGluc3RhbGxlZCA9IHRydWU7CiAgZGVmZXJyZWRQcm9tcHQgPSBudWxsOwogIHNlbmRTdGF0dXMoKTsKfSk7Cgp3aW5kb3cuYWRkRXZlbnRMaXN0ZW5lcigibWVzc2FnZSIsIGZ1bmN0aW9uKGV2ZW50KXsKICBpZiAoZXZlbnQuc291cmNlICE9PSBmcmFtZS5jb250ZW50V2luZG93KSByZXR1cm47CiAgdmFyIGRhdGEgPSBldmVudC5kYXRhIHx8IHt9OwogIGlmIChkYXRhLnR5cGUgPT09ICJlbWctcHdhLXJlYWR5IikgewogICAgc2VuZFN0YXR1cygpOwogIH0gZWxzZSBpZiAoZGF0YS50eXBlID09PSAiZW1nLXB3YS1pbnN0YWxsIikgewogICAgaWYgKCFkZWZlcnJlZFByb21wdCkgewogICAgICBzZW5kVG9FZGl0b3Ioe3R5cGU6ImVtZy1wd2EtaW5zdGFsbC1yZXN1bHQiLCBvdXRjb21lOiJ1bmF2YWlsYWJsZSJ9KTsKICAgICAgcmV0dXJuOwogICAgfQogICAgdmFyIHByb21wdEV2ZW50ID0gZGVmZXJyZWRQcm9tcHQ7CiAgICBkZWZlcnJlZFByb21wdCA9IG51bGw7CiAgICBwcm9tcHRFdmVudFsicHJvbXB0Il0oKTsKICAgIHByb21wdEV2ZW50LnVzZXJDaG9pY2UudGhlbihmdW5jdGlvbihjaG9pY2UpewogICAgICBpZiAoY2hvaWNlICYmIGNob2ljZS5vdXRjb21lID09PSAiYWNjZXB0ZWQiKSBpbnN0YWxsZWQgPSB0cnVlOwogICAgICBzZW5kVG9FZGl0b3IoewogICAgICAgIHR5cGU6ICJlbWctcHdhLWluc3RhbGwtcmVzdWx0IiwKICAgICAgICBvdXRjb21lOiBjaG9pY2UgPyBjaG9pY2Uub3V0Y29tZSA6ICJkaXNtaXNzZWQiCiAgICAgIH0pOwogICAgICBzZW5kU3RhdHVzKCk7CiAgICB9KS5jYXRjaChmdW5jdGlvbigpewogICAgICBzZW5kVG9FZGl0b3Ioe3R5cGU6ImVtZy1wd2EtaW5zdGFsbC1yZXN1bHQiLCBvdXRjb21lOiJ1bmF2YWlsYWJsZSJ9KTsKICAgIH0pOwogIH0KfSk7CgovKiAtLS0tIE11YXQgZWRpdG9yICguLi9pbmRleC5odG1sKSBrZSBkYWxhbSBpZnJhbWUgLS0tLQogICBEaWFtYmlsIGxld2F0IGZldGNoIGFnYXIgc2VydmljZSB3b3JrZXIgYmlzYSBtZW55YWppa2FubnlhIGRhcmkKICAgY2FjaGUgc2FhdCBvZmZsaW5lOyBlZGl0b3IgdGV0YXAgc2F0dSBiZXJrYXMgeWFuZyBzYW1hLiAqLwpmdW5jdGlvbiBsb2FkRWRpdG9yKCl7CiAgc3Bpbm5lci5zdHlsZS5kaXNwbGF5ID0gIiI7CiAgbG9hZGluZ1RleHQuc3R5bGUuZGlzcGxheSA9ICIiOwogIGxvYWRFcnJvci5zdHlsZS5kaXNwbGF5ID0gIm5vbmUiOwogIGZldGNoKCIuLi9pbmRleC5odG1sIikudGhlbihmdW5jdGlvbihyZXNwb25zZSl7CiAgICBpZiAoIXJlc3BvbnNlLm9rKSB0aHJvdyBuZXcgRXJyb3IoIkhUVFAgIiArIHJlc3BvbnNlLnN0YXR1cyk7CiAgICByZXR1cm4gcmVzcG9uc2UudGV4dCgpOwogIH0pLnRoZW4oZnVuY3Rpb24oaHRtbCl7CiAgICBmcmFtZS5zcmNkb2MgPSBodG1sOwogICAgZnJhbWUuYWRkRXZlbnRMaXN0ZW5lcigibG9hZCIsIGZ1bmN0aW9uIG9uTG9hZCgpewogICAgICBmcmFtZS5yZW1vdmVFdmVudExpc3RlbmVyKCJsb2FkIiwgb25Mb2FkKTsKICAgICAgbG9hZGluZy5zdHlsZS5kaXNwbGF5ID0gIm5vbmUiOwogICAgICBzZW5kU3RhdHVzKCk7CiAgICB9KTsKICB9KS5jYXRjaChmdW5jdGlvbigpewogICAgc3Bpbm5lci5zdHlsZS5kaXNwbGF5ID0gIm5vbmUiOwogICAgbG9hZGluZ1RleHQuc3R5bGUuZGlzcGxheSA9ICJub25lIjsKICAgIGxvYWRFcnJvci5zdHlsZS5kaXNwbGF5ID0gImZsZXgiOwogIH0pOwp9CmRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJidG5SZXRyeSIpLmFkZEV2ZW50TGlzdGVuZXIoImNsaWNrIiwgbG9hZEVkaXRvcik7CmxvYWRFZGl0b3IoKTsKfSkoKTsKPC9zY3JpcHQ+CjwvYm9keT4KPC9odG1sPgo=">halaman aplikasi</a> di Chrome.</li>
+        <li>Buka <a id="linkAppPage" href="./">halaman aplikasi</a> di Chrome.</li>
         <li>Ketuk menu <b>⋮</b> di kanan atas.</li>
         <li>Pilih <b>Instal aplikasi</b> / <b>Tambahkan ke layar utama</b>.</li>
       </ol>
@@ -1564,7 +1588,7 @@ var S = {
     transition: "fade", subtitles: true, subtitleSize: 100,
     keywords: true, voiceURI: "", rate: 1,
     musicVolume: 35, narrationVolume: 100, narrationName: "",
-    style: "auto", detectedStyle: "", narrationMode: "device",
+    style: "auto", detectedStyle: "", narrationMode: "music",
     musicMode: "auto", generated: false, captionOverride: "",
     outputEdited: false, inputKind: "", generatedScript: "",
     promptSummary: "", variant: 0
@@ -1603,7 +1627,8 @@ function mimeCandidates(kind, withAudio){
 function musicSelected(){ return S.music && S.music !== "none"; }
 function narrationSelected(){
   return S.mode === "story" && typeof storyNarrationBuffer !== "undefined" &&
-    !!storyNarrationBuffer;
+    !!storyNarrationBuffer &&
+    (!S.story || S.story.narrationMode === "upload");
 }
 function audioSelected(){ return musicSelected() || narrationSelected(); }
 function effectiveDuration(){
@@ -5674,7 +5699,254 @@ function storyDefaultEffect(bg){
   };
   return map[bg] || map.malam;
 }
-function makeStoryScene(text){
+
+/* ---------- Visual adegan: latar spesifik, tokoh, objek, aksi, kamera ----------
+   Setiap adegan membawa metadata visual yang dibaca dari prompt/naskah
+   (genre, tokoh, latar, objek, waktu, suasana, konflik/twist) lalu
+   digambar sebagai motion graphics 2D prosedural yang bergerak. */
+var STORY_SETTING_LABELS = {
+  kos:"gedung & lorong kos", rumah:"rumah tua", sekolah:"sekolah",
+  kafe:"kafe / warung kopi", stasiun:"stasiun & kereta",
+  laut:"laut, dermaga & kapal", mercusuar:"mercusuar di tepi laut",
+  hutan:"hutan berkabut", istana:"istana kerajaan", kota:"jalan kota",
+  desa:"desa & sawah", taman:"taman bunga", gunung:"gunung & danau",
+  kantor:"kantor", pasar:"pasar", perpustakaan:"perpustakaan",
+  kuburan:"kuburan berkabut", pantai:"pantai senja", kamar:"kamar & cermin",
+  generic:"latar suasana"
+};
+var STORY_OBJECT_LABELS = {
+  pintu:"pintu kamar", senter:"senter", ponsel:"ponsel", cermin:"cermin",
+  kunci:"kunci", payung:"payung", surat:"surat / catatan", lentera:"lentera",
+  kucing:"kucing", ikan:"ikan goreng", kopi:"cangkir kopi", bunga:"bunga",
+  kapal:"kapal / perahu", mercusuar:"mercusuar", jam:"jam dinding",
+  foto:"foto tua", jendela:"jendela", tangga:"tangga", kereta:"kereta",
+  motor:"motor", naga:"naga", peri:"peri", portal:"pintu cahaya",
+  bintang:"bintang jatuh", balon:"balon", kue:"kue", cincin:"cincin",
+  buku:"buku", sepeda:"sepeda", gitar:"gitar", lilin:"lilin",
+  lampu:"lampu gantung", bayangan:"bayangan", jejak:"jejak kaki",
+  tas:"tas / koper", pohon:"pohon besar"
+};
+var STORY_CAMERA_LABELS = {
+  zoom:"zoom masuk perlahan", pan:"geser mengikuti tokoh",
+  parallax:"parallax berlapis", orbit:"orbit halus",
+  push:"dolly mendekat + guncangan halus", pull:"zoom keluar penutup"
+};
+function storyInferVisual(text, style, idx, seed){
+  seed = seed || {};
+  var genre = seed.genre || style || "sinematik";
+  var scan = (" " + [seed.setting || "", seed.role || "", seed.theme || "",
+    text || ""].join(" ").toLowerCase() + " ");
+  var sceneScan = " " + String(text || "").toLowerCase() + " ";
+  function hasIn(hay){
+    for (var i = 1; i < arguments.length; i++) {
+      if (hay.indexOf(arguments[i]) >= 0) return true;
+    }
+    return false;
+  }
+  function detectSetting(hay){
+    if (hasIn(hay,"kos-kosan","kosan","anak kos","penjaga kos","kamar kosong",
+        "lorong kos","kos tua","di kos","gedung kos")) return "kos";
+    if (hasIn(hay,"mercusuar")) return "mercusuar";
+    if (hasIn(hay,"istana","kerajaan","kastel","menara kerajaan")) return "istana";
+    if (hasIn(hay,"perpustakaan")) return "perpustakaan";
+    if (hasIn(hay,"kuburan","makam","pemakaman")) return "kuburan";
+    if (hasIn(hay,"stasiun","kereta","peron")) return "stasiun";
+    if (hasIn(hay,"sekolah","kampus","kelas")) return "sekolah";
+    if (hasIn(hay,"kafe","cafe","warung kopi","kedai kopi")) return "kafe";
+    if (hasIn(hay,"pasar","warung","toko bunga","toko")) return "pasar";
+    if (hasIn(hay,"kantor","gedung kantor")) return "kantor";
+    if (hasIn(hay,"hutan","pepohonan","rimba")) return "hutan";
+    if (hasIn(hay,"pantai")) return "pantai";
+    if (hasIn(hay,"laut","dermaga","pelabuhan","kapal","perahu","nelayan",
+        "ombak","karang","pulau")) return "laut";
+    if (hasIn(hay,"gunung","danau","sungai","bukit")) return "gunung";
+    if (hasIn(hay,"desa","sawah","ladang","kebun","petani")) return "desa";
+    if (hasIn(hay,"taman","bangku taman")) return "taman";
+    if (hasIn(hay,"kota","jalan raya","lampu kota","gedung","apartemen",
+        "kontrakan","gang")) return "kota";
+    if (hasIn(hay,"cermin","kamar mandi","di kamar","kamarnya","kamar itu",
+        "kamar 13","kamar nomor")) return "kamar";
+    if (hasIn(hay,"rumah kosong","rumah tua","rumah itu","di rumah","villa",
+        "pondok","gubuk","hotel")) return "rumah";
+    if (hasIn(hay,"lorong")) return genre === "horor" ? "kos" : "rumah";
+    return "";
+  }
+  var setting = detectSetting(sceneScan) ||
+    detectSetting(" " + String(seed.setting || "").toLowerCase() + " ") ||
+    detectSetting(scan);
+  if (!setting) {
+    setting = genre === "horor" ? "rumah"
+      : genre === "fantasi" ? "hutan"
+      : genre === "romantis" ? "kafe"
+      : genre === "lucu" ? "pasar" : "laut";
+  }
+  var objectRules = [
+    ["pintu",["ketukan","pintu","terkunci","membuka pintu","di balik pintu"]],
+    ["senter",["senter"]],
+    ["ponsel",["ponsel","telepon genggam","pesan masuk","layar hp","hp-nya"]],
+    ["cermin",["cermin"]],
+    ["kunci",["kunci"]],
+    ["payung",["payung"]],
+    ["surat",["surat","catatan","pesan singkat","tulisan itu","kertas"]],
+    ["lentera",["lentera","lampu kecil","lampu minyak"]],
+    ["kucing",["kucing"]],
+    ["ikan",["ikan goreng","ikan"]],
+    ["kopi",["kopi","cangkir"]],
+    ["bunga",["bunga","mawar","melati","buket"]],
+    ["kapal",["kapal","perahu"]],
+    ["mercusuar",["mercusuar","lampu besar","kilatan"]],
+    ["jam",["jam dinding","pukul dua belas","tengah malam","jam "] ],
+    ["foto",["foto tua","foto itu","bingkai foto"]],
+    ["jendela",["jendela"]],
+    ["tangga",["tangga"]],
+    ["kereta",["kereta"]],
+    ["motor",["motor","ojek"]],
+    ["naga",["naga"]],
+    ["peri",["peri","kunang-kunang"]],
+    ["portal",["pintu cahaya","portal","dunia lain"]],
+    ["bintang",["bintang jatuh","kunci emas"]],
+    ["balon",["balon"]],
+    ["kue",["kue","ulang tahun"]],
+    ["cincin",["cincin","lamaran","menikah"]],
+    ["buku",["buku","membaca"]],
+    ["sepeda",["sepeda"]],
+    ["gitar",["gitar","musisi","pengamen"]],
+    ["lilin",["lilin"]],
+    ["lampu",["fairy lights","lampu gantung","lampu kota","lampu jalan"]],
+    ["bayangan",["bayangan","sosok hitam","siluet"]],
+    ["jejak",["jejak kaki","jejak basah"]],
+    ["tas",["tas","koper","ransel"]],
+    ["pohon",["pohon mati","pohon besar","pohon tua"]]
+  ];
+  var objects = [];
+  function scanHasPhrase(phrase){
+    var escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp("(^|[^a-zà-ÿ0-9])" + escaped +
+      "([^a-zà-ÿ0-9]|$)").test(scan);
+  }
+  objectRules.forEach(function(rule){
+    if (objects.length >= 3) return;
+    for (var i = 0; i < rule[1].length; i++) {
+      if (scanHasPhrase(rule[1][i])) { objects.push(rule[0]); break; }
+    }
+  });
+  if (!objects.length) {
+    var bySetting = {
+      kos:["pintu","senter"], rumah:["jendela","lilin"], sekolah:["buku"],
+      kafe:["kopi","bunga"], stasiun:["kereta","tas"], laut:["kapal"],
+      mercusuar:["mercusuar","kapal"], hutan:["lentera","pohon"],
+      istana:["lentera","portal"], kota:["lampu","ponsel"], desa:["sepeda"],
+      taman:["bunga"], gunung:["pohon"], kantor:["ponsel","foto"],
+      pasar:["kue","balon"], perpustakaan:["buku","lentera"],
+      kuburan:["lilin","pohon"], pantai:["kapal","bunga"],
+      kamar:["cermin","ponsel"], generic:["lentera"]
+    };
+    objects = (bySetting[setting] || ["lentera"]).slice();
+  }
+  var roleScan = " " + String(seed.role || "").toLowerCase() + " " + sceneScan;
+  var character = "person", characterLabel = seed.role || "tokoh utama";
+  if (hasIn(roleScan,"kucing")) { character = "cat"; characterLabel = "kucing"; }
+  else if (hasIn(roleScan,"anjing")) { character = "dog"; characterLabel = "anjing"; }
+  else if (hasIn(roleScan,"peri","penyihir")) { character = "fairy"; characterLabel = seed.role || "peri"; }
+  else if (hasIn(roleScan,"putri","ratu","gadis","perempuan","ibu muda","nenek")) {
+    character = "dress"; characterLabel = seed.role || "tokoh perempuan";
+  }
+  else if (hasIn(roleScan,"pangeran","ksatria","raja")) {
+    character = "knight"; characterLabel = seed.role || "ksatria";
+  }
+  else if (hasIn(roleScan,"robot")) { character = "robot"; characterLabel = "robot"; }
+  else if (hasIn(roleScan,"anak kecil","anak itu","bocah")) {
+    character = "child"; characterLabel = seed.role || "anak kecil";
+  }
+  if (seed.name) characterLabel += " (" + seed.name + ")";
+  var action = "walk", actionLabel = "berjalan menyusuri latar";
+  var actionRules = [
+    ["knock","mendengar ketukan di pintu",["ketukan","mengetuk"]],
+    ["chase","berlari / mengejar",["mengejar","berlari","kejar"]],
+    ["open","membuka pintu perlahan",["membuka pintu","buka pintu","pintu terbuka"]],
+    ["wait","menunggu dengan cemas",["menunggu","penantian"]],
+    ["greet","menyapa untuk pertama kali",["menyapa","bertemu","berkenalan"]],
+    ["storm","menghadapi badai / hujan",["badai","hujan deras","petir","listrik padam"]],
+    ["whisper","mendengar bisikan",["bisikan","memanggil nama","suara langkah"]],
+    ["fall","jatuh / bintang jatuh",["bintang jatuh","terjatuh","jatuh"]],
+    ["fly","terbang / melayang",["terbang","melayang","sayap"]],
+    ["laugh","tertawa bersama",["tertawa","ketawa","ngakak","terhibur"]],
+    ["cry","menangis / berduka",["menangis","air mata","kehilangan"]],
+    ["light","menyalakan cahaya",["menyalakan","lampu menyala","kilatan","cahaya kembali"]],
+    ["read","membaca petunjuk",["membaca","catatan lama","menemukan pesan"]],
+    ["dance","menari / merayakan",["menari","pesta","merayakan"]]
+  ];
+  for (var ai = 0; ai < actionRules.length; ai++) {
+    var hit = false;
+    for (var aj = 0; aj < actionRules[ai][2].length; aj++) {
+      if (sceneScan.indexOf(actionRules[ai][2][aj]) >= 0) hit = true;
+    }
+    if (hit) { action = actionRules[ai][0]; actionLabel = actionRules[ai][1]; break; }
+  }
+  var beat = seed.beat || "";
+  var camera;
+  if (action === "knock" || action === "whisper" || beat === "twist") camera = "push";
+  else if (action === "chase") camera = "pan";
+  else if (beat === "closing" || beat === "resolution") camera = "pull";
+  else camera = ["zoom","parallax","pan","orbit"][(idx || 0) % 4];
+  var mood = hasIn(scan,"tengah malam","malam itu","malam hari") ? "malam"
+    : hasIn(scan,"hujan","badai") ? "hujan / badai"
+    : hasIn(scan,"senja","sore") ? "senja"
+    : hasIn(scan,"pagi","subuh") ? "pagi" : "sesuai genre";
+  return {
+    genre: genre, setting: setting,
+    settingLabel: STORY_SETTING_LABELS[setting] || setting,
+    character: character, characterLabel: characterLabel,
+    objects: objects,
+    objectLabels: objects.map(function(o){ return STORY_OBJECT_LABELS[o] || o; }),
+    action: action, actionLabel: actionLabel,
+    camera: camera, cameraLabel: STORY_CAMERA_LABELS[camera],
+    mood: mood, beat: beat
+  };
+}
+function storyVisualLabel(visual){
+  if (!visual) return "";
+  return "Visual: " + visual.settingLabel + " • tokoh " +
+    visual.characterLabel + " " + visual.actionLabel + " • objek " +
+    (visual.objectLabels || []).join(", ") + " • kamera " +
+    visual.cameraLabel + " • suasana " + visual.mood;
+}
+function storySanitizeVisual(visual, text, style, idx){
+  if (!visual || typeof visual !== "object" || !visual.setting) {
+    return storyInferVisual(text, style, idx, {});
+  }
+  var clean = storyInferVisual(text, visual.genre || style, idx, {
+    setting: visual.settingLabel || visual.setting,
+    role: visual.characterLabel || "", beat: visual.beat || ""
+  });
+  if (STORY_SETTING_LABELS[visual.setting]) {
+    clean.setting = visual.setting;
+    clean.settingLabel = STORY_SETTING_LABELS[visual.setting];
+  }
+  if (Array.isArray(visual.objects)) {
+    var objs = visual.objects.filter(function(o){
+      return STORY_OBJECT_LABELS[o];
+    }).slice(0, 3);
+    if (objs.length) {
+      clean.objects = objs;
+      clean.objectLabels = objs.map(function(o){ return STORY_OBJECT_LABELS[o]; });
+    }
+  }
+  if (visual.character) clean.character = String(visual.character).slice(0, 20);
+  if (visual.characterLabel) {
+    clean.characterLabel = String(visual.characterLabel).slice(0, 60);
+  }
+  if (visual.action) clean.action = String(visual.action).slice(0, 20);
+  if (visual.actionLabel) clean.actionLabel = String(visual.actionLabel).slice(0, 80);
+  if (STORY_CAMERA_LABELS[visual.camera]) {
+    clean.camera = visual.camera;
+    clean.cameraLabel = STORY_CAMERA_LABELS[visual.camera];
+  }
+  if (visual.mood) clean.mood = String(visual.mood).slice(0, 40);
+  return clean;
+}
+
+function makeStoryScene(text, style, idx, seed){
   var clean = String(text || "").trim();
   var bg = storyInferBg(clean);
   return {
@@ -5682,6 +5954,7 @@ function makeStoryScene(text){
     keyword: storyInferKeyword(clean),
     duration: storyEstimateDuration(clean),
     bg: bg, effect: storyDefaultEffect(bg),
+    visual: storyInferVisual(clean, style || "sinematik", idx || 0, seed || {}),
     photoDataUrl: "", photoName: ""
   };
 }
@@ -5861,6 +6134,8 @@ function storyFinalizeScenes(rawScenes, style){
     }
     scenes.push({
       id: storyId(), text: text,
+      visual: storyInferVisual(text + " " + (raw.keyword || ""), style, idx,
+        raw.visualSeed || {}),
       keyword: storyCleanText(raw.keyword || "").toUpperCase().slice(0, 42) ||
         storyInferKeyword(text),
       duration: Math.round(duration * 2) / 2,
@@ -5881,7 +6156,7 @@ function storyFinalizeScenes(rawScenes, style){
       merged.push({
         id: a.id, text: a.text + " " + b.text, keyword: a.keyword,
         duration: clamp(a.duration + b.duration, 2, 20),
-        bg: a.bg, effect: a.effect,
+        bg: a.bg, effect: a.effect, visual: a.visual,
         photoDataUrl: a.photoDataUrl, photoName: a.photoName
       });
     }
@@ -7019,7 +7294,10 @@ function storyGenerateFromPrompt(rawInput, styleChoice, variant){
       text:fill(chosen),
       keyword:kwList[clamp(kwIndex, 0, kwList.length - 1)],
       bgText:(idx === 0 || idx === 2 || idx === sequence.length - 2)
-        ? setting : ""
+        ? setting : "",
+      visualSeed:{ genre:info.genre, setting:setting, role:role,
+        name:name, theme:info.themeNoun || info.theme || "",
+        beat:beat }
     };
   });
   var scenes = storyFitDurations(
@@ -7036,6 +7314,13 @@ function storyGenerateFromPrompt(rawInput, styleChoice, variant){
   if (role) summaryParts.push("tokoh " + role + " bernama " + name);
   else summaryParts.push("tokoh " + name);
   summaryParts.push("latar " + setting);
+  var promptVisual = storyInferVisual(rawInput, info.genre, 0,
+    { setting:setting, role:role, name:name });
+  if (promptVisual.objectLabels.length) {
+    summaryParts.push("objek " + promptVisual.objectLabels.join(", "));
+  }
+  if (info.message) summaryParts.push("pesan " + info.message);
+  if (info.twist) summaryParts.push("twist " + info.twist);
   return {
     title:title, scenes:scenes, caption:caption, style:info.genre,
     transition:info.genre === "lucu" ? "zoom" : "fade",
@@ -7064,20 +7349,32 @@ function storyExampleScript(){
     STORY_EXAMPLE.scenes.map(function(cfg){ return cfg[0]; }).join("\n\n");
 }
 function storyNarrationNote(){
-  var mode = S.story.narrationMode || "device";
+  var mode = S.story.narrationMode || "music";
   if (mode === "upload") {
     return storyNarrationBuffer
-      ? "Audio narasi unggahan ikut terekspor bersama musik."
-      : "Mode Unggah Audio dipilih tetapi file narasi belum ada: unggah audio narasi agar ikut terekspor, atau ganti ke Suara Perangkat/Tanpa Narasi.";
+      ? "Audio hasil: Video + Audio Narasi Unggahan" +
+        (musicSelected() ? " + musik latar" : "") +
+        " + subtitle, semua masuk file video."
+      : "Audio hasil dipilih: Video + Audio Narasi Unggahan, tetapi file " +
+        "narasi belum ada. Unggah rekaman narasimu di Edit Adegan " +
+        "(Opsional), lalu ketuk Render Video. Atau ganti ke Video + Musik " +
+        "agar langsung dirender tanpa narasi.";
   }
-  if (mode === "none") {
-    return "Tanpa narasi: hasil video berisi subtitle" +
-      (musicSelected() ? " dan musik latar." : ".");
+  if (mode === "device") {
+    return "Audio hasil: Pratinjau Suara Perangkat. Naskah hanya dibacakan " +
+      "saat kamu menekan Putar Pratinjau; suara TTS tidak masuk file " +
+      "video. File hasil berisi subtitle" +
+      (musicSelected() ? " + musik latar." : ".");
   }
-  return "Suara perangkat hanya untuk pratinjau dan umumnya tidak ikut " +
-    "terekspor; file video berisi subtitle" +
-    (musicSelected() ? " + musik latar" : "") +
-    ". Pilih Unggah Audio bila narasi harus masuk file.";
+  if (!musicSelected()) {
+    return "Audio hasil: Video + Musik. Musik latar akan diaktifkan " +
+      "otomatis saat Generate/render, sehingga file video berisi " +
+      "adegan visual animasi, subtitle, dan musik latar. Tidak ada " +
+      "narasi yang dibacakan otomatis.";
+  }
+  return "Audio hasil: Video + Musik. File video berisi adegan visual " +
+    "animasi, subtitle, dan musik latar. Tidak ada narasi yang " +
+    "dibacakan otomatis.";
 }
 
 function updateStoryDetectHint(){
@@ -7095,7 +7392,126 @@ function updateStoryDetectHint(){
       "Prompt tidak akan dibacakan."
     : "Naskah terdeteksi — naskah ini langsung dibuat video.";
 }
-function applyGeneratedScript(){
+
+/* ---------- Hasil render file video Story Motion ---------- */
+var storyVideoState = { url:"", fileName:"", ext:"", size:0,
+  signature:"", rendering:false };
+function storyRenderSignature(){
+  try {
+    return JSON.stringify({
+      title:S.story.title || "",
+      scenes:(S.story.scenes || []).map(function(sc){
+        return [sc.text, sc.keyword, sc.duration, sc.bg, sc.effect,
+          sc.visual, sc.photoDataUrl ? sc.photoDataUrl.length : 0];
+      }),
+      transition:S.story.transition, subtitles:S.story.subtitles,
+      keywords:S.story.keywords, subtitleSize:S.story.subtitleSize,
+      scale:$("selScale") ? $("selScale").value : "",
+      format:$("selFormat") ? $("selFormat").value : "",
+      fps:$("selFps") ? $("selFps").value : "",
+      quality:S.quality, audio:S.story.narrationMode || "music",
+      music:S.music, musicMode:S.story.musicMode,
+      musicVolume:S.story.musicVolume,
+      narrationName:S.story.narrationName || "",
+      narrationReady:!!storyNarrationBuffer,
+      narrationVolume:S.story.narrationVolume
+    });
+  } catch (err) { return ""; }
+}
+function storyVideoIsFresh(){
+  return !!(storyVideoState.url &&
+    storyVideoState.signature === storyRenderSignature());
+}
+function setStoryRenderUI(title, note, pct, showCancel){
+  var box = $("storyRenderBox");
+  if (!box) return;
+  box.hidden = false;
+  if (title && $("storyRenderTitle")) {
+    $("storyRenderTitle").textContent = title;
+  }
+  if ($("storyRenderNote") && note !== undefined) {
+    $("storyRenderNote").textContent = note;
+  }
+  if (pct !== undefined && pct !== null) {
+    if ($("storyRenderFill")) $("storyRenderFill").style.width = pct + "%";
+    if ($("storyRenderBar")) {
+      $("storyRenderBar").setAttribute("aria-valuenow", String(pct));
+    }
+  }
+  if ($("btnStoryCancelRender")) {
+    $("btnStoryCancelRender").hidden = !showCancel;
+    $("btnStoryCancelRender").disabled = false;
+  }
+}
+function setStoryRenderStatus(msg, cls){
+  var el = $("storyRenderStatus");
+  if (!el) return;
+  el.textContent = msg;
+  el.className = "status" + (cls ? " " + cls : "");
+}
+function downloadStoryVideoFile(){
+  if (!storyVideoState.url) return false;
+  var a = document.createElement("a");
+  a.href = storyVideoState.url;
+  a.download = storyVideoState.fileName || "story-motion.mp4";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setStoryStatus("Mengunduh " + a.download + ". Bila unduhan tidak mulai, " +
+    "ketuk tombol Unduh Video lagi atau putar videonya di pemutar hasil.", "ok");
+  return true;
+}
+async function renderStoryVideo(){
+  if (S.exporting || storyVideoState.rendering) return false;
+  if (!(S.story.scenes || []).length || !S.story.generated) {
+    setStoryStatus("Generate video ceritanya dulu: tempel prompt atau " +
+      "naskah lalu tekan Generate Video Cerita.", "err");
+    return false;
+  }
+  if ((S.story.narrationMode || "music") === "upload" &&
+      !storyNarrationBuffer) {
+    setStoryRenderUI("Video belum dirender — audio narasi belum ada",
+      "Pilihanmu Video + Audio Narasi Unggahan. Unggah rekaman narasi " +
+      "di Edit Adegan (Opsional) → Unggah Audio Narasi, lalu ketuk " +
+      "Render Video. Atau ganti Audio hasil video menjadi Video + Musik.",
+      0, false);
+    setStoryRenderStatus(storyNarrationNote(), "err");
+    setStoryStatus(storyNarrationNote(), "err");
+    if ($("storyEditDetails")) $("storyEditDetails").open = true;
+    return false;
+  }
+  if ((S.story.narrationMode || "music") === "music" && !musicSelected()) {
+    /* Video + Musik harus benar-benar berisi musik. */
+    S.story.musicMode = "auto";
+    setMusic(storyMusicForStyle(S.story.detectedStyle || "sinematik",
+      S.story.title || ""), false);
+    S.story.musicVolume = 30;
+    syncStoryUI(false);
+  }
+  stopStoryAudioPreview();
+  S.playing = false;
+  refreshPlayBtn();
+  storyVideoState.rendering = true;
+  setStoryRenderUI("Merender file video…",
+    "Adegan visual animasi sedang direkam menjadi file " +
+    "MP4/WebM sepanjang " + fmtClock(storyTotal()) +
+    ". Jangan tutup halaman ini; kamu bisa membatalkannya.", 0, true);
+  setStoryRenderStatus("Menyiapkan render " + (S.story.scenes || []).length +
+    " adegan visual…");
+  if ($("storyRenderBox")) {
+    $("storyRenderBox").scrollIntoView({ behavior:"smooth", block:"center" });
+  }
+  try {
+    return await exportVideo({ storyAuto:true, skipFresh:true,
+      noAutoDownload:true });
+  } finally {
+    storyVideoState.rendering = false;
+    if ($("btnStoryCancelRender")) $("btnStoryCancelRender").hidden = true;
+    syncStoryUI(false);
+  }
+}
+
+async function applyGeneratedScript(){
   var box = $("storyGeneratedScript");
   if (!box) return false;
   var text = box.value.trim();
@@ -7124,17 +7540,18 @@ function applyGeneratedScript(){
   storyImages = {};
   S.time = 0;
   storyChanged(true);
-  setStoryStatus("Video diperbarui dari naskah hasil editmu: " +
-    parsed.scenes.length + " adegan, total " + fmtClock(storyTotal()) +
-    ". Narasi dan subtitle memakai naskah ini.", "ok");
+  setStoryStatus("Naskah diperbarui: " + parsed.scenes.length +
+    " adegan visual, total " + fmtClock(storyTotal()) +
+    ". Merender ulang file videonya sekarang…", "ok");
   if (typeof markProjectDirty === "function") markProjectDirty();
+  await renderStoryVideo();
   return true;
 }
 /* Pastikan yang diputar/diunduh adalah masukan terbaru: perubahan naskah
    hasil diterapkan, prompt/naskah yang baru diubah digenerate ulang.
    Mengembalikan true bila pemanggil boleh melanjutkan aksinya. */
 async function ensureStoryFresh(playAfter){
-  if (storyGenScriptDirty) return applyGeneratedScript();
+  if (storyGenScriptDirty) return await applyGeneratedScript();
   var raw = $("storyScript") ? $("storyScript").value : "";
   if (raw.trim() && raw.trim() !== String(S.story.script || "").trim()) {
     var ok = await generateStoryFromInput({ play: !!playAfter });
@@ -7159,7 +7576,7 @@ async function generateStoryFromInput(opts){
     return false;
   }
   storyGenerating = true;
-  if (btn) { btn.disabled = true; btn.textContent = "Sedang Generate…"; }
+  if (btn) { btn.disabled = true; btn.textContent = "Sedang Generate & Render Video…"; }
   try {
     var detected = storyDetectInputKind(raw);
     if (opts.newVariant && detected.kind === "prompt") {
@@ -7228,22 +7645,25 @@ async function generateStoryFromInput(opts){
     S.time = 0;
     storyChanged(true);
     var total = storyTotal();
-    setStoryStatus(storyKindLabel(parsed.kind) + ". Selesai: “" +
+    setStoryStatus(storyKindLabel(parsed.kind) + ". “" +
       S.story.title + "” menjadi " +
-      parsed.scenes.length + " adegan, total " + fmtClock(total) +
-      ", gaya " + (STORY_STYLE_LABELS[parsed.style] || parsed.style) +
+      parsed.scenes.length + " adegan visual animasi, total " +
+      fmtClock(total) + ", gaya " +
+      (STORY_STYLE_LABELS[parsed.style] || parsed.style) +
       (musicSelected()
         ? ", musik " + (S.music === "upload" ? S.musicName
             : MUSIC_TRACKS[S.music].name) : ", tanpa musik") +
       ". " + (parsed.kind === "prompt"
-        ? "Naskah hasil generate tampil di panel hasil dan bisa diedit; " +
-          "narasi serta subtitle hanya membaca naskah itu, bukan prompt-mu. "
-        : "Naskah hasil tampil di panel hasil dan bisa diedit. ") +
-      "Tonton pratinjaunya, lalu ketuk Unduh Video. " +
+        ? "Prompt-mu tidak dibacakan; subtitle memakai naskah hasil " +
+          "generate di panel hasil. "
+        : "") +
+      "Sekarang aplikasi langsung merender file videonya — tunggu " +
+      "progresnya sampai pemutar hasil dan tombol Unduh Video muncul. " +
       storyNarrationNote(), "ok");
     if (typeof markProjectDirty === "function") markProjectDirty();
-    stage.scrollIntoView({ behavior:"smooth", block:"center" });
-    if (opts.play !== false) startStoryPreview();
+    drawFrame();
+    await renderStoryVideo();
+    if (opts.play === true && storyVideoIsFresh()) startStoryPreview();
     return true;
   } finally {
     storyGenerating = false;
@@ -7269,8 +7689,10 @@ var STORY_EXAMPLE = {
 };
 function loadStoryExample(announce){
   S.story.title = STORY_EXAMPLE.title;
-  S.story.scenes = STORY_EXAMPLE.scenes.map(function(cfg){
-    var sc = makeStoryScene(cfg[0]);
+  S.story.scenes = STORY_EXAMPLE.scenes.map(function(cfg, idx){
+    var sc = makeStoryScene(cfg[0], "sinematik", idx,
+      { setting:"mercusuar di tepi laut", role:"penjaga mercusuar",
+        name:"Raka" });
     sc.keyword = cfg[1];
     sc.bg = cfg[2];
     sc.effect = storyDefaultEffect(cfg[2]);
@@ -7353,8 +7775,11 @@ function syncStoryUI(renderScenes){
     $("storyScript").value = S.story.script || "";
   }
   if ($("storyStyle")) $("storyStyle").value = S.story.style || "auto";
+  if (!S.story.narrationMode || S.story.narrationMode === "none") {
+    S.story.narrationMode = "music";
+  }
   if ($("storyNarrationMode")) {
-    $("storyNarrationMode").value = S.story.narrationMode || "device";
+    $("storyNarrationMode").value = S.story.narrationMode;
   }
   if ($("storyMusicMode")) {
     $("storyMusicMode").value = S.story.musicMode || "auto";
@@ -7396,7 +7821,52 @@ function syncStoryUI(renderScenes){
     $("storyResult").hidden = !(S.story.generated && sceneCount);
   }
   if ($("storyResultNote")) {
-    $("storyResultNote").textContent = storyNarrationNote();
+    $("storyResultNote").textContent = storyNarrationNote() +
+      " Visual motion graphics 2D prosedural lokal: latar spesifik, " +
+      "tokoh siluet bergerak, objek penting, kamera, dan efek suasana " +
+      "di tiap adegan.";
+  }
+  if ($("storyVisualList")) {
+    var vlist = $("storyVisualList");
+    vlist.innerHTML = "";
+    (S.story.scenes || []).forEach(function(sc, vi){
+      if (!sc.visual) {
+        sc.visual = storyInferVisual(sc.text,
+          S.story.detectedStyle || "sinematik", vi, {});
+      }
+      var li = document.createElement("li");
+      var bold = document.createElement("b");
+      bold.textContent = "Adegan " + (vi + 1) + " — " +
+        (sc.keyword || "CERITA") + ": ";
+      li.appendChild(bold);
+      li.appendChild(document.createTextNode(
+        storyVisualLabel(sc.visual).replace(/^Visual: /, "")));
+      vlist.appendChild(li);
+    });
+  }
+  if ($("btnStoryPlay") && !storyTtsActive &&
+      !(storyAudioEl && !storyAudioEl.paused) && !storyMusicHandle) {
+    $("btnStoryPlay").textContent =
+      (S.story.narrationMode || "music") === "device"
+        ? "Putar Pratinjau Suara Perangkat" : "Putar Pratinjau";
+  }
+  if ($("btnStoryDownload")) {
+    var dlBtn = $("btnStoryDownload");
+    if (storyVideoState.rendering || S.exporting) {
+      dlBtn.textContent = "Merender Video…";
+      dlBtn.disabled = true;
+    } else if (storyVideoIsFresh()) {
+      dlBtn.disabled = false;
+      dlBtn.textContent = "Unduh Video " +
+        storyVideoState.ext.toUpperCase() + " (" +
+        formatFileSize(storyVideoState.size) + ")";
+    } else if (storyVideoState.url) {
+      dlBtn.disabled = false;
+      dlBtn.textContent = "Render Ulang & Unduh Video";
+    } else {
+      dlBtn.disabled = false;
+      dlBtn.textContent = "Render & Unduh Video";
+    }
   }
   var showKind = !!(S.story.generated && sceneCount);
   if ($("storyKindBadge")) {
@@ -7412,9 +7882,11 @@ function syncStoryUI(renderScenes){
         ? "Cerita dibuat lokal dari templat + unsur prompt-mu" +
           (S.story.promptSummary ? " (" + S.story.promptSummary + ")" : "") +
           ", bukan AI generatif eksternal. Prompt-mu tidak dibacakan — " +
-          "narasi dan subtitle hanya dari naskah hasil di bawah."
-        : "Narasi dan subtitle memakai naskahmu, dibagi otomatis " +
-          "menjadi adegan dengan latar, efek, dan musik.";
+          "adegan visual dan subtitle dibuat dari naskah hasil di bawah, " +
+          "lalu langsung dirender menjadi file video."
+        : "Naskahmu dibagi otomatis menjadi adegan visual animasi " +
+          "dengan latar, tokoh, objek, efek, subtitle, dan musik, lalu " +
+          "langsung dirender menjadi file video.";
   }
   if ($("btnStoryVariant")) {
     $("btnStoryVariant").hidden =
@@ -7427,9 +7899,9 @@ function syncStoryUI(renderScenes){
     $("storyGeneratedScript").value = S.story.generatedScript;
     if ($("storyGenScriptHint")) {
       $("storyGenScriptHint").textContent =
-        "Inilah naskah yang dibacakan narasi dan ditampilkan sebagai " +
-        "subtitle. Edit bila mau, lalu ketuk Perbarui Video — atau " +
-        "langsung Unduh/Putar, perubahanmu diterapkan otomatis.";
+        "Inilah naskah yang ditampilkan sebagai subtitle (dan dibacakan " +
+        "hanya pada mode Pratinjau Suara Perangkat). Edit bila mau, lalu " +
+        "ketuk Perbarui & Render Ulang Video.";
     }
   }
   updateStoryDetectHint();
@@ -7476,6 +7948,7 @@ function renderStoryEditor(){
         ? '<img class="scene-thumb" alt="" src="' + sc.photoDataUrl + '">'
         : "") +
       "</div>" +
+      '<p class="hint">' + escapeHtmlText(storyVisualLabel(sc.visual)) + "</p>" +
       '<div class="field"><label>Narasi / subtitle</label>' +
       '<textarea rows="3" aria-label="Narasi adegan ' + (idx + 1) + '" data-scene-field="text" data-scene-id="' + sc.id +
       '">' + escapeHtmlText(sc.text) + "</textarea></div>" +
@@ -7675,6 +8148,1356 @@ function drawStoryEffects(c, w, h, fx, p, t){
   }
   if (fx.fairy) drawFairyLights(c, w, h, t);
 }
+/* ---------- Lapisan visual adegan: setting + tokoh + objek bergerak ---------- */
+function drawStoryCharacter(c, x, ground, size, t, visual, dir, opts){
+  opts = opts || {};
+  var genre = visual.genre || "sinematik";
+  var action = visual.action || "walk";
+  var speed = action === "chase" ? 11 : action === "wait" || action === "cry" ? 1.6 : 7;
+  var phase = t * speed + (opts.phase || 0);
+  var walking = !(action === "wait" || action === "cry" || action === "read");
+  var bob = walking ? Math.abs(Math.sin(phase)) * size * 0.035
+    : Math.sin(t * 1.8 + (opts.phase || 0)) * size * 0.012;
+  var ink = opts.color || (genre === "horor" ? "#070b12" : "#101827");
+  var accent = genre === "horor" ? "#f5c86b" : genre === "fantasi" ? "#c4b5fd"
+    : genre === "romantis" ? "#fda4af" : genre === "lucu" ? "#fde68a" : "#7dd3fc";
+  c.save();
+  c.translate(x, ground);
+  c.scale(dir || 1, 1);
+  /* bayangan tanah */
+  c.fillStyle = "rgba(0,0,0,0.35)";
+  c.beginPath();
+  c.ellipse(0, size * 0.015, size * 0.24, size * 0.045, 0, 0, Math.PI * 2);
+  c.fill();
+  c.translate(0, -bob);
+  c.lineCap = "round"; c.lineJoin = "round";
+  var type = visual.character || "person";
+  if (type === "cat" || type === "dog") {
+    var bodyY = -size * 0.34, wag = Math.sin(t * 6) * size * 0.08;
+    c.strokeStyle = ink; c.lineWidth = size * 0.07;
+    c.beginPath(); c.moveTo(-size * 0.34, bodyY);
+    c.quadraticCurveTo(-size * 0.55, bodyY - size * 0.2 + wag,
+      -size * 0.48, bodyY - size * 0.42 + wag); c.stroke();
+    c.fillStyle = ink;
+    c.beginPath(); c.ellipse(0, bodyY, size * 0.38, size * 0.2, 0, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(size * 0.4, bodyY - size * 0.16, size * 0.17, 0, Math.PI * 2); c.fill();
+    if (type === "cat") {
+      [-0.09, 0.1].forEach(function(off){
+        c.beginPath();
+        c.moveTo(size * (0.4 + off - 0.07), bodyY - size * 0.28);
+        c.lineTo(size * (0.4 + off), bodyY - size * 0.46);
+        c.lineTo(size * (0.4 + off + 0.08), bodyY - size * 0.27);
+        c.closePath(); c.fill();
+      });
+    } else {
+      c.beginPath(); c.ellipse(size * 0.34, bodyY - size * 0.2,
+        size * 0.07, size * 0.16, 0.4, 0, Math.PI * 2); c.fill();
+    }
+    c.strokeStyle = ink; c.lineWidth = size * 0.075;
+    [-0.24, -0.1, 0.18, 0.3].forEach(function(off, li){
+      var swing = Math.sin(phase + li * Math.PI) * size * 0.09;
+      c.beginPath(); c.moveTo(size * off, bodyY + size * 0.12);
+      c.lineTo(size * off + swing, 0); c.stroke();
+    });
+    c.fillStyle = accent;
+    c.beginPath(); c.arc(size * 0.46, bodyY - size * 0.19, size * 0.028, 0, Math.PI * 2); c.fill();
+    c.restore(); return;
+  }
+  var headR = size * (type === "child" ? 0.145 : 0.115);
+  var hipY = -size * 0.46, shoulderY = -size * 0.74;
+  var headY = shoulderY - headR * 1.55;
+  /* sayap peri / jubah ksatria di belakang badan */
+  if (type === "fairy") {
+    var flutter = 0.75 + Math.sin(t * 14) * 0.25;
+    c.fillStyle = "rgba(196,181,253,0.55)";
+    [-1, 1].forEach(function(side){
+      c.save(); c.translate(-size * 0.04, shoulderY + size * 0.05);
+      c.scale(side * flutter, 1); c.rotate(-0.5);
+      c.beginPath(); c.ellipse(size * 0.24, 0, size * 0.26, size * 0.1, 0, 0, Math.PI * 2);
+      c.fill(); c.restore();
+    });
+  }
+  if (type === "knight") {
+    c.fillStyle = "rgba(124,58,237,0.85)";
+    var capeWave = Math.sin(t * 3) * size * 0.05;
+    c.beginPath();
+    c.moveTo(-size * 0.05, shoulderY);
+    c.quadraticCurveTo(-size * 0.34, hipY, -size * 0.3 + capeWave, -size * 0.04);
+    c.lineTo(size * 0.02, -size * 0.04);
+    c.closePath(); c.fill();
+  }
+  /* kaki */
+  c.strokeStyle = ink; c.lineWidth = size * 0.085;
+  if (type !== "dress" && type !== "fairy") {
+    [-1, 1].forEach(function(side){
+      var swing = walking ? Math.sin(phase + (side > 0 ? 0 : Math.PI)) * size * 0.17 : side * size * 0.07;
+      var lift = walking ? Math.max(0, Math.cos(phase + (side > 0 ? 0 : Math.PI))) * size * 0.06 : 0;
+      c.beginPath(); c.moveTo(0, hipY);
+      c.quadraticCurveTo(swing * 0.5, -size * 0.24, swing, -lift);
+      c.stroke();
+    });
+  }
+  /* badan */
+  c.fillStyle = ink;
+  if (type === "dress" || type === "fairy") {
+    var sway = Math.sin(phase * 0.5) * size * 0.04;
+    c.beginPath();
+    c.moveTo(0, shoulderY - size * 0.03);
+    c.quadraticCurveTo(size * 0.2, hipY, size * 0.26 + sway, -size * 0.02);
+    c.lineTo(-size * 0.26 + sway, -size * 0.02);
+    c.quadraticCurveTo(-size * 0.18, hipY, 0, shoulderY - size * 0.03);
+    c.closePath(); c.fill();
+  } else if (type === "robot") {
+    roundRect(c, -size * 0.17, shoulderY - size * 0.04, size * 0.34, size * 0.34, size * 0.05);
+    c.fill();
+    c.fillStyle = accent;
+    c.beginPath(); c.arc(0, shoulderY + size * 0.12, size * 0.045, 0, Math.PI * 2); c.fill();
+    c.fillStyle = ink;
+  } else {
+    c.beginPath();
+    c.moveTo(-size * 0.14, shoulderY);
+    c.quadraticCurveTo(0, shoulderY - size * 0.07, size * 0.14, shoulderY);
+    c.lineTo(size * 0.11, hipY + size * 0.04);
+    c.lineTo(-size * 0.11, hipY + size * 0.04);
+    c.closePath(); c.fill();
+  }
+  /* lengan: satu mengayun, satu memegang objek bila ada */
+  c.strokeStyle = ink; c.lineWidth = size * 0.07;
+  var holdObj = (visual.objects || []).some(function(o){
+    return ["senter","lentera","ponsel","buku","payung","bunga"].indexOf(o) >= 0;
+  });
+  var armSwing = walking ? Math.sin(phase + Math.PI) * size * 0.13 : Math.sin(t * 1.8) * size * 0.03;
+  c.beginPath(); c.moveTo(-size * 0.08, shoulderY + size * 0.04);
+  c.quadraticCurveTo(-size * 0.2, -size * 0.6, -size * 0.16 + armSwing, -size * 0.44);
+  c.stroke();
+  c.beginPath(); c.moveTo(size * 0.08, shoulderY + size * 0.04);
+  if (holdObj) {
+    c.quadraticCurveTo(size * 0.24, -size * 0.62, size * 0.3, -size * 0.52);
+  } else if (action === "knock" || action === "open") {
+    var reach = size * (0.3 + Math.sin(t * 5) * 0.04);
+    c.quadraticCurveTo(size * 0.24, -size * 0.68, reach, -size * 0.66);
+  } else if (action === "greet" || action === "laugh" || action === "dance") {
+    var wave = Math.sin(t * 6) * size * 0.08;
+    c.quadraticCurveTo(size * 0.26, -size * 0.8, size * 0.3 + wave, -size * 0.98);
+  } else {
+    c.quadraticCurveTo(size * 0.2, -size * 0.6, size * 0.16 - armSwing, -size * 0.44);
+  }
+  c.stroke();
+  if (type === "knight") {
+    c.strokeStyle = "#dbeafe"; c.lineWidth = size * 0.035;
+    c.beginPath(); c.moveTo(size * 0.3, -size * 0.52);
+    c.lineTo(size * 0.52, -size * 0.78); c.stroke();
+  }
+  /* kepala + rambut / helm / antena */
+  c.fillStyle = ink;
+  if (type === "robot") {
+    roundRect(c, -headR, headY - headR, headR * 2, headR * 1.8, headR * 0.4); c.fill();
+    c.strokeStyle = ink; c.lineWidth = size * 0.03;
+    c.beginPath(); c.moveTo(0, headY - headR); c.lineTo(0, headY - headR * 1.7); c.stroke();
+    c.fillStyle = accent;
+    c.beginPath(); c.arc(0, headY - headR * 1.8, size * 0.035, 0, Math.PI * 2); c.fill();
+    [-0.4, 0.4].forEach(function(off){
+      c.beginPath(); c.arc(headR * off, headY, size * 0.028, 0, Math.PI * 2); c.fill();
+    });
+  } else {
+    c.beginPath(); c.arc(0, headY, headR, 0, Math.PI * 2); c.fill();
+    if (type === "knight") {
+      c.fillStyle = "#94a3b8";
+      c.beginPath(); c.arc(0, headY - headR * 0.15, headR * 1.02, Math.PI, Math.PI * 2); c.fill();
+      c.fillRect(-headR, headY - headR * 0.2, headR * 2, headR * 0.28);
+      c.fillStyle = "#c73e4e";
+      c.beginPath();
+      c.moveTo(0, headY - headR * 1.15);
+      c.quadraticCurveTo(-size * 0.16, headY - headR * 1.5 + Math.sin(t * 4) * size * 0.02,
+        -size * 0.2, headY - headR * 0.7);
+      c.lineTo(0, headY - headR * 0.85); c.closePath(); c.fill();
+    } else {
+      /* rambut / tudung dengan rim cahaya genre */
+      c.strokeStyle = accent; c.lineWidth = Math.max(1.5, size * 0.018);
+      c.beginPath(); c.arc(0, headY, headR * 0.98, Math.PI * 1.05, Math.PI * 1.95); c.stroke();
+      if (type === "dress" || type === "fairy") {
+        c.fillStyle = ink;
+        c.beginPath();
+        c.moveTo(-headR, headY - headR * 0.4);
+        c.quadraticCurveTo(-headR * 1.25, shoulderY, -headR * 0.7, shoulderY + size * 0.08);
+        c.lineTo(-headR * 0.25, headY);
+        c.closePath(); c.fill();
+      }
+    }
+    /* mata kecil menghadap arah jalan */
+    if (genre === "horor" || type === "fairy") {
+      c.fillStyle = genre === "horor" ? "#ffe9b0" : "#ffffff";
+      c.beginPath();
+      c.arc(headR * 0.45, headY, Math.max(1.2, size * 0.016), 0, Math.PI * 2);
+      c.fill();
+    }
+  }
+  c.restore();
+}
+function drawStoryShadowFigure(c, x, ground, size, t, alpha){
+  c.save();
+  c.globalAlpha = alpha === undefined ? 0.55 : alpha;
+  var drift = Math.sin(t * 0.7) * size * 0.06;
+  c.translate(x + drift, ground);
+  var g = c.createLinearGradient(0, -size, 0, 0);
+  g.addColorStop(0, "rgba(5,8,14,0.95)");
+  g.addColorStop(1, "rgba(5,8,14,0)");
+  c.fillStyle = g;
+  c.beginPath();
+  c.moveTo(-size * 0.2, 0);
+  c.quadraticCurveTo(-size * 0.24, -size * 0.62, -size * 0.13, -size * 0.82);
+  c.quadraticCurveTo(0, -size * 1.02, size * 0.13, -size * 0.82);
+  c.quadraticCurveTo(size * 0.24, -size * 0.62, size * 0.2, 0);
+  c.closePath(); c.fill();
+  var blink = (t % 3.4) < 3.15 ? 1 : 0.1;
+  c.globalAlpha *= blink;
+  c.fillStyle = "#ffd166";
+  [-0.055, 0.055].forEach(function(off){
+    c.beginPath();
+    c.arc(size * off, -size * 0.86, Math.max(1.4, size * 0.018), 0, Math.PI * 2);
+    c.fill();
+  });
+  c.restore();
+}
+function drawStoryDoor(c, x, y, dw, dh, t, opts){
+  opts = opts || {};
+  var open = clamp(opts.open || 0, 0, 1);
+  c.save();
+  c.translate(x, y);
+  /* cahaya dari celah pintu */
+  var flick = 0.65 + 0.35 * Math.sin(t * 9) * Math.sin(t * 3.7);
+  c.fillStyle = "rgba(255,205,110," + (0.28 * flick + open * 0.5).toFixed(3) + ")";
+  c.fillRect(-dw / 2 - dw * 0.05, -dh, dw * 1.1, dh);
+  c.fillStyle = opts.frame || "#2a1c12";
+  c.fillRect(-dw / 2 - dw * 0.07, -dh - dh * 0.03, dw * 1.14, dh * 1.03);
+  /* daun pintu membuka ke dalam (menyempit) */
+  var leafW = dw * (1 - open * 0.72);
+  var leafGrad = c.createLinearGradient(-dw / 2, 0, -dw / 2 + leafW, 0);
+  leafGrad.addColorStop(0, opts.color || "#4a2f1d");
+  leafGrad.addColorStop(1, "#241407");
+  c.fillStyle = leafGrad;
+  c.fillRect(-dw / 2, -dh, leafW, dh);
+  c.strokeStyle = "rgba(0,0,0,0.55)"; c.lineWidth = Math.max(1.5, dw * 0.02);
+  [0.78, 0.48, 0.18].forEach(function(f){
+    c.strokeRect(-dw / 2 + leafW * 0.14, -dh * f - dh * 0.2,
+      leafW * 0.72, dh * 0.2);
+  });
+  if (opts.number) {
+    c.fillStyle = "#e8dcc0";
+    roundRect(c, -dw * 0.16, -dh * 0.94, dw * 0.32, dh * 0.11, dw * 0.03);
+    c.fill();
+    c.fillStyle = "#7f1d1d";
+    c.font = "900 " + dh * 0.085 + "px system-ui,sans-serif";
+    c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillText(opts.number, 0, -dh * 0.885);
+  }
+  c.fillStyle = "#f5c86b";
+  c.beginPath();
+  c.arc(-dw / 2 + leafW * 0.86, -dh * 0.46, Math.max(2, dw * 0.045), 0, Math.PI * 2);
+  c.fill();
+  if (opts.knock) {
+    for (var k = 0; k < 3; k++) {
+      var kp = frac(t * 0.9 + k / 3);
+      c.strokeStyle = "rgba(255,220,150," + (0.75 * (1 - kp)).toFixed(3) + ")";
+      c.lineWidth = Math.max(1.5, dw * 0.025 * (1 - kp * 0.5));
+      c.beginPath();
+      c.arc(dw * 0.18, -dh * 0.62, dw * (0.12 + kp * 0.5),
+        -Math.PI * 0.7, Math.PI * 0.35);
+      c.stroke();
+    }
+    c.fillStyle = "rgba(255,240,200,0.95)";
+    c.font = "900 " + dh * 0.075 + "px system-ui,sans-serif";
+    c.textAlign = "center";
+    var tokAlpha = 0.55 + 0.45 * Math.sin(t * 5.6);
+    c.globalAlpha = clamp(tokAlpha, 0.15, 1);
+    c.fillText("TOK! TOK!", dw * 0.62, -dh * 0.72);
+    c.globalAlpha = 1;
+  }
+  c.restore();
+}
+function drawStoryLampPost(c, x, ground, size, t, warm){
+  c.save();
+  c.strokeStyle = "#0b1020"; c.lineWidth = size * 0.045; c.lineCap = "round";
+  c.beginPath(); c.moveTo(x, ground); c.lineTo(x, ground - size); c.stroke();
+  var flick = 0.8 + 0.2 * Math.sin(t * 7 + x);
+  softBlob(c, x, ground - size, size * 0.42, size * 0.42,
+    warm ? "rgba(255,205,110," + (0.5 * flick).toFixed(3) + ")"
+         : "rgba(190,225,255," + (0.45 * flick).toFixed(3) + ")");
+  c.fillStyle = warm ? "#ffd98a" : "#dbeafe";
+  c.beginPath(); c.arc(x, ground - size, size * 0.085, 0, Math.PI * 2); c.fill();
+  c.restore();
+}
+function drawStoryStringLights(c, w, y, t, sag){
+  c.save();
+  c.strokeStyle = "rgba(10,14,24,0.8)"; c.lineWidth = Math.max(1.5, w * 0.003);
+  c.beginPath();
+  c.moveTo(-w * 0.02, y);
+  c.quadraticCurveTo(w * 0.5, y + sag, w * 1.02, y);
+  c.stroke();
+  var colors = ["#ffd166","#fda4af","#7dd3fc","#a7f3d0","#c4b5fd"];
+  for (var i = 0; i < 11; i++) {
+    var fx = i / 10;
+    var bx = -w * 0.02 + fx * w * 1.04;
+    var by = y + sag * 2 * fx * (1 - fx) * 2 * 0.5 + sag * 0.12;
+    var tw = 0.55 + 0.45 * Math.sin(t * 3 + i * 1.7);
+    softBlob(c, bx, by, w * 0.045, w * 0.045,
+      "rgba(255,220,150," + (0.35 * tw).toFixed(3) + ")");
+    c.fillStyle = colors[i % colors.length];
+    c.globalAlpha = 0.65 + 0.35 * tw;
+    c.beginPath(); c.arc(bx, by, Math.max(2, w * 0.008), 0, Math.PI * 2); c.fill();
+    c.globalAlpha = 1;
+  }
+  c.restore();
+}
+function drawStoryPine(c, x, ground, size, color){
+  c.fillStyle = color;
+  c.fillRect(x - size * 0.03, ground - size * 0.16, size * 0.06, size * 0.16);
+  for (var k = 0; k < 3; k++) {
+    var ww = size * (0.58 - k * 0.14), yy = ground - size * (0.12 + k * 0.27);
+    c.beginPath();
+    c.moveTo(x - ww / 2, yy); c.lineTo(x, yy - size * 0.42);
+    c.lineTo(x + ww / 2, yy); c.closePath(); c.fill();
+  }
+}
+function drawStorySetting(c, w, h, scene, local, idx, p){
+  var visual = scene.visual;
+  var setting = visual.setting;
+  var genre = visual.genre;
+  var minSide = Math.min(w, h);
+  var ground = h * (h >= w ? 0.805 : 0.83);
+  var dark = genre === "horor" ? "#0a0f0d" : "#101a2e";
+  var mid = genre === "horor" ? "#16211b" : "#1d2b47";
+  var warmWin = "rgba(255,205,110,0.92)";
+  var i, x, y;
+  c.save();
+  /* tanah / lantai dasar agar tokoh berpijak */
+  var floorGrad = c.createLinearGradient(0, ground - h * 0.02, 0, h);
+  floorGrad.addColorStop(0, genre === "horor" ? "rgba(10,16,12,0.92)" : "rgba(13,22,40,0.9)");
+  floorGrad.addColorStop(1, "rgba(3,6,12,0.96)");
+  c.fillStyle = floorGrad;
+  c.fillRect(-w * 0.1, ground, w * 1.2, h - ground + h * 0.1);
+  c.fillStyle = "rgba(255,255,255,0.10)";
+  c.fillRect(-w * 0.1, ground, w * 1.2, Math.max(1.5, minSide * 0.004));
+
+  if (setting === "kos" && idx % 3 === 1) {
+    /* Lorong kos perspektif menuju pintu kamar 13 */
+    var vx = w * 0.5, vy = h * 0.55;
+    c.fillStyle = "#141a16";
+    c.beginPath(); c.moveTo(0, h * 0.36); c.lineTo(vx - w * 0.17, vy - h * 0.13);
+    c.lineTo(vx - w * 0.17, ground); c.lineTo(0, ground); c.closePath(); c.fill();
+    c.fillStyle = "#10160f";
+    c.beginPath(); c.moveTo(w, h * 0.36); c.lineTo(vx + w * 0.17, vy - h * 0.13);
+    c.lineTo(vx + w * 0.17, ground); c.lineTo(w, ground); c.closePath(); c.fill();
+    c.fillStyle = "#1a211c";
+    c.fillRect(vx - w * 0.17, vy - h * 0.13, w * 0.34, ground - vy + h * 0.13);
+    c.fillStyle = "#0d120e";
+    c.beginPath(); c.moveTo(0, h * 0.36); c.lineTo(w, h * 0.36);
+    c.lineTo(vx + w * 0.17, vy - h * 0.13); c.lineTo(vx - w * 0.17, vy - h * 0.13);
+    c.closePath(); c.fill();
+    /* pintu-pintu samping menyempit ke titik hilang */
+    for (i = 0; i < 3; i++) {
+      var f = i / 3, sc2 = 1 - f * 0.62;
+      var lx = w * (0.06 + f * 0.24), rx = w * (0.94 - f * 0.24);
+      var dh2 = h * 0.3 * sc2, dw2 = w * 0.13 * sc2;
+      var baseY = ground - f * h * 0.045;
+      c.fillStyle = i === 1 ? "#33241a" : "#241a12";
+      c.fillRect(lx - dw2 / 2, baseY - dh2, dw2, dh2);
+      c.fillRect(rx - dw2 / 2, baseY - dh2, dw2, dh2);
+      c.fillStyle = "rgba(255,205,110," + (i === 0 ? 0.5 : 0.16) + ")";
+      c.fillRect(lx - dw2 / 2, baseY - 2, dw2, 2);
+      c.fillRect(rx - dw2 / 2, baseY - 2, dw2, 2);
+    }
+    /* garis lantai menuju pintu */
+    c.strokeStyle = "rgba(255,255,255,0.13)"; c.lineWidth = Math.max(1, minSide * 0.003);
+    [-0.34, -0.17, 0, 0.17, 0.34].forEach(function(off){
+      c.beginPath(); c.moveTo(w * (0.5 + off), h);
+      c.lineTo(vx + off * w * 0.42, ground); c.stroke();
+    });
+    drawStoryDoor(c, vx, ground - h * 0.005, w * 0.21, h * 0.27, local,
+      { number:"13", knock:visual.action === "knock",
+        open:visual.action === "open" ? p : 0 });
+    /* lampu lorong berkedip */
+    var lampFlick = Math.sin(local * 11) > -0.85 ? 1 : 0.25;
+    softBlob(c, vx, h * 0.4, w * 0.3, h * 0.09,
+      "rgba(255,230,170," + (0.4 * lampFlick).toFixed(3) + ")");
+    c.fillStyle = "#ffe9b0"; c.globalAlpha = lampFlick;
+    c.beginPath(); c.arc(vx, h * 0.4, minSide * 0.016, 0, Math.PI * 2); c.fill();
+    c.globalAlpha = 1;
+  } else if (setting === "kos") {
+    /* Gedung kos malam / pintu besar bergantian */
+    if (idx % 3 === 2) {
+      c.fillStyle = "#171d18"; c.fillRect(w * 0.08, h * 0.36, w * 0.84, ground - h * 0.36);
+      c.fillStyle = "rgba(255,255,255,0.05)";
+      for (i = 0; i < 6; i++) c.fillRect(w * 0.08, h * (0.42 + i * 0.06), w * 0.84, 2);
+      drawStoryDoor(c, w * 0.64, ground, w * 0.34, h * 0.4, local,
+        { number:"13", knock:visual.action === "knock" || genre === "horor",
+          open:visual.action === "open" ? p : 0 });
+      drawStoryLampPost(c, w * 0.16, ground, h * 0.24, local, true);
+    } else {
+      var bx = w * 0.18, bw = w * 0.64, by = h * 0.38, bh = ground - by;
+      c.fillStyle = dark; c.fillRect(bx, by, bw, bh);
+      c.fillStyle = "#050807";
+      c.beginPath(); c.moveTo(bx - w * 0.04, by); c.lineTo(w * 0.5, by - h * 0.07);
+      c.lineTo(bx + bw + w * 0.04, by); c.closePath(); c.fill();
+      for (var r = 0; r < 3; r++) for (var col = 0; col < 4; col++) {
+        var lit = ((r * 4 + col + idx) % 3 !== 0);
+        var flick2 = lit ? 0.65 + 0.35 * Math.sin(local * 2 + r * 3 + col) : 0.12;
+        c.fillStyle = "rgba(255,205,110," + (lit ? flick2 : 0.12).toFixed(3) + ")";
+        c.fillRect(bx + bw * (0.09 + col * 0.23), by + bh * (0.1 + r * 0.24),
+          bw * 0.13, bh * 0.15);
+      }
+      c.fillStyle = "#e8dcc0";
+      roundRect(c, w * 0.4, by + bh * 0.78, w * 0.2, h * 0.035, 6); c.fill();
+      c.fillStyle = "#7f1d1d"; c.font = "900 " + h * 0.026 + "px system-ui,sans-serif";
+      c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText("KOS", w * 0.5, by + bh * 0.78 + h * 0.018);
+      drawStoryDoor(c, w * 0.5, ground, w * 0.16, h * 0.16, local,
+        { number:"13", knock:visual.action === "knock" });
+      drawStoryLampPost(c, w * 0.1, ground, h * 0.26, local, true);
+      drawStoryLampPost(c, w * 0.9, ground, h * 0.26, local + 2, true);
+    }
+  } else if (setting === "rumah" || setting === "kamar") {
+    if (setting === "kamar") {
+      c.fillStyle = "#1a1626"; c.fillRect(w * 0.06, h * 0.36, w * 0.88, ground - h * 0.36);
+      /* jendela bulan */
+      c.fillStyle = "#0b1238"; c.fillRect(w * 0.1, h * 0.42, w * 0.24, h * 0.2);
+      c.fillStyle = "#eef4ff";
+      c.beginPath(); c.arc(w * 0.27, h * 0.47, minSide * 0.035, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = "#3b2f4a"; c.lineWidth = minSide * 0.008;
+      c.strokeRect(w * 0.1, h * 0.42, w * 0.24, h * 0.2);
+      c.beginPath(); c.moveTo(w * 0.22, h * 0.42); c.lineTo(w * 0.22, h * 0.62); c.stroke();
+      /* ranjang siluet */
+      c.fillStyle = "#0d0a18";
+      c.fillRect(w * 0.08, ground - h * 0.09, w * 0.44, h * 0.09);
+      c.fillRect(w * 0.08, ground - h * 0.16, w * 0.05, h * 0.16);
+      c.fillStyle = "rgba(230,235,255,0.85)";
+      roundRect(c, w * 0.15, ground - h * 0.115, w * 0.16, h * 0.035, 8); c.fill();
+      drawStoryDoor(c, w * 0.86, ground, w * 0.17, h * 0.34, local,
+        { knock:visual.action === "knock", open:visual.action === "open" ? p : 0 });
+    } else {
+      var hx = w * 0.5, hy = ground, hs = minSide;
+      c.fillStyle = dark;
+      c.fillRect(hx - w * 0.3, hy - h * 0.3, w * 0.6, h * 0.3);
+      c.beginPath(); c.moveTo(hx - w * 0.36, hy - h * 0.3);
+      c.lineTo(hx, hy - h * 0.46); c.lineTo(hx + w * 0.36, hy - h * 0.3);
+      c.closePath(); c.fill();
+      c.fillRect(hx + w * 0.18, hy - h * 0.44, w * 0.07, h * 0.12);
+      /* asap cerobong bergerak */
+      for (i = 0; i < 4; i++) {
+        var sp = frac(local * 0.18 + i / 4);
+        softBlob(c, hx + w * 0.215 + Math.sin(local + i) * w * 0.02 + sp * w * 0.06,
+          hy - h * 0.46 - sp * h * 0.12, minSide * (0.03 + sp * 0.05),
+          minSide * (0.03 + sp * 0.05), "rgba(220,230,245," + (0.22 * (1 - sp)).toFixed(3) + ")");
+      }
+      [[-0.19, 0.9], [0.12, 0.45]].forEach(function(cfg, wi){
+        var wx = hx + w * cfg[0], wy = hy - h * 0.24;
+        var fl = cfg[1] * (0.75 + 0.25 * Math.sin(local * 6 + wi * 3));
+        c.fillStyle = "rgba(255,205,110," + fl.toFixed(3) + ")";
+        c.fillRect(wx, wy, w * 0.13, h * 0.11);
+        c.strokeStyle = "#050807"; c.lineWidth = minSide * 0.006;
+        c.strokeRect(wx, wy, w * 0.13, h * 0.11);
+        c.beginPath(); c.moveTo(wx + w * 0.065, wy); c.lineTo(wx + w * 0.065, wy + h * 0.11); c.stroke();
+        if (genre === "horor" && wi === 0) {
+          drawStoryShadowFigure(c, wx + w * 0.065, wy + h * 0.11, h * 0.1, local, 0.75);
+        }
+      });
+      drawStoryDoor(c, hx, ground, w * 0.17, h * 0.24, local,
+        { knock:visual.action === "knock", open:visual.action === "open" ? p : 0 });
+      drawStoryPine(c, w * 0.1, ground, h * 0.34, "#050807");
+      drawStoryPine(c, w * 0.92, ground, h * 0.28, "#050807");
+    }
+  } else if (setting === "sekolah") {
+    c.fillStyle = mid; c.fillRect(w * 0.12, h * 0.44, w * 0.76, ground - h * 0.44);
+    c.fillStyle = "#7c2d12";
+    c.beginPath(); c.moveTo(w * 0.08, h * 0.44); c.lineTo(w * 0.5, h * 0.35);
+    c.lineTo(w * 0.92, h * 0.44); c.closePath(); c.fill();
+    for (i = 0; i < 5; i++) {
+      c.fillStyle = i % 2 ? warmWin : "rgba(190,225,255,0.85)";
+      c.fillRect(w * (0.18 + i * 0.14), h * 0.5, w * 0.09, h * 0.09);
+    }
+    drawStoryDoor(c, w * 0.5, ground, w * 0.15, h * 0.2, local, { color:"#1e3a5f" });
+    /* tiang bendera berkibar */
+    c.strokeStyle = "#dbeafe"; c.lineWidth = minSide * 0.006;
+    c.beginPath(); c.moveTo(w * 0.86, ground); c.lineTo(w * 0.86, h * 0.38); c.stroke();
+    var wave = Math.sin(local * 5) * h * 0.012;
+    c.fillStyle = "#dc2626";
+    c.beginPath(); c.moveTo(w * 0.86, h * 0.38);
+    c.quadraticCurveTo(w * 0.93, h * 0.385 + wave, w * 0.99, h * 0.39 + wave);
+    c.lineTo(w * 0.99, h * 0.425 + wave);
+    c.quadraticCurveTo(w * 0.93, h * 0.42 + wave, w * 0.86, h * 0.425);
+    c.closePath(); c.fill();
+    c.fillStyle = "#f8fafc";
+    c.beginPath(); c.moveTo(w * 0.86, h * 0.425);
+    c.quadraticCurveTo(w * 0.93, h * 0.42 + wave, w * 0.99, h * 0.425 + wave);
+    c.lineTo(w * 0.99, h * 0.46 + wave);
+    c.quadraticCurveTo(w * 0.93, h * 0.455 + wave, w * 0.86, h * 0.46);
+    c.closePath(); c.fill();
+  } else if (setting === "kafe" || setting === "pasar") {
+    var awnY = h * 0.44;
+    c.fillStyle = mid; c.fillRect(w * 0.1, awnY + h * 0.05, w * 0.8, ground - awnY - h * 0.05);
+    c.fillStyle = "rgba(255,214,150,0.92)";
+    c.fillRect(w * 0.16, awnY + h * 0.1, w * 0.42, h * 0.16);
+    c.strokeStyle = "#2a1c12"; c.lineWidth = minSide * 0.007;
+    c.strokeRect(w * 0.16, awnY + h * 0.1, w * 0.42, h * 0.16);
+    c.beginPath(); c.moveTo(w * 0.37, awnY + h * 0.1); c.lineTo(w * 0.37, awnY + h * 0.26); c.stroke();
+    /* awning bergaris bergoyang halus */
+    for (i = 0; i < 8; i++) {
+      c.fillStyle = i % 2 ? "#f8fafc" : (setting === "kafe" ? "#b45309" : "#0f766e");
+      var ax = w * (0.08 + i * 0.105);
+      c.beginPath(); c.moveTo(ax, awnY);
+      c.lineTo(ax + w * 0.105, awnY);
+      c.lineTo(ax + w * 0.12, awnY + h * 0.055 + Math.sin(local * 3 + i) * 2);
+      c.lineTo(ax - w * 0.015, awnY + h * 0.055 + Math.sin(local * 3 + i) * 2);
+      c.closePath(); c.fill();
+    }
+    drawStoryStringLights(c, w, h * 0.4, local, h * 0.05);
+    /* meja + kursi / peti dagangan */
+    [0.24, 0.72].forEach(function(fx, ti){
+      var tx = w * fx;
+      c.fillStyle = "#241407";
+      c.fillRect(tx - w * 0.09, ground - h * 0.075, w * 0.18, h * 0.018);
+      c.fillRect(tx - w * 0.012, ground - h * 0.06, w * 0.024, h * 0.06);
+      if (setting === "pasar") {
+        for (var fi = 0; fi < 5; fi++) {
+          c.fillStyle = ["#f97316","#dc2626","#facc15","#22c55e","#f472b6"][fi];
+          c.beginPath();
+          c.arc(tx - w * 0.06 + fi * w * 0.03,
+            ground - h * 0.09 - (fi % 2) * h * 0.014, minSide * 0.018, 0, Math.PI * 2);
+          c.fill();
+        }
+      }
+    });
+    drawStoryDoor(c, w * 0.78, ground, w * 0.15, h * 0.24, local, { color:"#3f2a16" });
+  } else if (setting === "stasiun") {
+    c.fillStyle = mid; c.fillRect(w * 0.06, h * 0.4, w * 0.88, h * 0.2);
+    c.fillStyle = "#0b1020"; c.fillRect(w * 0.03, h * 0.37, w * 0.94, h * 0.035);
+    c.fillStyle = "#e8dcc0"; roundRect(c, w * 0.36, h * 0.415, w * 0.28, h * 0.04, 6); c.fill();
+    c.fillStyle = "#1e3a5f"; c.font = "900 " + h * 0.028 + "px system-ui,sans-serif";
+    c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillText("STASIUN", w * 0.5, h * 0.436);
+    /* kereta melintas */
+    var trainX = -w * 0.75 + p * w * 1.7;
+    var trainY = ground - h * 0.17;
+    c.fillStyle = "#164e63";
+    roundRect(c, trainX, trainY, w * 0.72, h * 0.13, minSide * 0.03); c.fill();
+    c.fillStyle = "#facc15"; c.fillRect(trainX, trainY + h * 0.095, w * 0.72, h * 0.016);
+    for (i = 0; i < 6; i++) {
+      c.fillStyle = "rgba(224,242,254,0.95)";
+      roundRect(c, trainX + w * (0.05 + i * 0.11), trainY + h * 0.025,
+        w * 0.075, h * 0.05, 5); c.fill();
+    }
+    c.fillStyle = "#0b1020";
+    [0.12, 0.3, 0.55, 0.68].forEach(function(off){
+      c.beginPath(); c.arc(trainX + w * off, ground - h * 0.025, minSide * 0.026, 0, Math.PI * 2); c.fill();
+    });
+    /* rel */
+    c.strokeStyle = "rgba(219,234,254,0.7)"; c.lineWidth = Math.max(2, minSide * 0.005);
+    c.beginPath(); c.moveTo(0, ground - h * 0.012); c.lineTo(w, ground - h * 0.012); c.stroke();
+    for (i = 0; i < 12; i++) {
+      c.fillStyle = "#2a1c12";
+      c.fillRect(w * (i / 11) - w * 0.02, ground - h * 0.006, w * 0.04, h * 0.012);
+    }
+    drawStoryLampPost(c, w * 0.12, ground, h * 0.3, local, false);
+  } else if (setting === "laut" || setting === "mercusuar" || setting === "pantai") {
+    /* dermaga kayu perspektif + tiang + tali */
+    c.fillStyle = "#2a1c12";
+    c.beginPath(); c.moveTo(w * 0.3, ground); c.lineTo(w * 0.44, h * 0.66);
+    c.lineTo(w * 0.6, h * 0.66); c.lineTo(w * 0.78, ground); c.closePath(); c.fill();
+    c.strokeStyle = "rgba(255,220,170,0.35)"; c.lineWidth = Math.max(1, minSide * 0.003);
+    for (i = 0; i < 6; i++) {
+      var fy = h * 0.66 + (ground - h * 0.66) * i / 5;
+      c.beginPath(); c.moveTo(w * (0.44 - i * 0.028), fy);
+      c.lineTo(w * (0.6 + i * 0.036), fy); c.stroke();
+    }
+    [0.36, 0.68].forEach(function(fx){
+      c.fillStyle = "#1a120a";
+      c.fillRect(w * fx, ground - h * 0.12, w * 0.025, h * 0.12);
+    });
+    if (setting === "pantai") {
+      /* payung pantai + pohon palem bergoyang */
+      c.strokeStyle = "#14532d"; c.lineWidth = minSide * 0.014; c.lineCap = "round";
+      c.beginPath(); c.moveTo(w * 0.86, ground);
+      c.quadraticCurveTo(w * 0.88, h * 0.58, w * 0.8, h * 0.5); c.stroke();
+      for (i = 0; i < 6; i++) {
+        var ang = -0.4 - i * 0.42 + Math.sin(local * 1.6 + i) * 0.05;
+        c.beginPath(); c.moveTo(w * 0.8, h * 0.5);
+        c.quadraticCurveTo(w * 0.8 + Math.cos(ang) * w * 0.14,
+          h * 0.5 + Math.sin(ang) * h * 0.06 - h * 0.03,
+          w * 0.8 + Math.cos(ang) * w * 0.22,
+          h * 0.5 + Math.sin(ang) * h * 0.08 + h * 0.03);
+        c.stroke();
+      }
+    }
+    drawStoryLampPost(c, w * 0.14, ground, h * 0.24, local, true);
+  } else if (setting === "hutan" || setting === "gunung") {
+    if (setting === "gunung") {
+      c.fillStyle = "rgba(30,41,59,0.9)";
+      [[0.08, 0.42, 0.5], [0.42, 0.36, 0.86], [0.72, 0.46, 1.05]].forEach(function(pk){
+        c.beginPath(); c.moveTo(w * pk[0], ground);
+        c.lineTo(w * ((pk[0] + pk[2]) / 2), h * pk[1]);
+        c.lineTo(w * pk[2], ground); c.closePath(); c.fill();
+        c.fillStyle = "rgba(248,250,252,0.95)";
+        var apexX = w * ((pk[0] + pk[2]) / 2);
+        c.beginPath(); c.moveTo(apexX - w * 0.045, h * pk[1] + h * 0.055);
+        c.lineTo(apexX, h * pk[1]); c.lineTo(apexX + w * 0.045, h * pk[1] + h * 0.055);
+        c.lineTo(apexX + w * 0.015, h * pk[1] + h * 0.04);
+        c.lineTo(apexX - w * 0.015, h * pk[1] + h * 0.045);
+        c.closePath(); c.fill();
+        c.fillStyle = "rgba(30,41,59,0.9)";
+      });
+    }
+    /* lapisan pinus parallax */
+    for (var layer = 0; layer < 3; layer++) {
+      var drift = (p - 0.5) * w * 0.03 * (layer + 1) * (idx % 2 ? -1 : 1);
+      var col = ["rgba(20,60,45,0.75)", "rgba(13,42,32,0.9)", "#071a12"][layer];
+      for (i = 0; i < 7; i++) {
+        drawStoryPine(c, w * (0.02 + i * 0.16) + drift,
+          ground + layer * h * 0.012,
+          h * (0.2 + layer * 0.07 + (i % 3) * 0.035), col);
+      }
+    }
+    /* jalan setapak */
+    c.fillStyle = "rgba(214,190,150,0.35)";
+    c.beginPath(); c.moveTo(w * 0.4, ground + h * 0.02);
+    c.lineTo(w * 0.48, h * 0.68); c.lineTo(w * 0.56, h * 0.68);
+    c.lineTo(w * 0.68, ground + h * 0.02); c.closePath(); c.fill();
+  } else if (setting === "istana") {
+    /* gerbang portal bercahaya di depan istana (latar) */
+    var portalX = w * 0.5, portalY = ground - h * 0.17;
+    var pulse = 0.75 + 0.25 * Math.sin(local * 2.6);
+    softBlob(c, portalX, portalY, w * 0.3 * pulse, h * 0.2 * pulse,
+      "rgba(167,139,250,0.5)");
+    c.strokeStyle = "rgba(221,214,254,0.95)"; c.lineWidth = minSide * 0.012;
+    c.beginPath(); c.ellipse(portalX, portalY, w * 0.15, h * 0.17, 0, 0, Math.PI * 2); c.stroke();
+    c.strokeStyle = "rgba(125,211,252,0.8)"; c.lineWidth = minSide * 0.006;
+    for (i = 0; i < 3; i++) {
+      c.beginPath();
+      c.ellipse(portalX, portalY, w * (0.05 + i * 0.04), h * (0.06 + i * 0.045),
+        local * (0.6 + i * 0.25), 0, Math.PI * 1.5);
+      c.stroke();
+    }
+    drawStoryStringLights(c, w, h * 0.42, local, h * 0.045);
+    drawStoryPine(c, w * 0.08, ground, h * 0.26, "#0d0722");
+    drawStoryPine(c, w * 0.94, ground, h * 0.3, "#0d0722");
+  } else if (setting === "kota" || setting === "kantor") {
+    /* trotoar + marka jalan bergerak + lampu */
+    c.fillStyle = "#111827"; c.fillRect(0, ground - h * 0.015, w, h * 0.015);
+    c.fillStyle = "rgba(250,204,21,0.85)";
+    for (i = 0; i < 6; i++) {
+      var mx = frac(i / 6 - p * 0.5) * w * 1.1 - w * 0.05;
+      c.fillRect(mx, ground + h * 0.045, w * 0.07, h * 0.008);
+    }
+    if (setting === "kantor") {
+      c.fillStyle = "rgba(15,35,60,0.95)";
+      c.fillRect(w * 0.24, h * 0.36, w * 0.52, ground - h * 0.36);
+      for (var rr = 0; rr < 6; rr++) for (var cc = 0; cc < 5; cc++) {
+        var on2 = ((rr * 5 + cc + idx) % 3 !== 0);
+        c.fillStyle = on2 ? "rgba(190,225,255,0.9)" : "rgba(30,50,80,0.9)";
+        c.fillRect(w * (0.28 + cc * 0.09), h * (0.39 + rr * 0.065), w * 0.06, h * 0.04);
+      }
+    }
+    drawStoryLampPost(c, w * 0.14, ground, h * 0.3, local, true);
+    drawStoryLampPost(c, w * 0.88, ground, h * 0.3, local + 3, true);
+  } else if (setting === "desa" || setting === "taman") {
+    if (setting === "desa") {
+      c.fillStyle = dark; c.fillRect(w * 0.66, h * 0.56, w * 0.24, ground - h * 0.56);
+      c.beginPath(); c.moveTo(w * 0.63, h * 0.56); c.lineTo(w * 0.78, h * 0.47);
+      c.lineTo(w * 0.93, h * 0.56); c.closePath(); c.fill();
+      c.fillStyle = warmWin; c.fillRect(w * 0.72, h * 0.62, w * 0.07, h * 0.07);
+      /* teras sawah */
+      for (i = 0; i < 4; i++) {
+        c.strokeStyle = "rgba(134,239,172," + (0.5 - i * 0.08) + ")";
+        c.lineWidth = minSide * 0.008;
+        c.beginPath();
+        c.moveTo(0, ground - h * (0.02 + i * 0.045));
+        c.quadraticCurveTo(w * 0.3, ground - h * (0.055 + i * 0.045),
+          w * 0.62, ground - h * (0.02 + i * 0.045));
+        c.stroke();
+      }
+    } else {
+      /* pohon besar + bangku + bunga bergoyang */
+      c.strokeStyle = "#2a1c12"; c.lineWidth = minSide * 0.03; c.lineCap = "round";
+      c.beginPath(); c.moveTo(w * 0.84, ground);
+      c.quadraticCurveTo(w * 0.86, h * 0.6, w * 0.8, h * 0.5); c.stroke();
+      for (i = 0; i < 5; i++) {
+        var sway2 = Math.sin(local * 1.4 + i * 2) * w * 0.012;
+        softBlob(c, w * (0.72 + (i % 3) * 0.1) + sway2, h * (0.42 + Math.floor(i / 3) * 0.07),
+          w * 0.13, h * 0.07, "rgba(34,120,70,0.75)");
+      }
+      c.fillStyle = "#3f2a16";
+      c.fillRect(w * 0.62, ground - h * 0.07, w * 0.24, h * 0.018);
+      c.fillRect(w * 0.62, ground - h * 0.115, w * 0.24, h * 0.016);
+      c.fillRect(w * 0.64, ground - h * 0.055, w * 0.02, h * 0.055);
+      c.fillRect(w * 0.82, ground - h * 0.055, w * 0.02, h * 0.055);
+      for (i = 0; i < 16; i++) {
+        var fx2 = w * (0.05 + (i * 0.061) % 0.9);
+        var fy2 = ground - h * 0.012 - (i % 3) * h * 0.012;
+        c.strokeStyle = "rgba(74,222,128,0.8)"; c.lineWidth = 2;
+        c.beginPath(); c.moveTo(fx2, fy2 + h * 0.025);
+        c.quadraticCurveTo(fx2 + Math.sin(local * 2 + i) * 4, fy2, fx2, fy2 - h * 0.012);
+        c.stroke();
+        c.fillStyle = ["#f472b6","#facc15","#f8fafc","#fb923c"][i % 4];
+        c.beginPath(); c.arc(fx2, fy2 - h * 0.016, minSide * 0.011, 0, Math.PI * 2); c.fill();
+      }
+    }
+    drawStoryLampPost(c, w * 0.1, ground, h * 0.26, local, true);
+  } else if (setting === "perpustakaan") {
+    c.fillStyle = "#1c1410"; c.fillRect(w * 0.05, h * 0.36, w * 0.9, ground - h * 0.36);
+    var bookColors = ["#b45309","#0f766e","#7c3aed","#b91c1c","#1d4ed8","#a16207"];
+    [0.08, 0.68].forEach(function(fx, side){
+      for (var shelf = 0; shelf < 3; shelf++) {
+        var sy = h * (0.42 + shelf * 0.13);
+        c.fillStyle = "#3f2a16"; c.fillRect(w * fx, sy + h * 0.085, w * 0.24, h * 0.014);
+        for (i = 0; i < 7; i++) {
+          var bh2 = h * (0.06 + ((i + shelf + side) % 3) * 0.012);
+          c.fillStyle = bookColors[(i + shelf * 2 + side) % bookColors.length];
+          c.fillRect(w * fx + w * 0.012 + i * w * 0.031, sy + h * 0.085 - bh2,
+            w * 0.024, bh2);
+        }
+      }
+    });
+    softBlob(c, w * 0.5, h * 0.52, w * 0.24, h * 0.12, "rgba(255,214,150,0.4)");
+    drawStoryLampPost(c, w * 0.5, ground, h * 0.3, local, true);
+  } else if (setting === "kuburan") {
+    /* gerbang + nisan + pohon mati */
+    c.strokeStyle = "#050807"; c.lineWidth = minSide * 0.016;
+    c.beginPath(); c.moveTo(w * 0.3, ground); c.lineTo(w * 0.3, h * 0.46);
+    c.quadraticCurveTo(w * 0.5, h * 0.38, w * 0.7, h * 0.46);
+    c.lineTo(w * 0.7, ground); c.stroke();
+    for (i = 0; i < 7; i++) {
+      var tx = w * (0.08 + i * 0.14), th = h * (0.09 + (i % 3) * 0.035);
+      c.fillStyle = i % 2 ? "#1f2937" : "#111827";
+      roundRect(c, tx, ground - th, w * 0.07, th, w * 0.03); c.fill();
+      c.strokeStyle = "rgba(220,230,245,0.35)"; c.lineWidth = 1.5;
+      c.beginPath(); c.moveTo(tx + w * 0.035, ground - th + h * 0.02);
+      c.lineTo(tx + w * 0.035, ground - th + h * 0.055); c.stroke();
+    }
+    drawStoryPine(c, w * 0.92, ground, h * 0.34, "#050807");
+  } else {
+    drawStoryLampPost(c, w * 0.16, ground, h * 0.28, local, true);
+    drawStoryPine(c, w * 0.88, ground, h * 0.3, dark);
+    drawStoryStringLights(c, w, h * 0.42, local, h * 0.05);
+  }
+  c.restore();
+  return ground;
+}
+function drawStoryObject(c, key, x, ground, size, t, p, visual){
+  var minSide = size;
+  c.save();
+  c.translate(x, ground);
+  c.lineCap = "round"; c.lineJoin = "round";
+  if (key === "kunci") {
+    var floatY = -size * 0.62 + Math.sin(t * 2.2) * size * 0.05;
+    softBlob(c, 0, floatY, size * 0.42, size * 0.42, "rgba(255,214,120,0.45)");
+    c.save(); c.translate(0, floatY); c.rotate(Math.sin(t * 1.6) * 0.35 - 0.5);
+    c.strokeStyle = "#f5c86b"; c.lineWidth = size * 0.07;
+    c.beginPath(); c.arc(-size * 0.16, 0, size * 0.14, 0, Math.PI * 2); c.stroke();
+    c.beginPath(); c.moveTo(-size * 0.03, 0); c.lineTo(size * 0.34, 0); c.stroke();
+    c.beginPath(); c.moveTo(size * 0.2, 0); c.lineTo(size * 0.2, size * 0.14);
+    c.moveTo(size * 0.33, 0); c.lineTo(size * 0.33, size * 0.18); c.stroke();
+    c.restore();
+  } else if (key === "ponsel") {
+    var py = -size * 0.55 + Math.sin(t * 2) * size * 0.02;
+    softBlob(c, 0, py, size * 0.4, size * 0.4, "rgba(125,211,252,0.4)");
+    c.fillStyle = "#0b1020";
+    roundRect(c, -size * 0.16, py - size * 0.3, size * 0.32, size * 0.6, size * 0.05); c.fill();
+    c.fillStyle = "#dbeafe";
+    roundRect(c, -size * 0.13, py - size * 0.26, size * 0.26, size * 0.52, size * 0.03); c.fill();
+    for (var i = 0; i < 3; i++) {
+      var appear = clamp(p * 3 - i, 0, 1);
+      if (appear <= 0) continue;
+      c.globalAlpha = appear;
+      c.fillStyle = i % 2 ? "#7dd3fc" : "#e2e8f0";
+      roundRect(c, -size * 0.1 + (i % 2) * size * 0.05,
+        py - size * 0.2 + i * size * 0.15, size * 0.16, size * 0.09, size * 0.04);
+      c.fill();
+      c.globalAlpha = 1;
+    }
+    c.fillStyle = "#ef4444";
+    c.beginPath(); c.arc(size * 0.16, py - size * 0.3,
+      size * (0.045 + 0.012 * Math.sin(t * 6)), 0, Math.PI * 2); c.fill();
+  } else if (key === "cermin") {
+    var my = -size * 0.55;
+    c.fillStyle = "#3f2a16";
+    c.beginPath(); c.ellipse(0, my, size * 0.3, size * 0.46, 0, 0, Math.PI * 2); c.fill();
+    var mg = c.createLinearGradient(-size * 0.2, my - size * 0.4, size * 0.2, my + size * 0.4);
+    mg.addColorStop(0, "#cbd5e1"); mg.addColorStop(0.5, "#64748b"); mg.addColorStop(1, "#1e293b");
+    c.fillStyle = mg;
+    c.beginPath(); c.ellipse(0, my, size * 0.24, size * 0.4, 0, 0, Math.PI * 2); c.fill();
+    c.save();
+    c.beginPath(); c.ellipse(0, my, size * 0.24, size * 0.4, 0, 0, Math.PI * 2); c.clip();
+    drawStoryShadowFigure(c, Math.sin(t * 0.9) * size * 0.08,
+      my + size * 0.42, size * 0.78, t, 0.8);
+    c.strokeStyle = "rgba(255,255,255,0.5)"; c.lineWidth = size * 0.03;
+    c.beginPath(); c.moveTo(-size * 0.14, my + size * 0.3);
+    c.lineTo(size * 0.1, my - size * 0.34); c.stroke();
+    c.restore();
+    c.fillStyle = "#241407"; c.fillRect(-size * 0.05, my + size * 0.44, size * 0.1, size * 0.12);
+  } else if (key === "surat") {
+    var sy2 = -size * 0.5 + Math.sin(t * 1.8) * size * 0.03;
+    c.save(); c.translate(0, sy2); c.rotate(Math.sin(t * 1.4) * 0.08);
+    c.fillStyle = "#fef3c7";
+    roundRect(c, -size * 0.34, -size * 0.22, size * 0.68, size * 0.44, size * 0.03); c.fill();
+    c.strokeStyle = "#b45309"; c.lineWidth = size * 0.025;
+    c.beginPath(); c.moveTo(-size * 0.34, -size * 0.22);
+    c.lineTo(0, size * (0.02 - p * 0.3)); c.lineTo(size * 0.34, -size * 0.22); c.stroke();
+    c.fillStyle = "#dc2626";
+    c.beginPath(); c.arc(0, size * 0.02, size * 0.07, 0, Math.PI * 2); c.fill();
+    c.restore();
+  } else if (key === "jam") {
+    var jy = -size * 0.68;
+    c.fillStyle = "#fef3c7";
+    c.beginPath(); c.arc(0, jy, size * 0.3, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = "#3f2a16"; c.lineWidth = size * 0.045;
+    c.beginPath(); c.arc(0, jy, size * 0.3, 0, Math.PI * 2); c.stroke();
+    for (var ti = 0; ti < 12; ti++) {
+      var ta = ti / 12 * Math.PI * 2;
+      c.fillStyle = "#3f2a16";
+      c.beginPath();
+      c.arc(Math.cos(ta) * size * 0.24, jy + Math.sin(ta) * size * 0.24,
+        size * 0.018, 0, Math.PI * 2); c.fill();
+    }
+    var hourA = -Math.PI / 2 + p * Math.PI * 0.6;
+    var minA = -Math.PI / 2 + t * 0.9;
+    c.strokeStyle = "#111827"; c.lineWidth = size * 0.04;
+    c.beginPath(); c.moveTo(0, jy);
+    c.lineTo(Math.cos(hourA) * size * 0.15, jy + Math.sin(hourA) * size * 0.15); c.stroke();
+    c.lineWidth = size * 0.028;
+    c.beginPath(); c.moveTo(0, jy);
+    c.lineTo(Math.cos(minA) * size * 0.23, jy + Math.sin(minA) * size * 0.23); c.stroke();
+  } else if (key === "foto") {
+    var fy = -size * 0.55;
+    c.save(); c.translate(0, fy); c.rotate(-0.04 + Math.sin(t) * 0.015);
+    c.fillStyle = "#3f2a16"; c.fillRect(-size * 0.3, -size * 0.38, size * 0.6, size * 0.76);
+    c.fillStyle = "#e7d8b8"; c.fillRect(-size * 0.24, -size * 0.32, size * 0.48, size * 0.64);
+    c.fillStyle = "#57534e";
+    c.beginPath(); c.arc(0, -size * 0.1, size * 0.13, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(0, size * 0.24, size * 0.2, size * 0.16, 0, Math.PI, Math.PI * 2); c.fill();
+    c.restore();
+  } else if (key === "kopi") {
+    var steam = Math.sin(t * 3) * size * 0.03;
+    c.strokeStyle = "rgba(255,255,255,0.75)"; c.lineWidth = size * 0.035;
+    [-0.1, 0.08].forEach(function(off){
+      c.beginPath(); c.moveTo(size * off, -size * 0.42);
+      c.quadraticCurveTo(size * off + steam, -size * 0.58,
+        size * off - steam, -size * 0.74); c.stroke();
+    });
+    c.fillStyle = "#f8fafc";
+    roundRect(c, -size * 0.24, -size * 0.42, size * 0.48, size * 0.34, size * 0.06); c.fill();
+    c.fillStyle = "#6f3b17";
+    c.beginPath(); c.ellipse(0, -size * 0.42, size * 0.24, size * 0.055, 0, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = "#f8fafc"; c.lineWidth = size * 0.05;
+    c.beginPath(); c.arc(size * 0.3, -size * 0.25, size * 0.11, -Math.PI / 2, Math.PI / 2); c.stroke();
+    c.fillStyle = "#e2e8f0";
+    c.beginPath(); c.ellipse(0, -size * 0.04, size * 0.34, size * 0.05, 0, 0, Math.PI * 2); c.fill();
+  } else if (key === "bunga") {
+    var sway3 = Math.sin(t * 2) * size * 0.04;
+    c.strokeStyle = "#15803d"; c.lineWidth = size * 0.035;
+    [-0.16, 0, 0.16].forEach(function(off){
+      c.beginPath(); c.moveTo(0, 0);
+      c.quadraticCurveTo(size * off * 0.5, -size * 0.3,
+        size * off + sway3, -size * 0.58); c.stroke();
+    });
+    [["#f472b6",-0.16],["#dc2626",0],["#facc15",0.16]].forEach(function(cfg){
+      var cx3 = size * cfg[1] + sway3, cy3 = -size * 0.62;
+      c.fillStyle = cfg[0];
+      for (var pi = 0; pi < 6; pi++) {
+        var pa = pi / 6 * Math.PI * 2 + t * 0.3;
+        c.beginPath();
+        c.arc(cx3 + Math.cos(pa) * size * 0.09, cy3 + Math.sin(pa) * size * 0.09,
+          size * 0.075, 0, Math.PI * 2); c.fill();
+      }
+      c.fillStyle = "#fff7ed";
+      c.beginPath(); c.arc(cx3, cy3, size * 0.055, 0, Math.PI * 2); c.fill();
+    });
+    c.fillStyle = "#fda4af";
+    c.beginPath(); c.moveTo(-size * 0.14, -size * 0.28);
+    c.lineTo(size * 0.14, -size * 0.28); c.lineTo(0, size * 0.02);
+    c.closePath(); c.fill();
+  } else if (key === "ikan") {
+    c.fillStyle = "#e2e8f0";
+    c.beginPath(); c.ellipse(0, -size * 0.08, size * 0.42, size * 0.1, 0, 0, Math.PI * 2); c.fill();
+    var wiggle = Math.sin(t * 7) * size * 0.03;
+    c.fillStyle = "#d97706";
+    c.beginPath(); c.ellipse(-size * 0.04, -size * 0.18, size * 0.3, size * 0.13, -0.12, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.moveTo(size * 0.22, -size * 0.18);
+    c.lineTo(size * 0.42, -size * 0.3 + wiggle);
+    c.lineTo(size * 0.42, -size * 0.06 + wiggle);
+    c.closePath(); c.fill();
+    c.fillStyle = "#111827";
+    c.beginPath(); c.arc(-size * 0.24, -size * 0.21, size * 0.028, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = "rgba(255,255,255,0.8)"; c.lineWidth = size * 0.03;
+    c.beginPath(); c.moveTo(-size * 0.05, -size * 0.36);
+    c.quadraticCurveTo(size * 0.03, -size * 0.5, -size * 0.03, -size * 0.62); c.stroke();
+  } else if (key === "balon") {
+    var by2 = -size * 0.78 + Math.sin(t * 1.8) * size * 0.06;
+    c.strokeStyle = "rgba(255,255,255,0.8)"; c.lineWidth = size * 0.02;
+    c.beginPath(); c.moveTo(0, 0);
+    c.quadraticCurveTo(size * 0.12, by2 * 0.5, 0, by2 + size * 0.3); c.stroke();
+    var bg2 = c.createRadialGradient(-size * 0.1, by2 - size * 0.12, size * 0.05,
+      0, by2, size * 0.34);
+    bg2.addColorStop(0, "#fda4af"); bg2.addColorStop(1, "#be123c");
+    c.fillStyle = bg2;
+    c.beginPath(); c.ellipse(0, by2, size * 0.27, size * 0.33, 0, 0, Math.PI * 2); c.fill();
+  } else if (key === "kue") {
+    [["#fda4af",0.62,0],["#fbcfe8",0.48,0.18],["#fff7ed",0.34,0.34]].forEach(function(cfg){
+      c.fillStyle = cfg[0];
+      roundRect(c, -size * cfg[1] / 2, -size * (0.16 + cfg[2]),
+        size * cfg[1], size * 0.17, size * 0.03); c.fill();
+    });
+    [-0.14, 0, 0.14].forEach(function(off, ci){
+      c.fillStyle = ["#38bdf8","#facc15","#f472b6"][ci];
+      c.fillRect(size * off - size * 0.02, -size * 0.62, size * 0.04, size * 0.13);
+      var flame = 0.8 + 0.3 * Math.sin(t * 9 + ci * 2);
+      softBlob(c, size * off, -size * 0.68, size * 0.09 * flame, size * 0.12 * flame,
+        "rgba(255,190,80,0.65)");
+      c.fillStyle = "#ffb35c";
+      c.beginPath(); c.ellipse(size * off, -size * 0.67,
+        size * 0.028, size * 0.055 * flame, 0, 0, Math.PI * 2); c.fill();
+    });
+  } else if (key === "cincin") {
+    var ry = -size * 0.52 + Math.sin(t * 2) * size * 0.04;
+    softBlob(c, 0, ry, size * 0.42, size * 0.42, "rgba(255,220,150,0.45)");
+    c.strokeStyle = "#f5c86b"; c.lineWidth = size * 0.07;
+    c.beginPath(); c.arc(0, ry, size * 0.24, 0, Math.PI * 2); c.stroke();
+    c.fillStyle = "#bae6fd";
+    c.beginPath();
+    c.moveTo(0, ry - size * 0.42); c.lineTo(size * 0.13, ry - size * 0.24);
+    c.lineTo(0, ry - size * 0.12); c.lineTo(-size * 0.13, ry - size * 0.24);
+    c.closePath(); c.fill();
+    c.strokeStyle = "rgba(255,255,255,0.95)"; c.lineWidth = size * 0.025;
+    var spark = 0.5 + 0.5 * Math.sin(t * 5);
+    c.beginPath();
+    c.moveTo(size * 0.18, ry - size * 0.44); c.lineTo(size * 0.18, ry - size * (0.44 - 0.16 * spark));
+    c.moveTo(size * (0.1 + 0.08 * spark), ry - size * 0.36);
+    c.lineTo(size * (0.26 - 0.08 * spark), ry - size * 0.36); c.stroke();
+  } else if (key === "buku") {
+    var flip = Math.sin(t * 2.4) * 0.5 + 0.5;
+    c.fillStyle = "#fef3c7";
+    c.beginPath(); c.moveTo(0, -size * 0.18);
+    c.quadraticCurveTo(-size * 0.3, -size * 0.3, -size * 0.42, -size * 0.2);
+    c.lineTo(-size * 0.42, size * 0.08);
+    c.quadraticCurveTo(-size * 0.2, -size * 0.02, 0, size * 0.1);
+    c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(0, -size * 0.18);
+    c.quadraticCurveTo(size * 0.3, -size * 0.3, size * 0.42, -size * 0.2);
+    c.lineTo(size * 0.42, size * 0.08);
+    c.quadraticCurveTo(size * 0.2, -size * 0.02, 0, size * 0.1);
+    c.closePath(); c.fill();
+    c.strokeStyle = "rgba(120,90,40,0.7)"; c.lineWidth = size * 0.02;
+    for (var li = 0; li < 3; li++) {
+      c.beginPath(); c.moveTo(-size * 0.34, -size * (0.12 - li * 0.09));
+      c.lineTo(-size * 0.08, -size * (0.08 - li * 0.09)); c.stroke();
+      c.beginPath(); c.moveTo(size * 0.08, -size * (0.08 - li * 0.09));
+      c.lineTo(size * 0.34, -size * (0.12 - li * 0.09)); c.stroke();
+    }
+    c.fillStyle = "rgba(255,251,235,0.95)";
+    c.beginPath(); c.moveTo(0, -size * 0.18);
+    c.quadraticCurveTo(size * (0.2 - flip * 0.4), -size * 0.42,
+      size * (0.4 - flip * 0.8), -size * 0.18);
+    c.lineTo(size * (0.4 - flip * 0.8), size * 0.08);
+    c.quadraticCurveTo(size * (0.2 - flip * 0.4), -size * 0.1, 0, size * 0.1);
+    c.closePath(); c.fill();
+  } else if (key === "sepeda" || key === "motor") {
+    var wheelR = size * 0.19;
+    [-0.34, 0.34].forEach(function(off){
+      c.strokeStyle = "#0b1020"; c.lineWidth = size * 0.05;
+      c.beginPath(); c.arc(size * off, -wheelR, wheelR, 0, Math.PI * 2); c.stroke();
+      c.strokeStyle = "rgba(219,234,254,0.8)"; c.lineWidth = size * 0.018;
+      for (var si = 0; si < 3; si++) {
+        var sa = t * 4 + si * Math.PI / 3;
+        c.beginPath();
+        c.moveTo(size * off - Math.cos(sa) * wheelR, -wheelR - Math.sin(sa) * wheelR);
+        c.lineTo(size * off + Math.cos(sa) * wheelR, -wheelR + Math.sin(sa) * wheelR);
+        c.stroke();
+      }
+    });
+    c.strokeStyle = key === "motor" ? "#dc2626" : "#0ea5e9";
+    c.lineWidth = size * (key === "motor" ? 0.09 : 0.045);
+    c.beginPath(); c.moveTo(-size * 0.34, -wheelR);
+    c.lineTo(-size * 0.05, -size * 0.52); c.lineTo(size * 0.3, -size * 0.5);
+    c.lineTo(size * 0.34, -wheelR);
+    c.moveTo(-size * 0.05, -size * 0.52); c.lineTo(0, -wheelR);
+    c.lineTo(size * 0.34, -wheelR); c.stroke();
+    c.strokeStyle = "#0b1020"; c.lineWidth = size * 0.04;
+    c.beginPath(); c.moveTo(size * 0.3, -size * 0.5);
+    c.lineTo(size * 0.38, -size * 0.68); c.stroke();
+    c.beginPath(); c.moveTo(-size * 0.16, -size * 0.58);
+    c.lineTo(size * 0.02, -size * 0.58); c.stroke();
+    if (key === "motor") {
+      softBlob(c, size * 0.48, -size * 0.55, size * 0.3, size * 0.16,
+        "rgba(255,240,180,0.55)");
+    }
+  } else if (key === "gitar") {
+    c.save(); c.translate(0, -size * 0.42); c.rotate(-0.6 + Math.sin(t * 3) * 0.05);
+    c.fillStyle = "#b45309";
+    c.beginPath(); c.ellipse(0, size * 0.12, size * 0.26, size * 0.3, 0, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(0, -size * 0.14, size * 0.19, size * 0.2, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = "#451a03";
+    c.beginPath(); c.arc(0, -size * 0.02, size * 0.09, 0, Math.PI * 2); c.fill();
+    c.fillStyle = "#3f2a16"; c.fillRect(-size * 0.045, -size * 0.78, size * 0.09, size * 0.5);
+    c.restore();
+    c.fillStyle = "rgba(255,240,200,0.95)";
+    c.font = "900 " + size * 0.22 + "px system-ui,sans-serif";
+    c.textAlign = "center";
+    c.globalAlpha = 0.5 + 0.5 * Math.sin(t * 4);
+    c.fillText("♪", size * 0.36, -size * (0.72 + 0.08 * Math.sin(t * 2)));
+    c.globalAlpha = 1;
+  } else if (key === "lilin" || key === "lentera") {
+    var flame2 = 0.8 + 0.3 * Math.sin(t * 10);
+    if (key === "lentera") {
+      var swingL = Math.sin(t * 2.2) * size * 0.06;
+      c.save(); c.translate(swingL, -size * 0.52); c.rotate(Math.sin(t * 2.2) * 0.1);
+      softBlob(c, 0, 0, size * 0.45, size * 0.45, "rgba(255,205,110,0.5)");
+      c.strokeStyle = "#241407"; c.lineWidth = size * 0.04;
+      c.strokeRect(-size * 0.18, -size * 0.26, size * 0.36, size * 0.52);
+      c.beginPath(); c.moveTo(-size * 0.18, -size * 0.26);
+      c.quadraticCurveTo(0, -size * 0.46, size * 0.18, -size * 0.26); c.stroke();
+      c.fillStyle = "rgba(255,214,150,0.9)";
+      c.fillRect(-size * 0.14, -size * 0.22, size * 0.28, size * 0.44);
+      c.fillStyle = "#ff9f43";
+      c.beginPath(); c.ellipse(0, size * 0.02, size * 0.06, size * 0.13 * flame2, 0, 0, Math.PI * 2); c.fill();
+      c.restore();
+    } else {
+      softBlob(c, 0, -size * 0.42, size * 0.4, size * 0.4, "rgba(255,205,110,0.5)");
+      c.fillStyle = "#fef3c7";
+      roundRect(c, -size * 0.11, -size * 0.36, size * 0.22, size * 0.36, size * 0.03); c.fill();
+      c.fillStyle = "#ff9f43";
+      c.beginPath(); c.ellipse(0, -size * 0.46, size * 0.055, size * 0.12 * flame2, 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = "#fff7ed";
+      c.beginPath(); c.ellipse(0, -size * 0.43, size * 0.025, size * 0.06 * flame2, 0, 0, Math.PI * 2); c.fill();
+    }
+  } else if (key === "tas") {
+    c.fillStyle = "#7c2d12";
+    roundRect(c, -size * 0.34, -size * 0.52, size * 0.68, size * 0.52, size * 0.07); c.fill();
+    c.strokeStyle = "#451a03"; c.lineWidth = size * 0.045;
+    c.beginPath(); c.moveTo(-size * 0.16, -size * 0.52);
+    c.quadraticCurveTo(0, -size * 0.78, size * 0.16, -size * 0.52); c.stroke();
+    c.fillStyle = "#facc15"; c.fillRect(-size * 0.34, -size * 0.3, size * 0.68, size * 0.05);
+    c.fillStyle = "#7dd3fc";
+    c.beginPath(); c.arc(-size * 0.18, -size * 0.16, size * 0.07, 0, Math.PI * 2); c.fill();
+    c.fillStyle = "#f472b6";
+    c.beginPath(); c.arc(size * 0.16, -size * 0.14, size * 0.06, 0, Math.PI * 2); c.fill();
+  } else if (key === "tangga") {
+    c.fillStyle = "#241a12";
+    for (var sti = 0; sti < 5; sti++) {
+      c.fillRect(-size * 0.42 + sti * size * 0.17, -size * (0.12 + sti * 0.16),
+        size * 0.2, size * (0.12 + sti * 0.16));
+    }
+    c.strokeStyle = "#f5c86b"; c.lineWidth = size * 0.035;
+    c.beginPath(); c.moveTo(-size * 0.42, -size * 0.42);
+    c.lineTo(size * 0.44, -size * 1.05); c.stroke();
+  } else if (key === "jendela") {
+    c.fillStyle = "#0b1238"; c.fillRect(-size * 0.3, -size * 0.95, size * 0.6, size * 0.8);
+    c.fillStyle = "#eef4ff";
+    c.beginPath(); c.arc(size * 0.14, -size * 0.78, size * 0.11, 0, Math.PI * 2); c.fill();
+    drawStoryShadowFigure(c, -size * 0.08 + Math.sin(t * 0.8) * size * 0.05,
+      -size * 0.15, size * 0.62, t, 0.8);
+    c.strokeStyle = "#3f2a16"; c.lineWidth = size * 0.06;
+    c.strokeRect(-size * 0.3, -size * 0.95, size * 0.6, size * 0.8);
+    c.beginPath(); c.moveTo(0, -size * 0.95); c.lineTo(0, -size * 0.15);
+    c.moveTo(-size * 0.3, -size * 0.55); c.lineTo(size * 0.3, -size * 0.55); c.stroke();
+  } else if (key === "pohon") {
+    drawStoryPine(c, 0, 0, size * 1.15, "#071a12");
+  } else if (key === "pintu") {
+    drawStoryDoor(c, 0, 0, size * 0.62, size * 1.05, t,
+      { number:visual.setting === "kos" ? "13" : "",
+        knock:visual.action === "knock",
+        open:visual.action === "open" ? p : 0 });
+  } else if (key === "senter") {
+    var sweep = Math.sin(t * 1.7) * 0.35;
+    c.save(); c.translate(0, -size * 0.52); c.rotate(sweep);
+    var cone = c.createLinearGradient(0, 0, size * 1.15, 0);
+    cone.addColorStop(0, "rgba(255,240,180,0.75)");
+    cone.addColorStop(1, "rgba(255,240,180,0)");
+    c.fillStyle = cone;
+    c.beginPath(); c.moveTo(size * 0.12, 0);
+    c.lineTo(size * 1.15, -size * 0.34); c.lineTo(size * 1.15, size * 0.34);
+    c.closePath(); c.fill();
+    c.fillStyle = "#111827";
+    roundRect(c, -size * 0.2, -size * 0.07, size * 0.34, size * 0.14, size * 0.04); c.fill();
+    c.fillStyle = "#fde68a";
+    c.beginPath(); c.arc(size * 0.15, 0, size * 0.07, 0, Math.PI * 2); c.fill();
+    c.restore();
+  } else if (key === "payung") {
+    var sway4 = Math.sin(t * 2) * size * 0.04;
+    c.save(); c.translate(sway4, -size * 0.86); c.rotate(Math.sin(t * 2) * 0.06);
+    for (var ui = 0; ui < 6; ui++) {
+      c.fillStyle = ui % 2 ? "#f8fafc" : "#dc2626";
+      c.beginPath(); c.moveTo(0, 0);
+      c.arc(0, 0, size * 0.52, Math.PI + ui * Math.PI / 6,
+        Math.PI + (ui + 1) * Math.PI / 6);
+      c.closePath(); c.fill();
+    }
+    c.strokeStyle = "#111827"; c.lineWidth = size * 0.035;
+    c.beginPath(); c.moveTo(0, 0); c.lineTo(0, size * 0.62);
+    c.quadraticCurveTo(0, size * 0.78, size * 0.14, size * 0.74); c.stroke();
+    c.restore();
+  } else if (key === "kapal") {
+    var bob2 = Math.sin(t * 1.6) * size * 0.04;
+    c.save(); c.translate(0, -size * 0.14 + bob2); c.rotate(Math.sin(t * 1.6) * 0.05);
+    c.fillStyle = "#0b1626";
+    c.beginPath(); c.moveTo(-size * 0.42, 0); c.lineTo(size * 0.42, 0);
+    c.lineTo(size * 0.28, size * 0.18); c.lineTo(-size * 0.28, size * 0.18);
+    c.closePath(); c.fill();
+    c.fillRect(-size * 0.015, -size * 0.62, size * 0.03, size * 0.62);
+    c.fillStyle = "rgba(240,246,255,0.95)";
+    c.beginPath(); c.moveTo(size * 0.04, -size * 0.6);
+    c.lineTo(size * 0.04, -size * 0.04); c.lineTo(size * 0.36, -size * 0.04);
+    c.closePath(); c.fill();
+    c.fillStyle = "#facc15";
+    c.beginPath(); c.arc(-size * 0.3, -size * 0.08, size * 0.045, 0, Math.PI * 2); c.fill();
+    c.restore();
+  } else if (key === "mercusuar") {
+    var lh = size * 1.15;
+    for (var li2 = 0; li2 < 5; li2++) {
+      c.fillStyle = li2 % 2 ? "#e8eef7" : "#c73e4e";
+      var segW = size * (0.34 - li2 * 0.03);
+      c.fillRect(-segW / 2, -lh * (li2 + 1) / 5, segW, lh / 5);
+    }
+    c.fillStyle = "#111827"; c.fillRect(-size * 0.16, -lh - size * 0.14, size * 0.32, size * 0.14);
+    var beamA = Math.sin(t * 0.8) * 0.45;
+    c.save(); c.translate(0, -lh - size * 0.07); c.rotate(beamA);
+    var beam = c.createLinearGradient(0, 0, -size * 1.6, 0);
+    beam.addColorStop(0, "rgba(255,240,180,0.65)");
+    beam.addColorStop(1, "rgba(255,240,180,0)");
+    c.fillStyle = beam;
+    c.beginPath(); c.moveTo(0, 0); c.lineTo(-size * 1.6, -size * 0.22);
+    c.lineTo(-size * 1.6, size * 0.22); c.closePath(); c.fill();
+    c.restore();
+    softBlob(c, 0, -lh - size * 0.07, size * 0.3, size * 0.3, "rgba(255,240,180,0.8)");
+  } else if (key === "kereta") {
+    c.fillStyle = "#164e63";
+    roundRect(c, -size * 0.55, -size * 0.62, size * 1.1, size * 0.44, size * 0.08); c.fill();
+    for (var wi = 0; wi < 4; wi++) {
+      c.fillStyle = "rgba(224,242,254,0.95)";
+      roundRect(c, -size * 0.46 + wi * size * 0.25, -size * 0.54,
+        size * 0.17, size * 0.2, 4); c.fill();
+    }
+    c.fillStyle = "#0b1020";
+    [-0.34, 0.34].forEach(function(off){
+      c.beginPath(); c.arc(size * off, -size * 0.1, size * 0.1, 0, Math.PI * 2); c.fill();
+    });
+  } else if (key === "lampu") {
+    drawStoryLampPost(c, 0, 0, size * 1.05, t, true);
+  } else if (key === "jejak") {
+    for (var fi2 = 0; fi2 < 6; fi2++) {
+      var appear2 = clamp(p * 6 - fi2, 0, 1);
+      if (appear2 <= 0) continue;
+      c.globalAlpha = appear2 * 0.8;
+      c.fillStyle = "rgba(190,225,255,0.85)";
+      c.beginPath();
+      c.ellipse(-size * 0.5 + fi2 * size * 0.2,
+        -size * 0.03 - (fi2 % 2) * size * 0.07,
+        size * 0.055, size * 0.1, 0.4, 0, Math.PI * 2);
+      c.fill();
+      c.globalAlpha = 1;
+    }
+  } else if (key === "bayangan") {
+    drawStoryShadowFigure(c, 0, 0, size * 1.25, t, 0.65);
+  } else if (key === "portal") {
+    var pulse2 = 0.8 + 0.2 * Math.sin(t * 3);
+    softBlob(c, 0, -size * 0.55, size * 0.55 * pulse2, size * 0.65 * pulse2,
+      "rgba(167,139,250,0.55)");
+    c.strokeStyle = "rgba(221,214,254,0.95)"; c.lineWidth = size * 0.05;
+    c.beginPath(); c.ellipse(0, -size * 0.55, size * 0.34, size * 0.52, 0, 0, Math.PI * 2); c.stroke();
+    c.strokeStyle = "rgba(125,211,252,0.85)"; c.lineWidth = size * 0.03;
+    c.beginPath(); c.ellipse(0, -size * 0.55, size * 0.2, size * 0.36, t * 0.8, 0, Math.PI * 1.5); c.stroke();
+  } else if (key === "bintang") {
+    var sp2 = frac(t * 0.35);
+    var sx = -size * 0.7 + sp2 * size * 1.4;
+    var sy3 = -size * 1.25 + sp2 * size * 0.85;
+    var trail = c.createLinearGradient(sx - size * 0.55, sy3 - size * 0.34, sx, sy3);
+    trail.addColorStop(0, "rgba(255,240,180,0)");
+    trail.addColorStop(1, "rgba(255,240,180,0.95)");
+    c.strokeStyle = trail; c.lineWidth = size * 0.05;
+    c.beginPath(); c.moveTo(sx - size * 0.55, sy3 - size * 0.34);
+    c.lineTo(sx, sy3); c.stroke();
+    softBlob(c, sx, sy3, size * 0.24, size * 0.24, "rgba(255,240,180,0.8)");
+    c.fillStyle = "#fff7d6";
+    c.beginPath(); c.arc(sx, sy3, size * 0.06, 0, Math.PI * 2); c.fill();
+  } else if (key === "naga") {
+    var flyY = -size * 1.05 + Math.sin(t * 1.8) * size * 0.08;
+    var flap2 = Math.sin(t * 7) * size * 0.16;
+    c.save(); c.translate(Math.sin(t * 0.5) * size * 0.14, flyY);
+    c.fillStyle = "#14532d";
+    [-1, 1].forEach(function(side){
+      c.beginPath(); c.moveTo(0, 0);
+      c.quadraticCurveTo(side * size * 0.42, -size * 0.3 - flap2,
+        side * size * 0.66, -size * 0.08 - flap2);
+      c.quadraticCurveTo(side * size * 0.34, size * 0.02, 0, size * 0.08);
+      c.closePath(); c.fill();
+    });
+    c.beginPath(); c.ellipse(0, 0, size * 0.34, size * 0.14, 0, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.moveTo(-size * 0.3, 0);
+    c.quadraticCurveTo(-size * 0.62, size * 0.12, -size * 0.78, -size * 0.08);
+    c.quadraticCurveTo(-size * 0.5, -size * 0.02, -size * 0.3, -size * 0.08);
+    c.closePath(); c.fill();
+    c.beginPath(); c.arc(size * 0.38, -size * 0.08, size * 0.13, 0, Math.PI * 2); c.fill();
+    c.fillStyle = "#facc15";
+    c.beginPath(); c.arc(size * 0.42, -size * 0.11, size * 0.028, 0, Math.PI * 2); c.fill();
+    var fire = 0.6 + 0.4 * Math.sin(t * 6);
+    softBlob(c, size * 0.62, -size * 0.04, size * 0.24 * fire, size * 0.12 * fire,
+      "rgba(255,150,60,0.65)");
+    c.restore();
+  } else if (key === "peri") {
+    var hover = -size * 0.72 + Math.sin(t * 2.6) * size * 0.07;
+    softBlob(c, 0, hover, size * 0.4, size * 0.4, "rgba(196,181,253,0.55)");
+    drawStoryCharacter(c, 0, hover + size * 0.34, size * 0.68, t,
+      { genre:"fantasi", character:"fairy", action:"fly", objects:[] }, 1, {});
+    for (var si2 = 0; si2 < 8; si2++) {
+      var sa2 = t * 2 + si2 * Math.PI / 4;
+      c.fillStyle = "rgba(255,240,190," + (0.4 + 0.6 * Math.abs(Math.sin(t * 3 + si2))).toFixed(3) + ")";
+      c.beginPath();
+      c.arc(Math.cos(sa2) * size * 0.34, hover + Math.sin(sa2) * size * 0.3,
+        size * 0.025, 0, Math.PI * 2); c.fill();
+    }
+  } else if (key === "kucing" || key === "anjing") {
+    drawStoryCharacter(c, 0, 0, size * 0.62, t,
+      { genre:visual.genre, character:key, action:visual.action, objects:[] }, 1,
+      { phase:2 });
+  }
+  c.restore();
+}
+function drawStoryVisualLayer(c, w, h, scene, local, idx, opts){
+  opts = opts || {};
+  if (!scene.visual) {
+    scene.visual = storyInferVisual(scene.text, S.story.detectedStyle || "sinematik",
+      idx, {});
+  }
+  var visual = scene.visual;
+  var dur = clamp(Number(scene.duration) || 5, 1, 30);
+  var p = clamp(local / dur, 0, 1);
+  var minSide = Math.min(w, h);
+  var portrait = h >= w;
+  c.save();
+  /* gerakan kamera per adegan */
+  var camScale = 1, camX = 0, camY = 0, camRot = 0;
+  if (visual.camera === "zoom") camScale = 1.02 + p * 0.09;
+  else if (visual.camera === "push") {
+    camScale = 1.03 + p * 0.14;
+    camX = Math.sin(local * 13) * minSide * 0.004 * p;
+    camY = Math.cos(local * 11) * minSide * 0.003 * p;
+  } else if (visual.camera === "pull") camScale = 1.12 - p * 0.1;
+  else if (visual.camera === "pan") camX = (idx % 2 ? 1 : -1) * (p - 0.5) * w * 0.045;
+  else if (visual.camera === "orbit") {
+    camScale = 1.05;
+    camX = Math.sin(p * Math.PI) * w * 0.03;
+    camY = -Math.sin(p * Math.PI) * h * 0.012;
+    camRot = Math.sin(p * Math.PI * 2) * 0.006;
+  } else if (visual.camera === "parallax") {
+    camScale = 1.04 + p * 0.04;
+    camX = (p - 0.5) * w * 0.03;
+  }
+  c.translate(w / 2 + camX, h * 0.62 + camY);
+  c.scale(camScale, camScale);
+  c.rotate(camRot);
+  c.translate(-w / 2, -h * 0.62);
+
+  var ground = h * (portrait ? 0.805 : 0.83);
+  if (!opts.photo) {
+    ground = drawStorySetting(c, w, h, scene, local, idx, p);
+  }
+  var charSize = minSide * (portrait ? 0.36 : 0.42);
+  if (visual.character === "cat" || visual.character === "dog") charSize *= 0.72;
+  if (visual.character === "child") charSize *= 0.78;
+  /* posisi tokoh bergerak mengikuti aksi */
+  var startX = w * 0.3, endX = w * 0.58;
+  if (visual.action === "chase") { startX = w * 0.18; endX = w * 0.72; }
+  else if (visual.action === "wait" || visual.action === "cry" ||
+           visual.action === "read") { startX = w * 0.42; endX = w * 0.46; }
+  else if (visual.action === "knock" || visual.action === "open") {
+    startX = w * 0.34; endX = w * 0.52;
+  } else if (visual.action === "greet" || visual.action === "laugh") {
+    startX = w * 0.34; endX = w * 0.44;
+  }
+  if (visual.setting === "kos" && idx % 3 === 1) {
+    /* di lorong tokoh berjalan mendekati pintu 13: makin kecil ke titik hilang */
+    var corridorP = p;
+    var cx = w * 0.5 + Math.sin(local * 7) * w * 0.008;
+    var cGround = ground - corridorP * h * 0.035;
+    var cSize = charSize * (1 - corridorP * 0.28);
+    drawStoryCharacter(c, cx, cGround, cSize, local, visual, 1, {});
+    if (visual.genre === "horor" && p > 0.45) {
+      drawStoryShadowFigure(c, w * 0.5, ground - h * 0.01, charSize * 1.05,
+        local, clamp((p - 0.45) * 1.4, 0, 0.6));
+    }
+  } else {
+    var easeP = p * p * (3 - 2 * p);
+    var charX = startX + (endX - startX) * easeP;
+    /* bayangan horor mengintai di belakang tokoh */
+    if (visual.genre === "horor" &&
+        (visual.action === "whisper" || visual.action === "knock" ||
+         visual.beat === "escalation" || visual.beat === "twist" ||
+         (visual.objects || []).indexOf("bayangan") >= 0)) {
+      drawStoryShadowFigure(c, charX - w * 0.24 + Math.sin(local * 0.8) * w * 0.02,
+        ground, charSize * 1.12, local, 0.5 + 0.25 * Math.sin(local * 1.3));
+    }
+    /* portal di belakang tokoh fantasi */
+    if ((visual.objects || []).indexOf("portal") >= 0 &&
+        visual.setting !== "istana") {
+      drawStoryObject(c, "portal", charX, ground, charSize * 0.95, local, p, visual);
+    }
+    drawStoryCharacter(c, charX, ground, charSize, local, visual, 1, {});
+    /* tokoh kedua untuk romantis / menyapa / tertawa */
+    if (visual.genre === "romantis" || visual.action === "greet" ||
+        visual.action === "laugh" || visual.action === "dance") {
+      var partnerVisual = {
+        genre:visual.genre, action:visual.action, objects:[],
+        character:visual.character === "dress" ? "person" : "dress"
+      };
+      var partnerX = w * 0.78 - easeP * w * 0.14;
+      drawStoryCharacter(c, partnerX, ground, charSize * 0.97, local,
+        partnerVisual, -1, { phase:2.4 });
+    }
+    /* objek yang dipegang tokoh */
+    var held = (visual.objects || []).filter(function(o){
+      return ["senter","lentera","payung"].indexOf(o) >= 0;
+    })[0];
+    if (held === "senter") {
+      drawStoryObject(c, "senter", charX + charSize * 0.3,
+        ground - charSize * 0.0, charSize * 0.62, local, p, visual);
+    } else if (held === "lentera") {
+      drawStoryObject(c, "lentera", charX + charSize * 0.34, ground,
+        charSize * 0.55, local, p, visual);
+    } else if (held === "payung") {
+      drawStoryObject(c, "payung", charX, ground, charSize * 0.95, local, p, visual);
+    }
+  }
+  /* objek penting lain di latar depan, bergantian sisi */
+  var skip = { senter:1, lentera:1, payung:1, portal:1, bayangan:1 };
+  if (visual.setting === "kos" || visual.setting === "rumah" ||
+      visual.setting === "kamar") skip.pintu = 1;
+  if (visual.setting === "stasiun") skip.kereta = 1;
+  if (visual.setting === "laut" || visual.setting === "mercusuar") {
+    skip.mercusuar = 1;
+  }
+  if (visual.character === "cat") skip.kucing = 1;
+  if (visual.character === "dog") skip.anjing = 1;
+  if (visual.character === "fairy") skip.peri = 1;
+  var foreground = (visual.objects || []).filter(function(o){ return !skip[o]; });
+  foreground.slice(0, 3).forEach(function(key, oi){
+    var positions = [
+      [w * 0.8, ground, charSize * 0.72],
+      [w * 0.15, ground, charSize * 0.58],
+      [w * 0.88, ground - h * 0.02, charSize * 0.5]
+    ];
+    if (key === "naga" || key === "bintang" || key === "peri") {
+      positions[oi] = [w * (0.68 - oi * 0.2), h * 0.52, charSize * 0.8];
+    }
+    if (key === "kucing" || key === "anjing") {
+      positions[oi] = [w * (0.68 + easeP2(p) * 0.08), ground, charSize * 0.8];
+    }
+    if (key === "jejak") {
+      positions[oi] = [w * 0.5, ground + h * 0.015, charSize * 0.9];
+    }
+    var pos = positions[oi];
+    drawStoryObject(c, key, pos[0], pos[1], pos[2], local, p, visual);
+  });
+  function easeP2(v){ return v * v * (3 - 2 * v); }
+  c.restore();
+}
+
 function drawStoryBackground(c, w, h, scene, local, idx){
   var bg = scene.bg || "malam";
   var dur = clamp(Number(scene.duration) || 5, 1, 30);
@@ -7952,6 +9775,7 @@ function drawStoryBase(c, w, h, scene, local, idx){
       S.photo = savedPhoto; S.duration = savedDuration;
       effects = savedEffects; S.overlay.text = savedOverlayText;
     }
+    drawStoryVisualLayer(c, w, h, scene, local, idx, { photo:true });
     var shade = c.createLinearGradient(0, h * 0.45, 0, h);
     shade.addColorStop(0, "rgba(0,0,0,0)");
     shade.addColorStop(1, "rgba(0,0,0,0.55)");
@@ -7965,6 +9789,7 @@ function drawStoryBase(c, w, h, scene, local, idx){
   drawStoryBackground(c, w, h, scene.bg === "photo"
     ? Object.assign({}, scene, { bg:"malam" }) : scene, local, idx);
   var dur = clamp(Number(scene.duration) || 5, 1, 30);
+  drawStoryVisualLayer(c, w, h, scene, local, idx, {});
   drawStoryEffects(c, w, h, fx, clamp(local / dur, 0, 1), local + idx * 7.3);
 }
 function drawStoryText(c, w, h, info, t){
@@ -8005,14 +9830,14 @@ function drawStoryText(c, w, h, info, t){
   if (S.story.keywords !== false && scene.keyword) {
     var kw = String(scene.keyword).trim().toUpperCase();
     if (kw) {
-      var kwSize = minSide * 0.105;
+      var kwSize = minSide * 0.082;
       c.font = "900 " + kwSize + "px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
       while (c.measureText(kw).width > w * 0.86 && kwSize > minSide * 0.04) {
         kwSize *= 0.92;
         c.font = "900 " + kwSize + "px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
       }
       var pop = 1 - Math.pow(1 - clamp(local / 0.55, 0, 1), 3);
-      var kwY = h * (portrait ? 0.34 : 0.38) +
+      var kwY = h * (portrait ? 0.295 : 0.32) +
         Math.sin(local * 1.4) * minSide * 0.006;
       c.save();
       c.translate(w / 2, kwY);
@@ -8261,7 +10086,7 @@ function startStoryPreview(){
   refreshPlayBtn();
   if ($("btnStoryPlay")) $("btnStoryPlay").textContent = "Jeda Pratinjau";
   startStoryMusicPreview();
-  var mode = S.story.narrationMode || "device";
+  var mode = S.story.narrationMode || "music";
   if (mode === "upload" && storyNarrationBuffer && storyAudioEl) {
     try {
       storyAudioEl.currentTime = Math.min(S.time,
@@ -8286,24 +10111,24 @@ function playStoryPreview(){
   var isPlayingAudio = storyTtsActive ||
     (storyAudioEl && !storyAudioEl.paused) || !!storyMusicHandle;
   if (S.playing && (isPlayingAudio ||
-      (S.story.narrationMode || "device") === "none" || !musicSelected())) {
+      (S.story.narrationMode || "music") === "music" || !musicSelected())) {
     S.playing = false;
     refreshPlayBtn();
     stopStoryAudioPreview();
     return;
   }
   if (startStoryPreview()) {
-    var mode = S.story.narrationMode || "device";
+    var mode = S.story.narrationMode || "music";
     setStoryStatus(mode === "upload" && storyNarrationBuffer
       ? "Memutar pratinjau dengan audio narasi unggahan dan musik latar."
-      : mode === "none"
-        ? "Memutar pratinjau tanpa narasi" +
-          (musicSelected() ? ", dengan musik latar." : ".")
-        : mode === "upload"
-          ? "Memutar pratinjau visual dan musik. Audio narasi belum " +
-            "diunggah, jadi belum ada suara narasi."
-          : "Memutar pratinjau dengan suara perangkat. Suara ini tidak " +
-            "ikut terekspor; pilih Unggah Audio agar narasi masuk file.",
+      : mode === "upload"
+        ? "Memutar pratinjau visual dan musik. Audio narasi belum " +
+          "diunggah, jadi belum ada suara narasi."
+        : mode === "device"
+          ? "Memutar Pratinjau Suara Perangkat: naskah dibacakan TTS " +
+            "hanya untuk pratinjau dan tidak masuk file video."
+          : "Memutar pratinjau visual dengan musik latar, tanpa narasi " +
+            "yang dibacakan.",
       "ok");
     stage.scrollIntoView({ behavior:"smooth", block:"center" });
   }
@@ -8603,6 +10428,7 @@ function buildStoryHtml(){
         id: sc.id, text: sc.text, keyword: sc.keyword || "",
         duration: clamp(Number(sc.duration) || 5, 1, 30),
         bg: sc.bg || "malam", effect: sc.effect || "",
+        visual: sc.visual || null,
         photo: sc.bg === "photo" ? (sc.photoDataUrl || "") : ""
       };
     })
@@ -8701,6 +10527,13 @@ safe("story motion", function(){
     S.story.promptSummary = "";
     S.story.variant = 0;
     storyGenScriptDirty = false;
+    storyVideoState = { url:"", fileName:"", ext:"", size:0,
+      signature:"", rendering:false };
+    if ($("storyRenderBox")) $("storyRenderBox").hidden = true;
+    if ($("storyResultVideo")) {
+      $("storyResultVideo").removeAttribute("src");
+      $("storyResultVideo").hidden = true;
+    }
     syncStoryUI(false);
     setStoryStatus("Kolom dikosongkan. Tempel prompt atau naskah baru " +
       "lalu tekan Generate Video Cerita, atau pakai contohnya.");
@@ -8719,9 +10552,12 @@ safe("story motion", function(){
     S.story.narrationMode = this.value;
     stopStoryAudioPreview();
     syncStoryUI(false);
+    if (this.value === "music" && S.story.musicMode === "none") {
+      S.story.musicMode = "auto";
+    }
     if (this.value === "upload" && !storyNarrationBuffer) {
       setStoryStatus("Pilih file audio narasi rekamanmu. Audio itu akan " +
-        "ikut terekspor bersama musik dan subtitle.");
+        "masuk file video bersama musik dan subtitle.");
       $("storyNarrationInput").click();
     } else {
       setStoryStatus(storyNarrationNote());
@@ -8745,12 +10581,26 @@ safe("story motion", function(){
     if (typeof markProjectDirty === "function") markProjectDirty();
   });
   on($("btnStoryDownload"), "click", async function(){
+    if (S.exporting || storyVideoState.rendering) return;
     if (!(S.story.scenes || []).length || !S.story.generated) {
       setStoryStatus("Generate video ceritanya dulu, lalu unduh hasilnya.", "err");
       return;
     }
     stopStoryAudioPreview();
-    if (await ensureStoryFresh(false)) exportVideo();
+    var rawNow = $("storyScript") ? $("storyScript").value : "";
+    var needsGenerate = storyGenScriptDirty ||
+      (rawNow.trim() && rawNow.trim() !== String(S.story.script || "").trim());
+    if (needsGenerate) {
+      await ensureStoryFresh(false);
+      if (storyVideoIsFresh()) downloadStoryVideoFile();
+      return;
+    }
+    if (storyVideoIsFresh()) { downloadStoryVideoFile(); return; }
+    if (await renderStoryVideo()) downloadStoryVideoFile();
+  });
+  on($("btnStoryCancelRender"), "click", function(){
+    S.cancelExport = true;
+    setStoryRenderStatus("Membatalkan render…");
   });
   /* Ukuran hasil di Edit Adegan (Opsional), tersinkron dengan kontrol utama */
   on($("storyScale"), "change", function(){
@@ -8903,12 +10753,12 @@ safe("story motion", function(){
     stopStoryAudioPreview();
     storyNarrationBuffer = null;
     S.story.narrationName = "";
-    if (S.story.narrationMode === "upload") S.story.narrationMode = "device";
+    if (S.story.narrationMode === "upload") S.story.narrationMode = "music";
     storyAudioEl = null;
     if (storyNarrationUrl) URL.revokeObjectURL(storyNarrationUrl);
     storyNarrationUrl = "";
     $("storyNarrationStatus").textContent =
-      "Audio narasi unggahan dihapus. Pratinjau bisa memakai suara perangkat; ekspor berisi musik + subtitle.";
+      "Audio narasi unggahan dihapus. Pilihan audio kembali ke Video + Musik.";
     $("storyNarrationStatus").className = "status";
     syncStoryUI(false);
     if (typeof markProjectDirty === "function") markProjectDirty();
@@ -8924,10 +10774,7 @@ safe("story motion", function(){
     if (typeof markProjectDirty === "function") markProjectDirty();
   });
   on($("btnStoryApplyScript"), "click", function(){
-    if (applyGeneratedScript()) {
-      stage.scrollIntoView({ behavior:"smooth", block:"center" });
-      startStoryPreview();
-    }
+    applyGeneratedScript();
   });
   on($("btnStoryCopyScript"), "click", function(){
     copyText($("storyGeneratedScript").value, $("storyStatus"),
@@ -10238,7 +12085,10 @@ function setControlsEnabled(onState){
     ".quality-btn[data-quality],.music-btn[data-music],[data-sample]," +
     "[data-app-mode],#storyPanel button,#storyPanel input," +
     "#storyPanel select,#storyPanel textarea")
-  .forEach(function(btn){ btn.disabled = !onState; });
+  .forEach(function(btn){
+    if (btn.id === "btnStoryCancelRender") { btn.disabled = false; return; }
+    btn.disabled = !onState;
+  });
 }
 function exportFileName(size, fps, ext){
   var now = new Date();
@@ -10263,11 +12113,21 @@ function loadImage(src){
     img.src = src;
   });
 }
-async function exportVideo(){
-  if (S.exporting) return;
-  if (S.mode === "story" && (S.story.scenes || []).length &&
+async function exportVideo(opts){
+  opts = opts || {};
+  if (S.exporting) return false;
+  if (S.mode === "story" && !opts.skipFresh &&
+      (S.story.scenes || []).length &&
       typeof ensureStoryFresh === "function") {
-    if (!(await ensureStoryFresh(false))) return;
+    var rawBefore = $("storyScript") ? $("storyScript").value : "";
+    var needsFresh = storyGenScriptDirty ||
+      (rawBefore.trim() &&
+       rawBefore.trim() !== String(S.story.script || "").trim());
+    if (needsFresh) {
+      /* Generate/Perbarui sudah merender file videonya otomatis. */
+      await ensureStoryFresh(false);
+      return storyVideoIsFresh();
+    }
   }
   syncOverlayState();
   stopMusicPreview();
@@ -10277,41 +12137,50 @@ async function exportVideo(){
     setExportStatus("Pilih foto dulu di langkah 1, atau ketuk salah satu contoh siap coba.", "err");
     $("btnPhoto").scrollIntoView({ behavior:"smooth", block:"center" });
     $("btnPhoto").focus({ preventScroll:true });
-    return;
+    return false;
   }
   if (S.mode === "story" && !(S.story.scenes || []).length) {
     setExportStatus("Generate video ceritanya dulu: tempel prompt atau naskah di Story Motion lalu tekan Generate Video Cerita.", "err");
+    setStoryStatus("Generate video ceritanya dulu: tempel prompt atau naskah lalu tekan Generate Video Cerita.", "err");
     $("storyPanel").scrollIntoView({ behavior:"smooth", block:"start" });
-    return;
+    return false;
   }
-  if (S.mode === "story" &&
-      (S.story.narrationMode === "upload" || S.story.narrationName) &&
+  if (S.mode === "story" && S.story.narrationMode === "upload" &&
       !storyNarrationBuffer) {
-    setExportStatus("Suara narasi diatur ke Unggah Audio" +
+    setExportStatus("Audio hasil dipilih Video + Audio Narasi Unggahan" +
       (S.story.narrationName ? " (" + S.story.narrationName + ")" : "") +
       ", tetapi file audionya belum ada di sesi ini. Unggah lagi audio " +
-      "narasinya, atau ganti Suara narasi menjadi Suara Perangkat/Tanpa " +
-      "Narasi untuk ekspor dengan musik + subtitle saja.", "err");
-    setStoryStatus("Unggah audio narasi dulu, atau ganti pilihan Suara " +
-      "narasi di atas, lalu ketuk Unduh Video lagi.", "err");
+      "narasinya, atau ganti Audio hasil video menjadi Video + Musik.", "err");
+    setStoryRenderUI("Video belum dirender — audio narasi belum ada",
+      "Unggah rekaman narasi di Edit Adegan (Opsional), lalu ketuk " +
+      "Render & Unduh Video. Atau ganti Audio hasil video menjadi " +
+      "Video + Musik.", 0, false);
+    setStoryRenderStatus(storyNarrationNote(), "err");
+    setStoryStatus(storyNarrationNote(), "err");
     $("storyPanel").scrollIntoView({ behavior:"smooth", block:"start" });
-    return;
+    return false;
   }
   if (S.mode === "paste" && !S.pasteApplied) {
     setExportStatus("Terapkan kode dulu lewat Fitur Lanjutan → Paste Kode HTML → Terapkan / Preview.", "err");
-    return;
+    return false;
   }
   if (S.music === "upload" && !S.musicBuffer) {
     $("foldMusic").open = true;
     setExportStatus("Musik Saya dipilih, tetapi file musik belum terbaca. Unggah musik dulu atau pilih musik bawaan/Tanpa Musik.", "err");
     $("foldMusic").scrollIntoView({ behavior:"smooth", block:"center" });
-    return;
+    return false;
   }
   var picked = pickMime();
   if (!picked) {
     setExportStatus("Format file terpilih belum didukung browser ini. Pilih format Otomatis di Proyek & Ekspor Lain, atau coba Chrome/Edge/Firefox/Safari terbaru.", "err");
     $("btnRetryExport").hidden = false;
-    return;
+    if (S.mode === "story") {
+      setStoryRenderUI("Render gagal dimulai",
+        "Browser ini belum mendukung format rekaman video. Coba " +
+        "Chrome/Edge/Firefox/Safari terbaru.", 0, false);
+      setStoryRenderStatus("Format file belum didukung browser ini.", "err");
+    }
+    return false;
   }
   var size = outputSize();
   var fps = parseInt($("selFps").value, 10) || 30;
@@ -10325,11 +12194,19 @@ async function exportVideo(){
   if (!ectx || !expCanvas.captureStream) {
     setExportStatus("Browser ini belum mendukung perekaman canvas. Coba Chrome, Edge, Firefox, atau Safari terbaru.", "err");
     $("btnRetryExport").hidden = false;
-    return;
+    if (S.mode === "story") {
+      setStoryRenderUI("Render gagal dimulai",
+        "Browser ini belum mendukung perekaman canvas. Coba browser " +
+        "terbaru.", 0, false);
+      setStoryRenderStatus("Perekaman canvas belum didukung.", "err");
+    }
+    return false;
   }
 
   S.exporting = true; S.cancelExport = false;
-  $("exportBox").scrollIntoView({ behavior:"smooth", block:"center" });
+  if (!opts.storyAuto) {
+    $("exportBox").scrollIntoView({ behavior:"smooth", block:"center" });
+  }
   if (autosaveTimer) { clearTimeout(autosaveTimer); autosaveTimer = null; }
   setControlsEnabled(false);
   $("resultBox").hidden = true;
@@ -10342,6 +12219,20 @@ async function exportVideo(){
     (S.mode === "story" ? (S.story.scenes || []).length + " adegan • " : "") +
     picked.ext.toUpperCase() + " • perkiraan " +
     formatFileSize(estimatedFileSize(size, fps)) + "…");
+  if (S.mode === "story") {
+    setStoryRenderUI("Merender file video " + picked.ext.toUpperCase() + "…",
+      size.w + "×" + size.h + " • " + Math.round(exportDuration) +
+      " detik • " + fps + " fps • " + (S.story.scenes || []).length +
+      " adegan visual • perkiraan " +
+      formatFileSize(estimatedFileSize(size, fps)) +
+      ". Render berjalan sepanjang durasi cerita; jangan tutup halaman ini.",
+      0, true);
+    setStoryRenderStatus("Tahap persiapan render…");
+    if ($("btnStoryDownload")) {
+      $("btnStoryDownload").disabled = true;
+      $("btnStoryDownload").textContent = "Merender Video…";
+    }
+  }
 
   var wakeLock = null;
   if (navigator.wakeLock && navigator.wakeLock.request) {
@@ -10468,6 +12359,12 @@ async function exportVideo(){
       setExportStatus("Tahap render frame: " + pct + "% (" + (frame + 1) +
         "/" + totalFrames + " frame) • sisa kira-kira " +
         eta.toFixed(1).replace(".", ",") + " detik. Jangan tutup halaman ini.");
+      if (S.mode === "story") {
+        setStoryRenderUI(undefined, undefined, pct, true);
+        setStoryRenderStatus("Merender adegan visual: " + pct + "% • " +
+          "sisa kira-kira " + eta.toFixed(1).replace(".", ",") +
+          " detik. Kamu bisa membatalkan render ini.");
+      }
       var wait = start + (frame + 1) * 1000 / fps - performance.now();
       if (wait > 0) await sleep(wait);
     }
@@ -10501,21 +12398,48 @@ async function exportVideo(){
       (S.mode === "paste"
         ? " Pastikan kode mendefinisikan window.renderAtTime dan menggambar di canvas."
         : " Coba turunkan skala/FPS atau kualitas file, lalu ketuk Coba Lagi."), "err");
-    return;
+    if (S.mode === "story") {
+      setStoryRenderUI("Render gagal",
+        "Coba turunkan skala hasil ke 720p di Edit Adegan (Opsional), " +
+        "lalu ketuk Render & Unduh Video lagi.", 0, false);
+      setStoryRenderStatus("Render berhenti: " + failed, "err");
+      setStoryStatus("Render video gagal: " + failed +
+        " Coba skala 720p lalu render lagi.", "err");
+    }
+    return false;
   }
   if (S.cancelExport) {
     $("progressFill").style.width = "0%";
     $("progressBar").setAttribute("aria-valuenow", "0");
     setExportStatus("Pembuatan video dibatalkan. Pengaturanmu tetap aman.");
-    return;
+    if (S.mode === "story") {
+      setStoryRenderUI("Render dibatalkan",
+        storyVideoState.url
+          ? "Video hasil render sebelumnya masih bisa diputar/diunduh " +
+            "di bawah, tetapi mungkin belum memakai perubahan terbaru."
+          : "Adegan visual dan naskahmu tetap aman. Ketuk Render & " +
+            "Unduh Video bila ingin merender lagi.",
+        storyVideoState.url ? 100 : 0, false);
+      setStoryRenderStatus("Render dibatalkan olehmu.", "err");
+      setStoryStatus("Render video dibatalkan. Adegan dan naskah tetap aman.");
+    }
+    return false;
   }
   var blob = new Blob(chunks, { type: picked.mime });
   if (!blob.size) {
     $("btnRetryExport").hidden = false;
     setExportStatus("Video gagal dibuat di browser ini. Coba skala 720p, 30 fps, kualitas Rendah, atau browser lain.", "err");
-    return;
+    if (S.mode === "story") {
+      setStoryRenderUI("Render gagal",
+        "Coba skala 720p, 30 fps, kualitas Rendah, atau browser lain.",
+        0, false);
+      setStoryRenderStatus("File video kosong dari perekam browser.", "err");
+    }
+    return false;
   }
-  if (resultUrl) URL.revokeObjectURL(resultUrl);
+  if (resultUrl && resultUrl !== storyVideoState.url) {
+    URL.revokeObjectURL(resultUrl);
+  }
   resultBlob = blob;
   resultFileName = exportFileName(size, fps, picked.ext);
   resultUrl = URL.createObjectURL(blob);
@@ -10534,6 +12458,32 @@ async function exportVideo(){
   } catch (err) { canShare = false; }
   shareBtn.hidden = !canShare;
   $("resultBox").hidden = false;
+  if (S.mode === "story") {
+    storyVideoState.url = resultUrl;
+    storyVideoState.fileName = resultFileName;
+    storyVideoState.ext = picked.ext;
+    storyVideoState.size = blob.size;
+    storyVideoState.signature = storyRenderSignature();
+    var storyVideo = $("storyResultVideo");
+    if (storyVideo) {
+      storyVideo.src = resultUrl;
+      storyVideo.hidden = false;
+    }
+    setStoryRenderUI("Video cerita selesai — siap diputar & diunduh",
+      resultFileName + " • " + size.w + "×" + size.h + " • " + fps +
+      " fps • " + Math.round(exportDuration) + " detik • " +
+      formatFileSize(blob.size) + ". " + storyNarrationNote(),
+      100, false);
+    setStoryRenderStatus("File video " + picked.ext.toUpperCase() +
+      " berhasil dibuat dari adegan visual animasi. Putar di pemutar " +
+      "ini, atau ketuk tombol Unduh Video di bawah.", "ok");
+    setStoryStatus("Video cerita selesai dirender menjadi file " +
+      picked.ext.toUpperCase() + " (" + formatFileSize(blob.size) +
+      "). Putar hasilnya di panel hasil atau ketuk Unduh Video.", "ok");
+    if ($("storyRenderBox")) {
+      $("storyRenderBox").scrollIntoView({ behavior:"smooth", block:"center" });
+    }
+  }
   $("progressFill").style.width = "100%";
   $("progressBar").setAttribute("aria-valuenow", "100");
   setExportStatus("Video selesai: " + resultFileName + " • " + size.w + "×" +
@@ -10543,19 +12493,24 @@ async function exportVideo(){
     (narrationSelected() && !audioWarning
       ? " Audio narasi unggahan ikut terekspor." : "") +
     (S.mode === "story" && !narrationSelected()
-      ? (S.story.narrationMode === "none"
-          ? " Video ini tanpa narasi, berisi subtitle" +
-            (musicSelected() ? " + musik latar." : ".")
-          : " Narasi suara perangkat (TTS) tidak ikut terekspor karena " +
-            "browser tidak bisa merekamnya; video ini berisi subtitle" +
-            (musicSelected() ? " + musik latar" : "") + ". Pilih Unggah " +
-            "Audio dan unggah rekaman narasimu agar ikut terekspor. " +
-            "Subtitle .srt juga bisa diunduh dari hasil Story Motion.")
+      ? (S.story.narrationMode === "device"
+          ? " Pratinjau Suara Perangkat (TTS) tidak masuk file karena " +
+            "browser tidak bisa merekamnya; file ini berisi adegan " +
+            "visual, subtitle" + (musicSelected() ? " + musik latar" : "") +
+            ". Pilih Video + Audio Narasi Unggahan agar narasi masuk file."
+          : " File ini berisi adegan visual, subtitle" +
+            (musicSelected() ? " + musik latar." : "."))
       : "") +
-    audioWarning + " Unduhan dimulai; bila tidak, ketuk Unduh Lagi.", "ok");
-  dl.click();
+    audioWarning +
+    (opts.noAutoDownload
+      ? " Putar hasilnya di pemutar Story Motion atau ketuk Unduh Video."
+      : " Unduhan dimulai; bila tidak, ketuk Unduh Lagi."), "ok");
+  if (!opts.noAutoDownload) dl.click();
   if (typeof markProjectDirty === "function") markProjectDirty(true);
-  $("resultBox").scrollIntoView({ behavior:"smooth", block:"nearest" });
+  if (!opts.storyAuto) {
+    $("resultBox").scrollIntoView({ behavior:"smooth", block:"nearest" });
+  }
+  return true;
 }
 async function exportPng(){
   var size = outputSize();
@@ -10696,6 +12651,7 @@ function collectProject(){
           id: sc.id, text: sc.text, keyword: sc.keyword || "",
           duration: clamp(Number(sc.duration) || 5, 1, 30),
           bg: sc.bg || "malam", effect: sc.effect || "",
+          visual: sc.visual || null,
           photoDataUrl: sc.photoDataUrl || "",
           photoName: sc.photoName || ""
         };
@@ -10712,7 +12668,7 @@ function collectProject(){
       narrationName: S.story.narrationName || "",
       style: S.story.style || "auto",
       detectedStyle: S.story.detectedStyle || "",
-      narrationMode: S.story.narrationMode || "device",
+      narrationMode: S.story.narrationMode || "music",
       musicMode: S.story.musicMode || "auto",
       generated: !!S.story.generated,
       captionOverride: S.story.captionOverride || "",
@@ -10812,12 +12768,14 @@ function applyProjectInner(data){
     var restoredScenes = Array.isArray(data.story.scenes)
       ? data.story.scenes.filter(function(sc){
           return sc && typeof sc === "object" && sc.text;
-        }).map(function(sc){
+        }).map(function(sc, sceneIdx){
           return {
             id: sc.id || storyId(), text: String(sc.text),
             keyword: String(sc.keyword || ""),
             duration: clamp(Number(sc.duration) || 5, 1, 30),
             bg: sc.bg || "malam", effect: String(sc.effect || ""),
+            visual: storySanitizeVisual(sc.visual, String(sc.text),
+              (data.story && data.story.detectedStyle) || "sinematik", sceneIdx),
             photoDataUrl: sc.photoDataUrl || "",
             photoName: sc.photoName || ""
           };
@@ -10850,8 +12808,10 @@ function applyProjectInner(data){
       narrationName: data.story.narrationName || "",
       style: data.story.style || "auto",
       detectedStyle: data.story.detectedStyle || "",
-      narrationMode: data.story.narrationMode ||
-        (data.story.narrationName ? "upload" : "device"),
+      narrationMode: (data.story.narrationMode &&
+          data.story.narrationMode !== "none")
+        ? data.story.narrationMode
+        : (data.story.narrationName ? "upload" : "music"),
       musicMode: data.story.musicMode || "auto",
       generated: data.story.generated !== undefined
         ? !!data.story.generated : restoredScenes.length > 0,
@@ -10871,7 +12831,7 @@ function applyProjectInner(data){
     if (S.story.narrationName && !storyNarrationBuffer) {
       $("storyNarrationStatus").textContent =
         "Proyek memakai audio narasi unggahan (" + S.story.narrationName +
-        "), tetapi file audionya tidak ikut tersimpan. Unggah lagi sebelum ekspor, atau hapus audio narasi untuk ekspor musik + subtitle.";
+        "), tetapi file audionya tidak ikut tersimpan. Unggah lagi sebelum render, atau ganti Audio hasil video menjadi Video + Musik.";
       $("storyNarrationStatus").className = "status err";
     }
     syncStoryUI(true);
