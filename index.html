@@ -590,7 +590,7 @@
       <h2>Story Motion — Video Cerita</h2>
       <p class="hint">Tempel <b>prompt/perintah</b> atau <b>naskah cerita jadi</b> dari AI lain, lalu tekan <b>Generate Video Cerita</b>. Aplikasi membuat adegan visual animasi (latar, tokoh siluet bergerak, objek penting, kamera, efek, subtitle) lalu <b>langsung merender file video MP4/WebM</b> — tunggu progresnya, hasilnya bisa diputar dan diunduh di panel hasil. Visualnya motion graphics 2D prosedural lokal, bukan video AI generatif.</p>
       <label class="story-paste-label" for="storyScript">Tempel prompt atau naskah cerita di sini</label>
-      <textarea id="storyScript" rows="9" placeholder="Tempel prompt ATAU naskah cerita di sini…&#10;&#10;Contoh prompt:&#10;Buatkan video pelangi, tanpa manusia.&#10;Buatkan video cerita horor tentang penjaga kos, durasi 60 detik, narasi dan subtitle, plot twist di akhir.&#10;&#10;Contoh naskah jadi:&#10;Ketukan dari Kamar Kosong&#10;&#10;Malam itu hujan turun deras. Rani mendengar ketukan dari kamar yang sudah kosong bertahun-tahun…"></textarea>
+      <textarea id="storyScript" rows="9" placeholder="Tempel prompt ATAU naskah cerita di sini…&#10;&#10;Contoh prompt:&#10;Kereta tiba di stasiun saat siang terik.&#10;Seekor kucing oranye bermain di taman bunga pada pagi hari.&#10;Buatkan video pelangi, tanpa manusia.&#10;Buatkan video cerita horor tentang penjaga kos, durasi 60 detik, narasi dan subtitle, plot twist di akhir.&#10;&#10;Contoh naskah jadi:&#10;Ketukan dari Kamar Kosong&#10;&#10;Malam itu hujan turun deras. Rani mendengar ketukan dari kamar yang sudah kosong bertahun-tahun…"></textarea>
       <p class="story-detect" id="storyDetectHint" aria-live="polite"></p>
       <div class="story-simple">
         <div class="field">
@@ -1495,7 +1495,7 @@
         <h3>Skill pintar tiap tool</h3>
         <p>Setiap tool punya skill lokal yang bisa diterapkan sekali ketuk: Foto Motion menganalisis suasana, warna, area terang/gelap, dan kualitas foto lalu menyarankan format/skala/durasi; Story Motion membedakan prompt dan naskah jadi, membuat cerita lokal dari prompt, lalu memeriksa struktur hook–konflik–twist–penutup, durasi narasi, latar/efek, dan caption; Template Editor mengatur gaya dari tujuanmu; Paste Kode HTML memeriksa renderAtTime, referensi eksternal, dan keamanan kode; Microstock menyarankan tema aman dan metadata relevan; Konverter mendeteksi vektor/raster, teks belum outline, dan filter/mask; Generator Kode HTML punya mode Ringkas/Lengkap; Musik/Teks/Logo menyesuaikan suasana dan kontras; Ekspor punya preset TikTok/Reels/Shorts, YouTube, microstock, dan hemat HP. Semua berjalan di perangkat tanpa API berbayar, dan saran selalu bisa kamu ubah lagi.</p>
         <h3>Pertanyaan umum</h3>
-        <details><summary>Bagaimana cara membuat video cerita Story Motion?</summary><p>Ketuk mode Story Motion, lalu tempel salah satu dari dua hal ke satu kolom yang tersedia: <b>prompt/perintah</b> (misalnya “Buatkan video cerita horor tentang penjaga kos, durasi 60 detik, narasi dan subtitle, plot twist…”) atau <b>naskah cerita jadi</b> dari AI lain. Aplikasi mendeteksinya otomatis: prompt dibuatkan cerita lokal (judul, hook, konflik, twist, penutup, adegan visual animasi dengan latar spesifik, tokoh siluet bergerak, objek penting, kamera, efek, kata kunci, subtitle, musik, caption) dan prompt-nya tidak dibacakan; naskah jadi langsung dibuat adegan visual. Setelah Generate, aplikasi <b>langsung merender file video MP4/WebM</b> dengan progres dan tombol batal, lalu menampilkan pemutar hasil dan tombol Unduh Video — tidak berhenti di naskah/pratinjau. Pilihan audio: Video + Musik, Video + Audio Narasi Unggahan, atau Pratinjau Suara Perangkat (TTS hanya pratinjau, tidak masuk file). Naskah hasil generate tampil dan bisa diedit lalu dirender ulang. Generator cerita dari prompt berbasis templat dan kata kunci lokal, bukan AI generatif eksternal. Subjek utama yang kamu sebut (misalnya pelangi, ayam, kucing, mobil merah) menjadi fokus visual dan naskah di semua adegan — genre hanya mengatur suasana, dan larangan seperti “tanpa manusia” atau “tanpa ayam” dipatuhi. Ringkasan deteksi subjek, latar, suasana, dan objek pendukung tampil sebelum render.</p></details>
+        <details><summary>Bagaimana cara membuat video cerita Story Motion?</summary><p>Ketuk mode Story Motion, lalu tempel salah satu dari dua hal ke satu kolom yang tersedia: <b>prompt/perintah</b> (misalnya “Buatkan video cerita horor tentang penjaga kos, durasi 60 detik, narasi dan subtitle, plot twist…”) atau <b>naskah cerita jadi</b> dari AI lain. Aplikasi mendeteksinya otomatis: prompt dibuatkan cerita lokal (judul, hook, konflik, twist, penutup, adegan visual animasi dengan latar spesifik, tokoh siluet bergerak, objek penting, kamera, efek, kata kunci, subtitle, musik, caption) dan prompt-nya tidak dibacakan; naskah jadi langsung dibuat adegan visual. Setelah Generate, aplikasi <b>langsung merender file video MP4/WebM</b> dengan progres dan tombol batal, lalu menampilkan pemutar hasil dan tombol Unduh Video — tidak berhenti di naskah/pratinjau. Pilihan audio: Video + Musik, Video + Audio Narasi Unggahan, atau Pratinjau Suara Perangkat (TTS hanya pratinjau, tidak masuk file). Naskah hasil generate tampil dan bisa diedit lalu dirender ulang. Generator cerita dari prompt berbasis templat dan kata kunci lokal, bukan AI generatif eksternal. Subjek utama yang kamu sebut (misalnya pelangi, ayam, kucing, mobil merah) menjadi fokus visual dan naskah di semua adegan — genre hanya mengatur suasana, dan larangan seperti “tanpa manusia” atau “tanpa ayam” dipatuhi. Ringkasan deteksi subjek, aksi, jumlah, latar, waktu, cuaca, suasana, dan objek pendukung tampil sebelum render. Waktu dan cuaca eksplisit dipatuhi di semua adegan: siang terik berarti langit biru, matahari, dan awan putih tanpa bulan/bintang; malam berarti langit gelap dan bulan/bintang tanpa matahari; hujan/mendung membuat awan abu dan matahari tertutup. Garis sinar cahaya vertikal tidak muncul sebagai bawaan — hanya bila prompt eksplisit meminta “sinar cahaya”, “berkas cahaya”, “light rays”, atau “cahaya menembus”. Bahasa Indonesia yang dipahami luas: sinonim dan kata tidak baku (bikin, tampilkan, vidio), subjek umum (hewan, kendaraan, tempat, alam, profesi, benda, makanan, tumbuhan, bangunan), kata sifat/warna/ukuran, kata kerja (bermain, berlari, terbang, berenang, memasak, menunggu, tiba, berangkat), jumlah (satu, dua, tiga, banyak, sekelompok), gaya (kartun, sinematik, lucu, horor, romantis, fantasi, realistis sederhana), negasi (tanpa, jangan, tidak ada, bukan), dan kalimat bebas seperti “seekor kucing oranye bermain di taman bunga pada pagi hari”. Kata yang belum dikenal tetap dipakai apa adanya sebagai subjek, bukan diganti templat acak.</p></details>
         <details><summary>Apakah suara narasi ikut terekspor?</summary><p>Suara perangkat (text-to-speech) hanya untuk pratinjau dan di kebanyakan browser tidak bisa direkam ke file video. Unggah audio narasi rekamanmu agar ikut terekspor bersama musik latar, atau timpa audio narasi ke hasil ekspor di editor video lain. Subtitle .srt juga bisa diunduh terpisah.</p></details>
         <details><summary>Mengapa hasil saya WebM, bukan MP4?</summary><p>Format bergantung pada dukungan browser. Aplikasi memilih MP4 bila tersedia; bila tidak, WebM dipakai agar ekspor tetap berhasil. Coba Chrome atau Edge terbaru untuk peluang MP4 lebih besar.</p></details>
         <details><summary>Mengapa render bisa crash atau aplikasi tertutup?</summary><p>Resolusi/FPS/bitrate besar membuat file dan frame menumpuk di memori HP, terutama cerita panjang di 1080p/1440p/4K atau 60 fps. Story Motion sekarang memakai Mode Aman HP sebagai default (720×1280, 24 fps, bitrate moderat, efek diringankan), menyimpan checkpoint prompt/naskah sebelum render, dan otomatis menurunkan kualitas bila perangkat terdeteksi lemah/memori rendah. Bila render gagal, ketuk <b>Coba Mode Aman 720p</b>.</p></details>
@@ -5638,12 +5638,12 @@ var storyCaptionEdited = false;
 var STORY_BGS = [
   ["langit","Langit — awan, cahaya & pelangi"],
   ["malam","Malam — bulan & bintang"],
-  ["kota","Kota — gedung & lampu"],
+  ["kota","Kota — gedung kota"],
   ["alam","Alam — gunung & hutan"],
   ["laut","Laut — ombak & mercusuar"],
   ["senja","Senja — matahari terbenam"],
-  ["horor","Horor — kabut & pohon mati"],
-  ["fantasi","Fantasi — aurora & istana"],
+  ["horor","Horor — rumah tua & pohon mati"],
+  ["fantasi","Fantasi — istana ajaib"],
   ["photo","Foto saya untuk adegan ini"]
 ];
 var STORY_EFFECTS = [
@@ -5751,21 +5751,580 @@ function storyInferBg(text){
   if (has("hutan","gunung","pohon","desa","sawah","sungai","danau","taman","bunga","alam")) return "alam";
   if (has("pelangi","langit cerah","awan putih","matahari pagi")) return "langit";
   if (has("malam","bulan","bintang","tengah malam","tidur","mimpi")) return "malam";
-  return "malam";
+  /* Tanpa petunjuk waktu: siang bersih, bukan malam gelap. */
+  return "langit";
 }
 function storyDefaultEffect(bg){
+  /* Default bersih: tanpa garis sinar cahaya, bokeh, kabut, sparkle,
+     atau vignette. Efek khusus hanya bila diminta eksplisit. */
   var map = {
-    langit:"sinar cahaya, bokeh warna-warni, awan bergerak perlahan, zoom pelan",
+    langit:"awan putih bergerak perlahan, cahaya siang terang, zoom pelan, parallax kedalaman",
     malam:"bintang berkelip, cahaya bulan berdenyut, awan bergerak perlahan, zoom pelan",
-    kota:"sinematik, bokeh debu cahaya, parallax kedalaman, geser kanan perlahan",
-    alam:"sinar cahaya dari atas, daun beterbangan, kabut berlapis, zoom pelan",
-    laut:"ombak, ripple gelombang air, sinar cahaya, warna dingin, zoom pelan",
-    senja:"romantis senja, kelopak bunga beterbangan, bokeh lembut, warna hangat, zoom pelan",
-    horor:"horor, kabut berlapis, petir sesekali, vignette berdenyut, guncangan kamera halus",
-    fantasi:"fantasi magis, kunang-kunang beterbangan, kilau sparkle, aurora bergelombang, zoom pelan",
-    photo:"sinematik, parallax kedalaman, cahaya lembut, zoom pelan"
+    kota:"sinematik, parallax kedalaman, geser kanan perlahan, zoom pelan",
+    alam:"awan bergerak perlahan, zoom pelan, parallax kedalaman",
+    laut:"ombak, ripple gelombang air, zoom pelan, parallax kedalaman",
+    senja:"romantis senja, warna hangat, awan bergerak perlahan, zoom pelan",
+    horor:"horor, guncangan kamera halus, zoom pelan",
+    fantasi:"fantasi magis, kunang-kunang beterbangan, zoom pelan",
+    photo:"sinematik, parallax kedalaman, zoom pelan"
   };
-  return map[bg] || map.malam;
+  return map[bg] || map.langit;
+}
+
+/* ---------- Waktu, cuaca, dan bahasa Indonesia Story Motion ----------
+   Waktu/cuaca eksplisit pengguna adalah aturan keras: genre, latar,
+   dan templat tidak boleh menimpanya. Siang terik = langit biru +
+   matahari + awan putih, tanpa bulan/bintang/lampu malam. Malam =
+   langit gelap + bulan/bintang, tanpa matahari. Matahari dan bulan
+   hanya bersamaan bila prompt eksplisit meminta gerhana/fantasi.
+   Garis sinar cahaya (light rays) hanya bila diminta eksplisit. */
+var STORY_TIME_LABELS = { pagi:"pagi", siang:"siang", sore:"sore",
+  senja:"senja", malam:"malam", "tengah-malam":"tengah malam" };
+var STORY_WEATHER_LABELS = { terik:"terik", cerah:"cerah",
+  mendung:"mendung", hujan:"hujan", badai:"badai", salju:"salju",
+  berkabut:"berkabut" };
+function storyNormalizeId(text){
+  /* Sinonim + bahasa tidak baku dinormalkan hanya untuk deteksi;
+     naskah pengguna tidak diubah. */
+  return " " + String(text || "").toLowerCase()
+    .replace(/\b(promt|promot)\b/g, "prompt")
+    .replace(/\b(vidio|pideo)\b/g, "video")
+    .replace(/\b(subtittle|subtitel)\b/g, "subtitle")
+    .replace(/\b(bikin|bikinin|bikinkan|buatin|buatkanlah|tampilkan|gambarkan|ceritakan|kasih lihat)\b/g, "buatkan")
+    .replace(/\b(pengen|kepengen|pingin)\b/g, "ingin")
+    .replace(/\b(nggak|ngga|gak|enggak|kagak|ndak)\b/g, "tidak")
+    .replace(/\b(banget|bgt)\b/g, "sangat")
+    .replace(/\b(dg|dgn)\b/g, "dengan")
+    .replace(/\b(yg)\b/g, "yang")
+    .replace(/\b(di\s+)?(pagi|siang|sore|malam)\s+hari\b/g, "$2 hari")
+    .replace(/\s+/g, " ") + " ";
+}
+function storyScanTimeWeather(text){
+  var t = storyNormalizeId(text);
+  var claimed = [], times = [], weathers = [];
+  function negated(at){
+    var before = t.slice(Math.max(0, at - 32), at);
+    return /\b(tanpa|jangan|bukan|tidak ada|tidak boleh ada|hindari|no)\b[^.,;]*$/
+      .test(before);
+  }
+  function collect(list, patterns){
+    patterns.forEach(function(cfg){
+      var re = new RegExp(cfg[1], "g"), m;
+      while ((m = re.exec(t)) !== null) {
+        var at = m.index, end = at + m[0].length;
+        var overlap = claimed.some(function(s){
+          return at < s[1] && end > s[0];
+        });
+        if (!overlap && !negated(at)) {
+          claimed.push([at, end]);
+          list.push({ value:cfg[0], at:at });
+        }
+        if (re.lastIndex === m.index) re.lastIndex++;
+      }
+    });
+  }
+  collect(times, [
+    ["tengah-malam", "\\btengah malam\\b|\\bdini hari\\b|\\bmidnight\\b|\\blarut malam\\b"],
+    ["senja", "\\bsenja\\b|\\bmatahari (?:terbenam|tenggelam)\\b|\\bsunset\\b|\\bgolden hour\\b|\\bmagrib\\b|\\bmenjelang malam\\b"],
+    ["pagi", "\\bpagi(?: hari)?\\b|\\bsubuh\\b|\\bfajar\\b|\\bmatahari terbit\\b|\\bsunrise\\b|\\bmorning\\b|\\bembun pagi\\b"],
+    ["siang", "\\bsiang(?: hari)?\\b|\\btengah hari\\b|\\bnoon\\b|\\bmidday\\b"],
+    ["sore", "\\bsore(?: hari)?\\b|\\bafternoon\\b"],
+    ["malam", "\\bmalam(?: hari|nya| itu)?\\b|\\bnight\\b|\\blangit gelap\\b|\\bberbintang\\b"]
+  ]);
+  collect(weathers, [
+    ["cerah", "\\b(?:setelah|usai|sehabis) hujan\\b|\\bhujan (?:reda|berhenti|usai)\\b"],
+    ["badai", "\\bbadai\\b|\\btopan\\b|\\bstorm\\b|\\bhujan petir\\b|\\bpetir menyambar\\b"],
+    ["hujan", "\\bhujan(?: deras| gerimis| lebat| rintik)?\\b|\\bgerimis\\b|\\brintik hujan\\b|\\brain\\b"],
+    ["salju", "\\bsalju\\b|\\bsnow\\b|\\bmusim dingin bersalju\\b"],
+    ["berkabut", "\\bberkabut\\b|\\bkabut(?: tebal| tipis)?\\b|\\bfoggy\\b|\\bmisty\\b"],
+    ["mendung", "\\bmendung\\b|\\bberawan\\b|\\bawan (?:gelap|abu|hitam|mendung)\\b|\\bovercast\\b|\\blangit kelabu\\b"],
+    ["terik", "\\bterik\\b|\\bpanas terik\\b|\\bmatahari (?:terik|menyengat|panas|bersinar terang)\\b|\\bsangat panas\\b|\\bpanas menyengat\\b"],
+    ["cerah", "\\bcerah\\b|\\blangit biru\\b|\\bawan putih\\b|\\bsunny\\b|\\bcuaca bagus\\b"]
+  ]);
+  times.sort(function(a, b){ return a.at - b.at; });
+  weathers.sort(function(a, b){ return a.at - b.at; });
+  function seq(list){
+    var out = [];
+    list.forEach(function(x){
+      if (out[out.length - 1] !== x.value) out.push(x.value);
+    });
+    return out;
+  }
+  var noSunflower = t.replace(/bunga matahari/g, " ");
+  var impliedTime = "", impliedWeather = "";
+  if (!times.length) {
+    if (/\b(bulan purnama|berbintang|langit gelap)\b/.test(t)) {
+      impliedTime = "malam";
+    } else if (/\bmatahari\b/.test(noSunflower)) impliedTime = "siang";
+    else if (/\bbulan\b/.test(t)) impliedTime = "malam";
+  }
+  if (!weathers.length && /\bpelangi\b/.test(t)) impliedWeather = "cerah";
+  if (!weathers.length && /\bpanas\b/.test(t) &&
+      (times.some(function(x){ return x.value === "siang"; }) ||
+       /\bmatahari\b/.test(noSunflower))) impliedWeather = "terik";
+  var both = /\bgerhana\b/.test(t) ||
+    (/\bmatahari\b/.test(noSunflower) && /\bbulan\b/.test(t) &&
+     /\b(bersamaan|sekaligus|bersama|fantasi|ajaib|dunia lain)\b/.test(t));
+  return {
+    times:times, weathers:weathers,
+    timeSeq:seq(times), weatherSeq:seq(weathers),
+    time:times.length ? times[0].value : impliedTime,
+    weather:weathers.length ? weathers[0].value : impliedWeather,
+    explicitTime:times.length > 0,
+    explicitWeather:weathers.length > 0,
+    bothCelestial:both,
+    rays:/\b(sinar cahaya|berkas cahaya|light rays?|cahaya menembus|sinar menembus|god rays|rays of light)\b/.test(t),
+    fairy:/\b(fairy lights?|lampu peri|lampu hias|lampu gantung|string lights)\b/.test(t),
+    fogExplicit:/\bkabut\b|\bberkabut\b/.test(t),
+    bokehExplicit:/\bbokeh\b/.test(t),
+    sparkleExplicit:/\b(sparkle|glitter|kilau bintang)\b/.test(t),
+    confettiExplicit:/\b(konfeti|confetti)\b/.test(t),
+    petalsExplicit:/\b(kelopak|sakura)\b/.test(t),
+    vignetteExplicit:/\bvignette\b/.test(t)
+  };
+}
+function storyTimeWeatherSummary(scan){
+  if (!scan || (!scan.time && !scan.weather)) return "";
+  var parts = [];
+  if (scan.timeSeq && scan.timeSeq.length > 1) {
+    parts.push("Waktu: " + scan.timeSeq.map(function(x){
+      return STORY_TIME_LABELS[x] || x;
+    }).join(" → "));
+  } else if (scan.time) {
+    parts.push("Waktu: " + (STORY_TIME_LABELS[scan.time] || scan.time));
+  }
+  if (scan.weatherSeq && scan.weatherSeq.length > 1) {
+    parts.push("Cuaca: " + scan.weatherSeq.map(function(x){
+      return STORY_WEATHER_LABELS[x] || x;
+    }).join(" → "));
+  } else if (scan.weather) {
+    parts.push("Cuaca: " +
+      (STORY_WEATHER_LABELS[scan.weather] || scan.weather));
+  }
+  return parts.join(" • ");
+}
+function storyMoodFromTimeWeather(time, weather){
+  var t = STORY_TIME_LABELS[time] || "";
+  var w = STORY_WEATHER_LABELS[weather] || "";
+  if (t && w) return t + " " + w;
+  return t || w || "";
+}
+function storySkyState(scene){
+  scene = scene || {};
+  var visual = scene.visual || {};
+  var time = scene.timeOfDay || visual.timeOfDay || "";
+  var weather = scene.weather || visual.weather || "";
+  var explicit = !!time;
+  if (!time) {
+    time = scene.bg === "senja" ? "senja"
+      : scene.bg === "langit" || scene.bg === "alam" ? "siang" : "malam";
+  }
+  var night = time === "malam" || time === "tengah-malam";
+  var overcast = weather === "mendung" || weather === "hujan" ||
+    weather === "badai";
+  var palettes = {
+    pagi:["#38bdf8", "#bae6fd", "#fde68a"],
+    siang:["#0284c7", "#38bdf8", "#bae6fd"],
+    sore:["#60a5fa", "#fbbf24", "#fde68a"],
+    senja:["#312e81", "#c2410c", "#f59e0b"],
+    malam:["#0b1238", "#26336f", "#0a1024"],
+    "tengah-malam":["#050816", "#141c3f", "#05070f"]
+  };
+  var palette = (palettes[time] || palettes.siang).slice();
+  if (weather === "mendung") {
+    palette = night ? ["#111827", "#273449", "#0b1120"]
+      : ["#64748b", "#94a3b8", "#cbd5e1"];
+  } else if (weather === "hujan" || weather === "badai") {
+    palette = night ? ["#0f172a", "#1e293b", "#0b1120"]
+      : ["#475569", "#64748b", "#94a3b8"];
+    if (weather === "badai" && !night) {
+      palette = ["#334155", "#52657d", "#7d8fa8"];
+    }
+  } else if (weather === "salju") {
+    palette = night ? ["#172554", "#334155", "#1e293b"]
+      : ["#93c5fd", "#dbeafe", "#f8fafc"];
+  } else if (weather === "berkabut") {
+    palette = night ? ["#1f2937", "#374151", "#111827"]
+      : time === "pagi" ? ["#a5c8e8", "#e2e8f0", "#fef3c7"]
+      : ["#a8bfd4", "#dbe4ee", "#eef2f7"];
+  } else if (weather === "terik" && time === "siang") {
+    palette = ["#0369a1", "#0ea5e9", "#bae6fd"];
+  }
+  var sunPos = { pagi:[0.24, 0.34, 0.085], siang:[0.78, 0.16, 0.1],
+    sore:[0.8, 0.38, 0.11], senja:[0.72, 0.5, 0.16] }[time] ||
+    [0.78, 0.16, 0.1];
+  if (weather === "terik") sunPos = [0.78, 0.15, 0.12];
+  return {
+    time:time, weather:weather, explicit:explicit,
+    isDay:!night, isNight:night, overcast:overcast,
+    palette:palette, sunPos:sunPos,
+    sun:!night && !overcast,
+    sunSoft:!night && (weather === "berkabut" || weather === "salju"),
+    moon:night && !overcast,
+    stars:night && !overcast && weather !== "berkabut" &&
+      weather !== "salju",
+    cloudColor:overcast ? "rgba(100,116,139,0.95)"
+      : weather === "berkabut" ? "rgba(226,232,240,0.9)"
+      : night ? "rgba(148,163,205,0.5)"
+      : time === "senja" || time === "sore"
+        ? "rgba(255,214,170,0.92)" : "rgba(255,255,255,0.95)",
+    cloudCount:overcast ? 5 : weather === "terik" ? 2
+      : night ? 2 : 3,
+    rain:weather === "hujan" || weather === "badai",
+    snow:weather === "salju",
+    fog:weather === "berkabut",
+    lampGlow:night || time === "senja",
+    fairyOk:night || time === "senja",
+    vignetteAlpha:night ? 0.34 : time === "senja" ? 0.26 : 0.15
+  };
+}
+function storyEffectForSky(effect, scene, ctx){
+  var sky = storySkyState(scene);
+  ctx = ctx || {};
+  var parts = String(effect || "").split(",")
+    .map(function(x){ return x.trim(); }).filter(Boolean);
+  var banned = [];
+  if (sky.isDay) banned.push(/bintang|bulan|malam|kunang|aurora|meteor/);
+  if (sky.isNight) {
+    banned.push(/sinar matahari|matahari terik|langit cerah|awan putih|senja|sunset|cahaya siang/);
+    if (!scene.fairyExplicit && !ctx.fairy) banned.push(/warna hangat/);
+  }
+  if (sky.time !== "senja" && sky.time !== "sore") {
+    banned.push(/senja|sunset|matahari terbenam/);
+  }
+  if (!scene.raysExplicit && !ctx.rays) {
+    banned.push(/sinar cahaya|berkas cahaya|light rays|cahaya menembus|sinar menembus/);
+  }
+  if (!scene.fairyExplicit && !ctx.fairy && !sky.fairyOk) {
+    banned.push(/fairy|lampu peri|lampu hias|lampu gantung|lentera|lilin/);
+  }
+  if (sky.weather !== "berkabut" && !ctx.fogExplicit &&
+      !scene.fogExplicit) banned.push(/kabut/);
+  if (sky.weather !== "hujan" && sky.weather !== "badai") {
+    banned.push(/hujan|petir|badai/);
+  }
+  if (sky.weather !== "salju") banned.push(/salju/);
+  if (!ctx.bokehExplicit && !scene.bokehExplicit) banned.push(/bokeh/);
+  if (!ctx.sparkleExplicit && !scene.sparkleExplicit) {
+    banned.push(/sparkle|glitter/);
+  }
+  if (!ctx.confettiExplicit && !scene.confettiExplicit) {
+    banned.push(/konfeti|confetti/);
+  }
+  if (!ctx.petalsExplicit && !scene.petalsExplicit) {
+    banned.push(/kelopak|sakura/);
+  }
+  if (!ctx.vignetteExplicit && !scene.vignetteExplicit) {
+    banned.push(/vignette/);
+  }
+  parts = parts.filter(function(part){
+    var low = part.toLowerCase();
+    return !banned.some(function(re){ return re.test(low); });
+  });
+  var add = [];
+  var joinedParts = parts.join(", ").toLowerCase();
+  if ((ctx.rays || scene.raysExplicit) &&
+      !/sinar cahaya|berkas cahaya|light rays|cahaya menembus/
+        .test(joinedParts)) {
+    add.push("sinar cahaya");
+  }
+  if ((ctx.fairy || scene.fairyExplicit) &&
+      joinedParts.indexOf("fairy lights") < 0) {
+    add.push("fairy lights hangat berkelip");
+  }
+  if (sky.weather === "hujan") {
+    add.push("hujan deras", "awan mendung bergerak perlahan");
+  } else if (sky.weather === "badai") {
+    add.push("hujan deras", "petir sesekali", "awan mendung bergerak");
+  } else if (sky.weather === "mendung") {
+    add.push("awan mendung bergerak perlahan");
+  } else if (sky.weather === "berkabut") {
+    add.push("kabut berlapis", "awan bergerak perlahan");
+  } else if (sky.weather === "salju") {
+    add.push("salju turun perlahan", "awan bergerak perlahan");
+  } else if (sky.isDay && sky.sun) {
+    add.push("awan putih bergerak perlahan");
+    if (sky.weather === "terik" || sky.weather === "cerah" ||
+        sky.time === "siang") add.push("cahaya siang terang");
+  } else if (sky.isNight && sky.stars) {
+    add.push("bintang berkelip", "awan bergerak perlahan");
+  }
+  add.forEach(function(item){
+    if (!parts.some(function(p){ return p.toLowerCase() === item; })) {
+      parts.push(item);
+    }
+  });
+  if (!parts.some(function(p){
+    return /zoom|geser|parallax|orbit/.test(p.toLowerCase());
+  })) parts.push("zoom pelan", "parallax kedalaman");
+  return parts.join(", ");
+}
+function storyRewriteGeneratedText(text, scene){
+  /* Naskah templat hasil generate tidak boleh bertentangan dengan
+     waktu/cuaca eksplisit prompt. Naskah pengguna tidak ditulis ulang. */
+  var out = String(text || "");
+  if (!scene || !scene.timeOfDay) return out;
+  var dayWord = STORY_TIME_LABELS[scene.timeOfDay] || scene.timeOfDay;
+  ["tengah malam", "pagi", "siang", "sore", "senja", "malam"]
+    .forEach(function(other){
+      if (other === dayWord) return;
+      if (scene.timeOfDay === "tengah-malam" && other === "malam") return;
+      var re = new RegExp("\\b" + other + "( hari| itu|nya)?\\b", "gi");
+      out = out.replace(re, function(match, suffix){
+        var repl = dayWord +
+          (suffix === " hari" || suffix === " itu" ? " hari"
+            : suffix === "nya" ? "nya" : "");
+        return /^[A-Z]/.test(match)
+          ? repl.charAt(0).toUpperCase() + repl.slice(1) : repl;
+      });
+    });
+  if (scene.timeOfDay !== "pagi") {
+    out = out.replace(/\b(subuh|fajar)\b/gi, dayWord);
+  }
+  if (scene.timeOfDay !== "senja") {
+    out = out.replace(/\bmatahari (terbenam|tenggelam)\b/gi, "matahari");
+  }
+  if (scene.weather === "terik" || scene.weather === "cerah") {
+    out = out
+      .replace(/basah oleh hujan/gi, "terang oleh cahaya matahari")
+      .replace(/tetes hujan/gi, "cahaya matahari")
+      .replace(/hujan masih turun/gi, "matahari masih bersinar")
+      .replace(/hujan (?:mulai )?reda/gi, "langit tetap cerah")
+      .replace(/hujan (?:deras|lebat|gerimis)/gi, "cuaca cerah")
+      .replace(/\bhujan\b/gi, "cuaca cerah")
+      .replace(/\bmendung\b/gi, "cerah");
+  }
+  if (scene.weather === "hujan" || scene.weather === "badai") {
+    out = out.replace(/\bcerah\b/gi, "mendung")
+      .replace(/\bterik\b/gi, "mendung");
+  }
+  if (scene.weather === "mendung") {
+    out = out.replace(/\bterik\b/gi, "mendung");
+  }
+  return out;
+}
+function storySanitizeSceneSky(scene, ctx){
+  ctx = ctx || {};
+  var sky = storySkyState(scene);
+  if (sky.isDay && scene.bg === "malam") scene.bg = "langit";
+  if (sky.isNight && scene.bg === "langit") scene.bg = "malam";
+  if (sky.isNight && scene.bg === "senja") scene.bg = "malam";
+  if ((scene.timeOfDay === "pagi" || scene.timeOfDay === "siang") &&
+      scene.bg === "senja") scene.bg = "langit";
+  if (scene.timeOfDay === "senja" &&
+      (scene.bg === "malam" || scene.bg === "langit")) scene.bg = "senja";
+  if (sky.isDay && scene.timeOfDay !== "senja" &&
+      scene.timeOfDay !== "sore" && scene.bg === "senja" &&
+      ctx.explicitTime) scene.bg = "langit";
+  scene.effect = storyEffectForSky(scene.effect, scene, ctx);
+  if (scene.keyword && scene.timeOfDay) {
+    var kw = String(scene.keyword);
+    var dayWord = (STORY_TIME_LABELS[scene.timeOfDay] || "")
+      .toUpperCase();
+    ["TENGAH MALAM", "PAGI", "SIANG", "SORE", "SENJA", "MALAM"]
+      .forEach(function(other){
+        if (other !== dayWord) {
+          kw = kw.replace(new RegExp("\\b" + other + "\\b", "g"), dayWord);
+        }
+      });
+    if (scene.weather === "terik" || scene.weather === "cerah") {
+      kw = kw.replace(/\bHUJAN\b/g, "CERAH");
+    }
+    scene.keyword = kw;
+  }
+  var visual = scene.visual;
+  if (visual) {
+    visual.timeOfDay = scene.timeOfDay || "";
+    visual.weather = scene.weather || "";
+    var subjectKey = visual.subject || "";
+    function keepKey(key){
+      if (key === subjectKey) return true;
+      if (!scene.skyBoth &&
+          ["matahari", "bulan", "bintang"].indexOf(key) >= 0) return false;
+      if (sky.isDay && !scene.fairyExplicit &&
+          ["lampu", "lentera", "lilin"].indexOf(key) >= 0) return false;
+      if ((scene.weather === "terik" || scene.weather === "cerah") &&
+          key === "hujan") return false;
+      if (sky.weather !== "hujan" && sky.weather !== "badai" &&
+          key === "payung" && subjectKey !== "payung" &&
+          !ctx.rainExplicit) return true;
+      return true;
+    }
+    if (Array.isArray(visual.supports)) {
+      visual.supports = visual.supports.filter(keepKey);
+      visual.supportLabels = visual.supports.map(storySubjectLabel);
+    }
+    if (Array.isArray(visual.objects)) {
+      visual.objects = visual.objects.filter(keepKey);
+      visual.objectLabels = visual.objects.map(function(o){
+        return STORY_OBJECT_LABELS[o] || storySubjectLabel(o);
+      });
+    }
+    var mood = storyMoodFromTimeWeather(scene.timeOfDay, scene.weather);
+    if (mood && (ctx.explicitTime || ctx.explicitWeather ||
+        scene.timeOfDay)) visual.mood = mood;
+  }
+  return scene;
+}
+function storyAssignTimeWeather(scenes, contextText, opts){
+  opts = opts || {};
+  var ctx = storyScanTimeWeather(contextText || "");
+  var list = scenes || [];
+  var curTime = "", curWeather = "", weatherAge = 99;
+  list.forEach(function(scene, idx){
+    var own = storyScanTimeWeather(
+      (scene.text || "") + " " + (scene.keyword || ""));
+    var time = "", weather = "";
+    if (opts.preserve && scene.timeOfDay) {
+      time = scene.timeOfDay;
+      weather = scene.weather || "";
+    } else if (opts.generated && ctx.time) {
+      time = ctx.timeSeq.length > 1
+        ? ctx.timeSeq[Math.min(ctx.timeSeq.length - 1,
+            Math.floor(idx / Math.max(1, list.length) *
+              ctx.timeSeq.length))]
+        : ctx.time;
+      weather = ctx.weatherSeq.length > 1
+        ? ctx.weatherSeq[Math.min(ctx.weatherSeq.length - 1,
+            Math.floor(idx / Math.max(1, list.length) *
+              ctx.weatherSeq.length))]
+        : ctx.weather;
+      if (!weather && own.explicitWeather && !ctx.explicitWeather) {
+        weather = own.weather;
+      }
+    } else if (opts.generated && ctx.weather) {
+      weather = ctx.weather;
+      time = own.explicitTime ? own.time : curTime;
+    } else {
+      time = own.explicitTime ? own.time : (curTime || ctx.time || "");
+      if (own.explicitWeather) {
+        weather = own.weather;
+        weatherAge = 0;
+      } else if (curWeather && weatherAge < 2) {
+        weather = curWeather;
+        weatherAge++;
+      } else if (!curTime && ctx.weather &&
+          ctx.weatherSeq.length <= 1) {
+        weather = ctx.weather;
+      } else weather = "";
+    }
+    if (time) curTime = time;
+    if (weather) curWeather = weather;
+    else if (weatherAge >= 2) curWeather = "";
+    scene.timeOfDay = time || scene.timeOfDay || "";
+    scene.weather = weather || "";
+    scene.skyBoth = !!(ctx.bothCelestial || scene.skyBoth);
+    var effectText = scene.effectExplicitText || "";
+    var fxScan = storyScanTimeWeather(effectText);
+    scene.raysExplicit = !!(ctx.rays || fxScan.rays ||
+      scene.raysExplicit);
+    scene.fairyExplicit = !!(ctx.fairy || fxScan.fairy ||
+      scene.fairyExplicit);
+    scene.fogExplicit = !!(ctx.fogExplicit || fxScan.fogExplicit ||
+      scene.fogExplicit);
+    scene.bokehExplicit = !!(ctx.bokehExplicit || fxScan.bokehExplicit ||
+      scene.bokehExplicit);
+    scene.sparkleExplicit = !!(ctx.sparkleExplicit ||
+      fxScan.sparkleExplicit || scene.sparkleExplicit);
+    scene.confettiExplicit = !!(ctx.confettiExplicit ||
+      fxScan.confettiExplicit || scene.confettiExplicit);
+    scene.petalsExplicit = !!(ctx.petalsExplicit ||
+      fxScan.petalsExplicit || scene.petalsExplicit);
+    scene.vignetteExplicit = !!(ctx.vignetteExplicit ||
+      fxScan.vignetteExplicit || scene.vignetteExplicit);
+    delete scene.effectExplicitText;
+    if (opts.generated && (ctx.explicitTime || ctx.explicitWeather)) {
+      scene.text = storyRewriteGeneratedText(scene.text, scene);
+    }
+    storySanitizeSceneSky(scene, ctx);
+  });
+  return ctx;
+}
+/* Kata kerja, kata sifat, jumlah, dan gaya bahasa Indonesia. */
+var STORY_ACTIONS = [
+  ["berlari", "berlari", "berlari|lari|mengejar|kejar-kejaran"],
+  ["terbang", "terbang", "terbang|melayang|mengangkasa"],
+  ["berenang", "berenang", "berenang|renang|menyelam"],
+  ["melompat", "melompat", "melompat|lompat|meloncat"],
+  ["menari", "menari", "menari|tari|bergoyang"],
+  ["memasak", "memasak", "memasak|masak|menggoreng|merebus"],
+  ["belajar", "belajar", "belajar|membaca buku|mengerjakan tugas"],
+  ["bekerja", "bekerja", "bekerja|kerja|bertugas"],
+  ["bermain", "bermain", "bermain|main|bermain-main"],
+  ["menunggu", "menunggu", "menunggu|menanti|penantian"],
+  ["tiba", "tiba", "tiba|datang|muncul|mendarat"],
+  ["berangkat", "berangkat", "berangkat|pergi|melaju|berlayar|berjalan pergi"],
+  ["berjalan", "berjalan", "berjalan|jalan|melangkah|menyusuri"],
+  ["tidur", "tidur", "tidur|tertidur|beristirahat"],
+  ["makan", "makan", "makan|menyantap|mematuk"],
+  ["menyanyi", "menyanyi", "menyanyi|bernyanyi|berkicau|berkokok"],
+  ["memancing", "memancing", "memancing|mancing"],
+  ["bersepeda", "bersepeda", "bersepeda|naik sepeda|mengayuh"],
+  ["duduk", "duduk", "duduk|berduduk"],
+  ["berdiri", "berdiri", "berdiri|tegak"],
+  ["tertawa", "tertawa", "tertawa|ketawa|ngakak"],
+  ["menangis", "menangis", "menangis|nangis|berurai air mata"],
+  ["tersenyum", "tersenyum", "tersenyum|senyum"],
+  ["berputar", "berputar", "berputar|berputar-putar|memutar"]
+];
+function storyDetectAction(text){
+  var t = storyNormalizeId(text);
+  for (var i = 0; i < STORY_ACTIONS.length; i++) {
+    var re = new RegExp("\\b(?:" + STORY_ACTIONS[i][2] + ")\\b");
+    var m = t.match(re);
+    if (m) {
+      return { key:STORY_ACTIONS[i][0], label:STORY_ACTIONS[i][1],
+        at:m.index };
+    }
+  }
+  return null;
+}
+var STORY_ADJECTIVES = ["lucu", "seram", "menakutkan", "indah", "cantik",
+  "megah", "sederhana", "modern", "kuno", "ramai", "sepi", "besar",
+  "kecil", "raksasa", "mini", "panjang", "tinggi", "rendah", "cepat",
+  "lambat", "gemuk", "kurus", "imut", "gagah", "anggun", "mewah",
+  "bersih", "kotor", "terang", "gelap", "hangat", "dingin", "sejuk",
+  "ceria", "sedih", "bahagia", "ajaib", "misterius", "berwarna-warni"];
+function storyDetectAdjectives(text){
+  var t = storyNormalizeId(text);
+  return STORY_ADJECTIVES.filter(function(adj){
+    return new RegExp("\\b" + adj.replace(/-/g, "\\-") + "\\b").test(t);
+  }).slice(0, 4);
+}
+function storyDetectCount(lower, subjectStart){
+  var before = String(lower || "").slice(
+    Math.max(0, (subjectStart || 0) - 34), subjectStart || 0);
+  if (/\bsekelompok\b[^.,;]*$/.test(before)) {
+    return { count:4, label:"sekelompok" };
+  }
+  if (/\bsepasang\b[^.,;]*$/.test(before)) {
+    return { count:2, label:"sepasang" };
+  }
+  if (/\bbanyak\b[^.,;]*$/.test(before)) {
+    return { count:5, label:"banyak" };
+  }
+  var words = { satu:1, dua:2, tiga:3, empat:4, lima:5, enam:6,
+    tujuh:7, delapan:8, sembilan:9, sepuluh:10 };
+  var m = before.match(
+    /\b(satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh|\d+)\s+(?:ekor|buah|orang|biji)?\s*$/);
+  if (m) {
+    var n = words[m[1]] || parseInt(m[1], 10) || 1;
+    return { count:Math.max(1, Math.min(6, n)), label:m[1] };
+  }
+  return { count:1, label:"satu" };
+}
+function storyDetectStyleWords(text){
+  var t = storyNormalizeId(text);
+  if (/\b(kartun|animasi lucu|gaya kartun)\b/.test(t)) return "kartun";
+  if (/\b(realistis|realistik|nyata|seperti asli)\b/.test(t)) {
+    return "realistis sederhana";
+  }
+  if (/\b(sinematik|cinematic)\b/.test(t)) return "sinematik";
+  if (/\b(horor|seram|menakutkan)\b/.test(t)) return "horor";
+  if (/\b(romantis|cinta)\b/.test(t)) return "romantis";
+  if (/\b(fantasi|ajaib|sihir)\b/.test(t)) return "fantasi";
+  if (/\b(lucu|kocak|komedi)\b/.test(t)) return "lucu";
+  return "";
 }
 
 /* ---------- Visual adegan: latar spesifik, tokoh, objek, aksi, kamera ----------
@@ -5776,13 +6335,20 @@ var STORY_SETTING_LABELS = {
   kos:"gedung & lorong kos", rumah:"rumah tua", sekolah:"sekolah",
   kafe:"kafe / warung kopi", stasiun:"stasiun & kereta",
   laut:"laut, dermaga & kapal", mercusuar:"mercusuar di tepi laut",
-  hutan:"hutan berkabut", istana:"istana kerajaan", kota:"jalan kota",
+  hutan:"hutan", istana:"istana kerajaan", kota:"jalan kota",
   desa:"desa & sawah", taman:"taman bunga", gunung:"gunung & danau",
   kantor:"kantor", pasar:"pasar", perpustakaan:"perpustakaan",
-  kuburan:"kuburan berkabut", pantai:"pantai senja", kamar:"kamar & cermin",
+  kuburan:"kuburan", pantai:"pantai", kamar:"kamar & cermin",
   langit:"langit & awan", kandang:"halaman & kandang",
   sungai:"tepi sungai", kebun:"kebun bunga", jalan:"jalan kota",
-  ladang:"ladang bunga", generic:"latar suasana"
+  ladang:"ladang bunga", generic:"latar suasana",
+  danau:"danau", airterjun:"air terjun", gua:"gua", gurun:"gurun pasir",
+  pulau:"pulau kecil", padang:"padang rumput", masjid:"masjid",
+  candi:"candi", bandara:"bandara", pelabuhan:"pelabuhan",
+  rumahsakit:"rumah sakit", museum:"museum", dapur:"dapur",
+  kelas:"ruang kelas", bengkel:"bengkel", sawah:"sawah",
+  jembatan:"jembatan", menara:"menara", tenda:"perkemahan",
+  kebunbinatang:"kebun binatang", sawahhijau:"sawah hijau"
 };
 var STORY_OBJECT_LABELS = {
   pintu:"pintu kamar", senter:"senter", ponsel:"ponsel", cermin:"cermin",
@@ -5888,7 +6454,7 @@ var STORY_SUBJECTS = [
   ["raja","raja","orang","istana","fantasi","lentera","raja,king"],
   ["ratu","ratu","orang","istana","fantasi","bunga,lentera","ratu,queen"],
   ["gadis","gadis","orang","taman","senja","bunga","gadis muda,gadis"],
-  ["anak","anak kecil","orang","taman","alam","balon,bunga","anak kecil,bocah"],
+  ["anak","anak kecil","orang","taman","alam","balon,bunga","anak kecil,anak,bocah"],
   ["manusia","manusia","orang","taman","alam","pohon","manusia,orang,tokoh manusia"],
   ["kunci","kunci","benda","kamar","malam","pintu,lilin","kunci,key"],
   ["pintu","pintu","benda","kamar","malam","kunci,lilin","pintu,door"],
@@ -5910,7 +6476,92 @@ var STORY_SUBJECTS = [
   ["portal","pintu cahaya","benda","istana","fantasi","bintang,lentera","pintu cahaya,portal"],
   ["telur","telur","benda","kandang","alam","pohon","telur,egg"],
   ["jendela","jendela","benda","kamar","malam","bulan","jendela,window"],
-  ["lampu","lampu","benda","kota","malam","bintang","lampu jalan,lampu gantung,lampu"]
+  ["lampu","lampu","benda","kota","malam","bintang","lampu jalan,lampu gantung,lampu"],
+  /* Kosakata luas bahasa Indonesia: hewan, kendaraan, tempat, alam,
+     profesi, benda, makanan, tumbuhan, dan bangunan umum. */
+  ["jerapah","jerapah","hewan","padang","alam","pohon","jerapah,giraffe"],
+  ["zebra","zebra","hewan","padang","alam","pohon","zebra"],
+  ["rusa","rusa","hewan","hutan","alam","pohon","rusa,deer"],
+  ["monyet","monyet","hewan","hutan","alam","pohon","monyet,kera,monkey"],
+  ["ular","ular","hewan","hutan","alam","pohon","ular,snake"],
+  ["buaya","buaya","hewan","sungai","alam","pohon","buaya,crocodile"],
+  ["hiu","hiu","hewan","laut","laut","kapal","hiu,shark"],
+  ["lumbalumba","lumba-lumba","hewan","laut","laut","kapal","lumba-lumba,lumba lumba,dolphin"],
+  ["penguin","penguin","hewan","gunung","langit","pohon","penguin"],
+  ["burunghantu","burung hantu","hewan","hutan","malam","pohon,bulan","burung hantu,owl"],
+  ["capung","capung","hewan","taman","alam","bunga","capung,dragonfly"],
+  ["semut","semut","hewan","kebun","alam","bunga","semut,ant"],
+  ["labalaba","laba-laba","hewan","hutan","alam","pohon","laba-laba,laba laba,spider"],
+  ["sapi2","kerbau","hewan","sawah","alam","pohon","kerbau,buffalo"],
+  ["domba","domba","hewan","padang","alam","pohon","domba,sheep"],
+  ["tupai","tupai","hewan","hutan","alam","pohon","tupai,squirrel"],
+  ["katak","katak","hewan","danau","alam","pohon","katak,kodok,frog"],
+  ["kura","kura-kura","hewan","taman","alam","pohon","kura-kura,kura kura,turtle"],
+  ["bus","bus","kendaraan","kota","kota","lampu","bus,bis"],
+  ["truk","truk","kendaraan","jalan","kota","lampu","truk,truck"],
+  ["becak","becak","kendaraan","kota","kota","pohon","becak"],
+  ["helikopter","helikopter","kendaraan","langit","langit","awan","helikopter,helicopter"],
+  ["kapalselam","kapal selam","kendaraan","laut","laut","ikan","kapal selam,submarine"],
+  ["perahu","perahu layar","kendaraan","laut","laut","mercusuar","perahu layar,perahu"],
+  ["masjid","masjid","tempat","desa","langit","pohon","masjid,mosque"],
+  ["candi","candi","tempat","hutan","alam","pohon","candi,temple"],
+  ["bandara","bandara","tempat","kota","langit","pesawat","bandara,airport"],
+  ["pelabuhan","pelabuhan","tempat","laut","laut","kapal","pelabuhan,harbor"],
+  ["rumahsakit","rumah sakit","tempat","kota","kota","pohon","rumah sakit,hospital"],
+  ["museum","museum","tempat","kota","kota","pohon","museum"],
+  ["airterjun","air terjun","alam","hutan","alam","pohon","air terjun,waterfall"],
+  ["gua","gua","alam","gunung","alam","pohon","gua,cave"],
+  ["gurun","gurun pasir","alam","gurun","senja","kaktus,matahari","gurun pasir,gurun,desert"],
+  ["pulau","pulau","alam","laut","laut","kapal","pulau,island"],
+  ["padang","padang rumput","alam","padang","alam","pohon,bunga","padang rumput,padang"],
+  ["bukit","bukit","alam","gunung","alam","pohon","bukit,hill"],
+  ["lembah","lembah","alam","gunung","alam","sungai","lembah,valley"],
+  ["danau","danau","alam","danau","alam","pohon,kapal","danau,lake"],
+  ["petani","petani","orang","sawah","alam","pohon","petani,farmer"],
+  ["nelayan","nelayan","orang","laut","laut","kapal","nelayan,fisherman"],
+  ["guru","guru","orang","sekolah","kota","buku","guru,teacher"],
+  ["dokter","dokter","orang","rumahsakit","kota","tas","dokter,doctor"],
+  ["koki","koki","orang","dapur","senja","kopi","koki,juru masak,chef"],
+  ["pilot","pilot","orang","bandara","langit","pesawat","pilot"],
+  ["masinis","masinis","orang","stasiun","kota","kereta","masinis"],
+  ["polisi","polisi","orang","kota","kota","mobil","polisi,police"],
+  ["pemadam","pemadam kebakaran","orang","kota","kota","mobil","pemadam kebakaran,petugas pemadam"],
+  ["astronot","astronot","orang","langit","malam","roket,bintang","astronot,astronaut"],
+  ["penyelam","penyelam","orang","laut","laut","ikan","penyelam,diver"],
+  ["musisi","musisi","orang","kafe","senja","gitar","musisi,pemain gitar"],
+  ["seniman","seniman","orang","taman","alam","bunga","seniman,pelukis"],
+  ["pedagang","pedagang","orang","pasar","kota","tas","pedagang,penjual"],
+  ["atlet","atlet","orang","taman","alam","pohon","atlet,pemain bola"],
+  ["kamera","kamera","benda","kota","kota","tas","kamera,camera"],
+  ["laptop","laptop","benda","kantor","kota","kopi","laptop,komputer,computer"],
+  ["televisi","televisi","benda","kamar","malam","lampu","televisi,tv"],
+  ["sepatu","sepatu","benda","taman","alam","pohon","sepatu,shoes"],
+  ["topi","topi","benda","taman","alam","pohon","topi,hat"],
+  ["kacamata","kacamata","benda","kafe","senja","buku","kacamata,glasses"],
+  ["piano","piano","benda","kafe","senja","bunga","piano"],
+  ["bola","bola","benda","taman","alam","pohon","bola sepak,bola,ball"],
+  ["layangan","layang-layang","benda","langit","langit","awan,burung","layang-layang,layangan,kite"],
+  ["sate","sate","benda","pasar","senja","kopi","sate"],
+  ["bakso","bakso","benda","pasar","kota","kopi","bakso"],
+  ["mie","mie","benda","kafe","senja","kopi","mie goreng,mie"],
+  ["roti","roti","benda","kafe","senja","kopi","roti,bread"],
+  ["eskrim","es krim","benda","taman","langit","pohon","es krim,ice cream"],
+  ["apel","apel","benda","kebun","alam","pohon","apel,apple"],
+  ["pisang","pisang","benda","kebun","alam","pohon","pisang,banana"],
+  ["mangga","mangga","benda","kebun","alam","pohon","mangga,mango"],
+  ["jeruk","jeruk","benda","kebun","alam","pohon","jeruk,orange"],
+  ["semangka","semangka","benda","pasar","alam","pohon","semangka,watermelon"],
+  ["stroberi","stroberi","benda","kebun","alam","bunga","stroberi,strawberry"],
+  ["teh","teh","benda","kafe","senja","bunga","teh,tea"],
+  ["nasigoreng","nasi goreng","benda","kafe","senja","kopi","nasi goreng"],
+  ["anggrek","anggrek","tumbuhan","kebun","alam","kupu","anggrek,orchid"],
+  ["bambu","bambu","tumbuhan","hutan","alam","pohon","bambu,bamboo"],
+  ["kelapa","pohon kelapa","tumbuhan","pantai","senja","kapal","pohon kelapa,kelapa"],
+  ["pinus","pohon pinus","tumbuhan","gunung","alam","pohon","pohon pinus,pinus"],
+  ["gedung","gedung","tempat","kota","kota","lampu,mobil","gedung pencakar langit,gedung,building"],
+  ["menara","menara","tempat","kota","senja","pohon","menara,tower"],
+  ["tenda","tenda","tempat","gunung","alam","pohon,api","tenda kemah,tenda"],
+  ["benteng","benteng","tempat","gunung","senja","pohon","benteng,fortress"]
 ].map(function(row){
   return { key:row[0], label:row[1], kind:row[2], setting:row[3],
     bg:row[4], supports:row[5] ? row[5].split(",") : [],
@@ -5922,7 +6573,8 @@ var STORY_COLORS = {
   merah:"#dc2626", biru:"#2563eb", hijau:"#16a34a", kuning:"#eab308",
   oranye:"#f97316", jingga:"#f97316", ungu:"#9333ea", pink:"#ec4899",
   merahmuda:"#ec4899", putih:"#f8fafc", hitam:"#111827", cokelat:"#92400e",
-  emas:"#d4a017", perak:"#cbd5e1", tosca:"#14b8a6", tosca2:"#14b8a6"
+  emas:"#d4a017", perak:"#cbd5e1", tosca:"#14b8a6", abu:"#6b7280",
+  abuabu:"#9ca3af", birumuda:"#38bdf8", hijaumuda:"#4ade80"
 };
 function storySubjectLabel(key){
   var s = STORY_SUBJECT_BY_KEY[key];
@@ -5965,7 +6617,7 @@ function storySubjectMentions(lower){
 }
 function storyForbiddenSubjects(lower){
   var forbiddenKeys = [], forbiddenLabels = [], spans = [];
-  var re = /\b(tanpa|jangan(?:\s+(?:ada|pakai|gunakan|tampilkan|munculkan))?|tidak\s+(?:ada|boleh\s+ada)|hindari|no)\s+(?:ada\s+)?([a-zà-ÿ][a-zà-ÿ-]*(?:\s+[a-zà-ÿ][a-zà-ÿ-]*)?)/g;
+  var re = /\b(tanpa|jangan(?:\s+(?:ada|pakai|gunakan|tampilkan|munculkan|masukkan))?|tidak\s+(?:ada|boleh\s+ada|usah\s+ada)|bukan|hindari|no)\s+(?:ada\s+)?([a-zà-ÿ][a-zà-ÿ-]*(?:\s+[a-zà-ÿ][a-zà-ÿ-]*)?)/g;
   var m;
   while ((m = re.exec(lower)) !== null) {
     var phrase = m[2].trim();
@@ -5996,7 +6648,7 @@ function storyForbiddenSubjects(lower){
 function storySubjectDetect(rawInput, info){
   info = info || {};
   var raw = String(rawInput || "");
-  var lower = " " + raw.toLowerCase().replace(/\s+/g, " ") + " ";
+  var lower = storyNormalizeId(raw);
   var forbidden = storyForbiddenSubjects(lower);
   var mentions = storySubjectMentions(lower).filter(function(men){
     if (forbidden.keys.indexOf(men.key) >= 0) return false;
@@ -6013,6 +6665,18 @@ function storySubjectDetect(rawInput, info){
     if (/(tentang|video|cerita|tema|subjek|objek|tokoh(?:\s+utama)?|karakter(?:\s+utama)?)\s+(?:sebuah\s+|seekor\s+|seorang\s+)?$/.test(before)) score += 60;
     if (/(subjek|tema|tokoh|objek|judul)\s*:\s*(?:sebuah\s+|seekor\s+|seorang\s+)?$/.test(before)) score += 70;
     if (/\b(buatkan|buat|bikinkan|generate|create|make)\b[^.]{0,24}$/.test(before)) score += 25;
+    if (/\b(seekor|sebuah|seorang)\s+$/.test(before)) score += 38;
+    if (/\b(satu|dua|tiga|empat|lima|banyak|sekelompok|sepasang|\d+)\s+(?:ekor\s+|buah\s+|orang\s+)?$/.test(before)) score += 14;
+    if (/^\s+(?:[a-zà-ÿ-]+\s+)?(bermain|berlari|berjalan|terbang|berenang|melompat|menari|memasak|belajar|bekerja|menunggu|tiba|datang|muncul|berputar|duduk|berdiri|tidur|makan|menyanyi|memancing|bersepeda|tertawa|menangis|tersenyum)\b/.test(after)) score += 20;
+    if (/\b(bermain|makan|membaca|memegang|membawa|melihat|menemukan|mengejar)\s+$/.test(before)) score -= 26;
+    var prevMention = mentions.filter(function(other){
+      return other.end <= men.start && other.key !== men.key;
+    }).sort(function(a, b){ return b.end - a.end; })[0];
+    if (prevMention && men.start - prevMention.end <= 2 &&
+        STORY_SUBJECT_BY_KEY[prevMention.key] &&
+        STORY_SUBJECT_BY_KEY[prevMention.key].kind !== "tempat") {
+      score -= 25;
+    }
     if (/\b(di|dalam|ke|dari)\s+(?:sebuah\s+)?$/.test(before)) score -= 42;
     if (/^\s+(di|dalam)\b/.test(after)) score += 18;
     score += Math.max(0, 18 - men.start / 9);
@@ -6028,54 +6692,83 @@ function storySubjectDetect(rawInput, info){
   });
   var subject = ranked.length ? STORY_SUBJECT_BY_KEY[ranked[0]] : null;
   var genericLabel = "";
-  /* Subjek tak dikenal yang eksplisit ("kincir angin di desa") tetap
-     menang atas tempat pendampingnya. */
-  if (subject && storyWords(raw).length <= 12) {
-    var explicitMatch = lower.match(
-      /\b(?:buatkan|buat|bikinkan|generate|video|tentang)\s+(?:video\s+)?(?:tentang\s+)?(?:sebuah\s+|seekor\s+|seorang\s+)?([a-zà-ÿ][a-zà-ÿ-]*(?:\s+[a-zà-ÿ][a-zà-ÿ-]*){0,2}?)(?:\s+di\s+|\s+dengan\s+|,|\s+tanpa\s+|$)/);
-    if (explicitMatch) {
-      var phraseWords = explicitMatch[1].trim().split(/\s+/);
-      var phraseStop = ["cerita","horor","lucu","romantis","fantasi",
-        "sinematik","misteri","video","motion","pendek","vertikal",
-        "tanpa","jangan","tidak"];
-      var aliasAtStart = STORY_SUBJECTS.some(function(subj){
+  /* Subjek tak dikenal tetap memakai kata pengguna apa adanya:
+     "seekor capybara berenang di sungai", "kincir angin berputar di
+     desa", "buatkan video tentang kincir angin". Tidak diganti
+     templat/hewan acak. */
+  function genericPhrase(){
+    var words = lower.trim().split(/\s+/).filter(Boolean);
+    var stop = {};
+    ("buatkan buat generate video cerita tentang tema subjek durasi " +
+     "narasi subtitle yang dan di dalam ke dari dengan untuk pada saat " +
+     "ketika tanpa jangan tidak bukan ada adalah menjadi sangat lebih " +
+     "horor lucu romantis fantasi sinematik misteri kartun realistis " +
+     "pendek vertikal motion graphics pagi siang sore senja malam " +
+     "terik cerah mendung hujan badai salju berkabut muncul tiba datang " +
+     "bermain berlari berjalan terbang berenang melompat menari memasak " +
+     "belajar bekerja menunggu berangkat duduk berdiri tidur makan " +
+     "menyanyi memancing bersepeda tertawa menangis tersenyum berputar " +
+     "merah biru hijau kuning oranye jingga ungu pink putih hitam " +
+     "cokelat emas perak tosca besar kecil raksasa mini lucu seram " +
+     "indah megah sederhana modern kuno ramai sepi").split(" ")
+      .forEach(function(w){ stop[w] = 1; });
+    function phraseAt(startIdx, kind){
+      var phrase = [];
+      for (var i = startIdx; i < words.length && phrase.length < 3; i++) {
+        var w = words[i].replace(/[^a-zà-ÿ-]/g, "");
+        if (!w || stop[w]) break;
+        phrase.push(w);
+      }
+      if (!phrase.length) return null;
+      var text = phrase.join(" ");
+      var known = STORY_SUBJECTS.some(function(subj){
         return subj.aliases.some(function(alias){
-          return explicitMatch[1].trim() === alias ||
-            explicitMatch[1].trim().indexOf(alias + " ") === 0;
+          return text === alias || text.indexOf(alias + " ") === 0;
         });
       });
-      if (!aliasAtStart && phraseStop.indexOf(phraseWords[0]) < 0 &&
-          forbidden.labels.indexOf(explicitMatch[1].trim()) < 0) {
-        genericLabel = phraseWords.slice(0, 3).join(" ");
-        subject = { key:"generic", label:genericLabel, kind:"benda",
-          setting:subject.setting, bg:subject.bg,
-          supports:["pohon","bunga"], aliases:[genericLabel],
-          generic:true };
+      if (known || forbidden.labels.indexOf(text) >= 0) return null;
+      return { label:text, kind:kind || "benda" };
+    }
+    for (var i = 0; i < words.length; i++) {
+      var w0 = words[i].replace(/[^a-zà-ÿ-]/g, "");
+      if (w0 === "seekor" || w0 === "sebuah" || w0 === "seorang") {
+        var found = phraseAt(i + 1,
+          w0 === "seekor" ? "hewan" : w0 === "seorang" ? "orang" : "benda");
+        if (found) return found;
+      }
+      if (w0 === "tentang" || w0 === "tema" || w0 === "subjek") {
+        var j = i + 1;
+        if (words[j] === "video" || words[j] === "cerita") j++;
+        if (words[j] === "seekor" || words[j] === "sebuah" ||
+            words[j] === "seorang") continue;
+        var found2 = phraseAt(j, "benda");
+        if (found2) return found2;
       }
     }
-  }
-  if (!subject) {
-    /* Fallback: kata benda/frasa pertama yang paling menonjol setelah
-       tentang/video/cerita — ditampilkan apa adanya, bukan hewan acak. */
-    var phraseMatch = raw.match(/\b(?:tentang|video|cerita|tema|subjek)\s+(?:sebuah\s+|seekor\s+|seorang\s+)?([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ-]*(?:\s+[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ-]*){0,2})/i);
-    var stop = ("horor lucu romantis fantasi sinematik misteri pendek " +
-      "vertikal motion graphics cerita video narasi subtitle durasi " +
-      "yang dan di ke dari dengan untuk").split(" ");
-    if (phraseMatch) {
-      var words = phraseMatch[1].toLowerCase().split(/\s+/)
-        .filter(function(w){ return stop.indexOf(w) < 0; });
-      var cut = words.findIndex(function(w){
-        return ["di","dengan","durasi","yang","dan","tanpa"].indexOf(w) >= 0;
-      });
-      if (cut >= 0) words = words.slice(0, cut);
-      genericLabel = words.slice(0, 3).join(" ").trim();
+    /* Kalimat bebas diawali subjek: "kincir angin berputar di desa". */
+    if (words.length && !stop[words[0].replace(/[^a-zà-ÿ-]/g, "")]) {
+      return phraseAt(0, "benda");
     }
-    if (!genericLabel) return null;
-    subject = { key:"generic", label:genericLabel, kind:"benda",
-      setting:"taman", bg:"alam", supports:["pohon","bunga"],
-      aliases:[genericLabel], generic:true };
-    ranked = ["generic"];
+    return null;
   }
+  var generic = genericPhrase();
+  if (generic && (!subject || subject.kind === "tempat" ||
+      subject.kind === "alam" || subject.kind === "langit")) {
+    genericLabel = generic.label;
+    var placeMention = mentions.filter(function(men){
+      var subj = STORY_SUBJECT_BY_KEY[men.key];
+      return subj && (subj.kind === "tempat" || subj.kind === "alam");
+    })[0];
+    subject = { key:"generic", label:genericLabel, kind:generic.kind,
+      setting:placeMention
+        ? STORY_SUBJECT_BY_KEY[placeMention.key].setting
+        : subject ? subject.setting : "taman",
+      bg:subject ? subject.bg : "alam",
+      supports:["pohon", "bunga"], aliases:[genericLabel],
+      generic:true };
+    if (ranked.indexOf("generic") < 0) ranked.unshift("generic");
+  }
+  if (!subject) return null;
   /* Warna eksplisit tepat setelah subjek: "mobil merah". */
   var color = "", colorLabel = "";
   var firstMention = mentions.filter(function(men){
@@ -6083,7 +6776,7 @@ function storySubjectDetect(rawInput, info){
   })[0];
   if (firstMention) {
     var tail = lower.slice(firstMention.end, firstMention.end + 22);
-    var colorMatch = tail.match(/^\s+(merah muda|merah|biru|hijau|kuning|oranye|jingga|ungu|pink|putih|hitam|cokelat|emas|perak|tosca)\b/);
+    var colorMatch = tail.match(/^\s+(merah muda|biru muda|hijau muda|abu-abu|merah|biru|hijau|kuning|oranye|jingga|ungu|pink|putih|hitam|cokelat|emas|perak|tosca|abu)\b/);
     if (colorMatch) {
       colorLabel = colorMatch[1];
       color = STORY_COLORS[colorLabel.replace(/\s+/g, "")] || "";
@@ -6098,7 +6791,7 @@ function storySubjectDetect(rawInput, info){
     var before = lower.slice(Math.max(0, men.start - 16), men.start);
     if (/\b(di|dalam|ke)\s+(?:sebuah\s+)?$/.test(before)) {
       settingKey = men.key;
-      setting = subj.setting;
+      setting = STORY_SETTING_LABELS[subj.key] ? subj.key : subj.setting;
     }
   });
   if (!settingKey && info.setting) {
@@ -6109,7 +6802,8 @@ function storySubjectDetect(rawInput, info){
       if (sSubj && settingMentions[si].key !== subject.key &&
           forbidden.keys.indexOf(sSubj.key) < 0) {
         settingKey = sSubj.key;
-        setting = sSubj.setting;
+        setting = STORY_SETTING_LABELS[sSubj.key]
+          ? sSubj.key : sSubj.setting;
         break;
       }
     }
@@ -6120,9 +6814,10 @@ function storySubjectDetect(rawInput, info){
       return subj && (subj.kind === "tempat" || subj.kind === "alam") &&
         subj.key !== subject.key;
     })[0];
-    if (placeSupport && subject.kind === "orang") {
+    if (placeSupport && subject.kind !== "tempat") {
       settingKey = placeSupport;
-      setting = STORY_SUBJECT_BY_KEY[placeSupport].setting;
+      setting = STORY_SETTING_LABELS[placeSupport]
+        ? placeSupport : STORY_SUBJECT_BY_KEY[placeSupport].setting;
     }
   }
   var supports = [];
@@ -6139,22 +6834,48 @@ function storySubjectDetect(rawInput, info){
     if (supports.indexOf(key) < 0) supports.push(key);
   });
   var genre = info.genre || "";
-  var mood = genre === "horor" ? "horor & mencekam"
-    : /\bsenja\b|sore hari|matahari terbenam/.test(lower) ? "senja hangat"
-    : /\bhujan\b|badai/.test(lower) ? "hujan dramatis"
-    : /\bpagi\b|subuh/.test(lower) ? "pagi cerah"
-    : /\bmalam\b/.test(lower) ? "malam tenang"
+  var tw = storyScanTimeWeather(raw);
+  var actionDet = storyDetectAction(raw);
+  var adjectives = storyDetectAdjectives(raw);
+  var countDet = storyDetectCount(lower,
+    firstMention ? firstMention.start : 0);
+  var styleWords = storyDetectStyleWords(raw);
+  /* Pendukung tidak boleh bertentangan dengan waktu/cuaca. */
+  supports = supports.filter(function(key){
+    if (["matahari", "bulan", "bintang"].indexOf(key) >= 0 &&
+        !tw.bothCelestial) return false;
+    if (tw.time && tw.time !== "malam" &&
+        tw.time !== "tengah-malam" && tw.time !== "senja" &&
+        ["lampu", "lentera", "lilin"].indexOf(key) >= 0 &&
+        !tw.fairy) return false;
+    if ((tw.weather === "terik" || tw.weather === "cerah") &&
+        key === "hujan") return false;
+    return true;
+  });
+  var mood = storyMoodFromTimeWeather(tw.time, tw.weather) ||
+    (genre === "horor" ? "horor & mencekam"
     : genre === "romantis" ? "romantis & lembut"
     : genre === "lucu" ? "ceria & lucu"
     : genre === "fantasi" ? "fantasi magis"
     : subject.key === "pelangi" ? "cerah setelah hujan"
     : subject.kind === "hewan" ? "ceria & hangat"
-    : "cerah & hangat";
+    : "cerah & hangat");
   var bg = subject.bg;
-  if (mood === "senja hangat" && subject.kind !== "langit") bg = "senja";
-  if (genre === "horor") bg = "horor";
-  if (subject.key === "pelangi") bg = "langit";
-  var genreHint = subject.key === "peri" || subject.key === "istana" ||
+  if (tw.time === "senja" || tw.time === "sore") bg = "senja";
+  else if (tw.time === "malam" || tw.time === "tengah-malam") {
+    if (bg === "langit" || bg === "senja") bg = "malam";
+  } else if (tw.time) {
+    if (bg === "malam" || bg === "senja") bg = "langit";
+  }
+  if (genre === "horor" && !tw.explicitTime) bg = "horor";
+  if (subject.key === "pelangi" && tw.time !== "malam" &&
+      tw.time !== "tengah-malam") bg = "langit";
+  var genreHint = styleWords === "kartun" || styleWords === "lucu"
+      ? "lucu"
+    : styleWords === "horor" ? "horor"
+    : styleWords === "romantis" ? "romantis"
+    : styleWords === "fantasi" ? "fantasi"
+    : subject.key === "peri" || subject.key === "istana" ||
       subject.key === "naga" ? "fantasi"
     : subject.key === "kamarkos" || subject.key === "kos" ||
       subject.key === "kuburan" ? "horor"
@@ -6167,6 +6888,14 @@ function storySubjectDetect(rawInput, info){
     settingKey:settingKey, bg:bg, supports:supports,
     supportLabels:supports.map(storySubjectLabel),
     mood:mood, color:color, colorLabel:colorLabel,
+    timeOfDay:tw.time, weather:tw.weather,
+    timeSeq:tw.timeSeq, weatherSeq:tw.weatherSeq,
+    explicitTime:tw.explicitTime, explicitWeather:tw.explicitWeather,
+    action:actionDet ? actionDet.key : "",
+    actionLabel:actionDet ? actionDet.label : "",
+    adjectives:adjectives,
+    count:countDet.count, countLabel:countDet.label,
+    styleWords:styleWords,
     forbidden:forbidden.labels, forbiddenKeys:forbidden.keys,
     noCharacter:forbidden.noCharacter ||
       (subject.kind !== "orang" && subject.kind !== "hewan"),
@@ -6179,17 +6908,28 @@ function storySubjectDetect(rawInput, info){
 function storyDetectionSummary(det){
   if (!det) return "";
   var parts = ["Subjek utama: " +
+      (det.count && det.count > 1
+        ? (det.countLabel || det.count) + " " : "") +
       (det.colorLabel ? det.subjectLabel + " " + det.colorLabel
-        : det.subjectLabel),
-    "Latar: " + det.settingLabel,
-    "Suasana: " + det.mood];
+        : det.subjectLabel)];
+  if (det.actionLabel) parts.push("Aksi: " + det.actionLabel);
+  parts.push("Latar: " + det.settingLabel);
+  var twSummary = storyTimeWeatherSummary({
+    time:det.timeOfDay, weather:det.weather,
+    timeSeq:det.timeSeq, weatherSeq:det.weatherSeq });
+  if (twSummary) parts.push(twSummary);
+  parts.push("Suasana: " + det.mood);
+  if (det.adjectives && det.adjectives.length) {
+    parts.push("Sifat: " + det.adjectives.join(", "));
+  }
+  if (det.styleWords) parts.push("Gaya: " + det.styleWords);
   if (det.supportLabels && det.supportLabels.length) {
     parts.push("Objek pendukung: " + det.supportLabels.join(", "));
   }
   if (det.forbidden && det.forbidden.length) {
     parts.push("Tanpa: " + det.forbidden.join(", "));
   }
-  return parts.join(" • ");
+  return parts.join(" \u2022 ");
 }
 function storyCharacterForSubject(det){
   if (!det || det.noCharacter && det.subjectKind !== "orang") return "none";
@@ -6224,6 +6964,18 @@ function storyInferVisual(text, style, idx, seed){
       drive:"melaju melewati latar", glow:"menjadi fokus cahaya adegan",
       sway:"bergoyang lembut tertiup angin" };
     var focusAction = focusActions[det.subjectKind] || "glow";
+    var detActionMap = { berlari:"chase", terbang:"fly",
+      berenang:"swim", melompat:"jump", menari:"dance",
+      menunggu:"wait", tertawa:"laugh", menangis:"cry",
+      bermain:"play", berjalan:"walk", tiba:"arrive",
+      berangkat:"drive", berputar:"spin", tidur:"wait",
+      memasak:"work", belajar:"read", bekerja:"work",
+      memancing:"wait", bersepeda:"drive", duduk:"wait",
+      berdiri:"wait", makan:"wait", menyanyi:"dance",
+      tersenyum:"greet" };
+    if (det.action && detActionMap[det.action]) {
+      focusAction = detActionMap[det.action];
+    }
     var focusObjects = (det.supports || []).filter(function(key){
       return key !== det.subject &&
         (det.forbiddenKeys || []).indexOf(key) < 0;
@@ -6237,7 +6989,13 @@ function storyInferVisual(text, style, idx, seed){
       objects:focusObjects,
       objectLabels:focusObjects.map(storySubjectLabel),
       action:focusAction,
-      actionLabel:focusActionLabels[focusAction] || focusAction,
+      actionLabel:det.actionLabel
+        ? det.actionLabel + " di " + (det.settingLabel || det.setting)
+        : focusActionLabels[focusAction] || focusAction,
+      count:det.count || 1, countLabel:det.countLabel || "",
+      actionKey:det.action || "", actionVerb:det.actionLabel || "",
+      adjectives:det.adjectives || [],
+      timeOfDay:det.timeOfDay || "", weather:det.weather || "",
       camera:["zoom","parallax","pan","orbit"][(idx || 0) % 4],
       cameraLabel:STORY_CAMERA_LABELS[["zoom","parallax","pan","orbit"][(idx || 0) % 4]],
       mood:det.mood, beat:seed.beat || "",
@@ -6278,6 +7036,20 @@ function storyInferVisual(text, style, idx, seed){
     if (hasIn(hay,"gunung","danau","sungai","bukit")) return "gunung";
     if (hasIn(hay,"desa","sawah","ladang","kebun","petani")) return "desa";
     if (hasIn(hay,"taman","bangku taman")) return "taman";
+    if (hasIn(hay,"air terjun")) return "airterjun";
+    if (hasIn(hay,"masjid")) return "masjid";
+    if (hasIn(hay,"candi")) return "candi";
+    if (hasIn(hay,"bandara")) return "bandara";
+    if (hasIn(hay,"pelabuhan")) return "pelabuhan";
+    if (hasIn(hay,"rumah sakit")) return "rumahsakit";
+    if (hasIn(hay,"museum")) return "museum";
+    if (hasIn(hay,"dapur")) return "dapur";
+    if (hasIn(hay,"gurun")) return "gurun";
+    if (hasIn(hay,"gua")) return "gua";
+    if (hasIn(hay,"padang rumput","padang")) return "padang";
+    if (hasIn(hay,"danau")) return "danau";
+    if (hasIn(hay,"sawah")) return "sawah";
+    if (hasIn(hay,"jembatan")) return "jembatan";
     if (hasIn(hay,"kota","jalan raya","lampu kota","gedung","apartemen",
         "kontrakan","gang")) return "kota";
     if (hasIn(hay,"cermin","kamar mandi","di kamar","kamarnya","kamar itu",
@@ -6405,10 +7177,22 @@ function storyInferVisual(text, style, idx, seed){
   else if (action === "chase") camera = "pan";
   else if (beat === "closing" || beat === "resolution") camera = "pull";
   else camera = ["zoom","parallax","pan","orbit"][(idx || 0) % 4];
-  var mood = hasIn(scan,"tengah malam","malam itu","malam hari") ? "malam"
-    : hasIn(scan,"hujan","badai") ? "hujan / badai"
-    : hasIn(scan,"senja","sore") ? "senja"
-    : hasIn(scan,"pagi","subuh") ? "pagi" : "sesuai genre";
+  var twScene = storyScanTimeWeather(text || "");
+  var mood = storyMoodFromTimeWeather(twScene.time, twScene.weather) ||
+    "sesuai genre";
+  var textAction = storyDetectAction(text || "");
+  if (textAction && action === "walk") {
+    var textActionMap = { berlari:"chase", terbang:"fly",
+      berenang:"swim", melompat:"jump", menari:"dance",
+      menunggu:"wait", tertawa:"laugh", menangis:"cry",
+      bermain:"play", belajar:"read", memasak:"work",
+      bekerja:"work", tidur:"wait" };
+    if (textActionMap[textAction.key]) {
+      action = textActionMap[textAction.key];
+      actionLabel = textAction.label + " di " +
+        (STORY_SETTING_LABELS[setting] || setting);
+    }
+  }
   /* Larangan pengguna berlaku juga di jalur cerita bertokoh. */
   var forbiddenKeys = (det && det.forbiddenKeys) || seed.forbiddenKeys || [];
   if (forbiddenKeys.length) {
@@ -6432,6 +7216,7 @@ function storyInferVisual(text, style, idx, seed){
     action: action, actionLabel: actionLabel,
     camera: camera, cameraLabel: STORY_CAMERA_LABELS[camera],
     mood: mood, beat: beat,
+    timeOfDay: twScene.time, weather: twScene.weather,
     subject: det ? det.subject : "", subjectLabel: det ? det.subjectLabel : "",
     subjectKind: det ? det.subjectKind : "", subjectFocus:false,
     supports: det ? (det.supports || []) : [],
@@ -6451,6 +7236,12 @@ function storyVisualLabel(visual){
       ((visual.supportLabels || []).length
         ? " • objek pendukung " + visual.supportLabels.join(", ") : "") +
       " • kamera " + visual.cameraLabel + " • suasana " + visual.mood +
+      (visual.count > 1 ? " • jumlah " +
+        (visual.countLabel || visual.count) : "") +
+      (visual.timeOfDay ? " • waktu " +
+        (STORY_TIME_LABELS[visual.timeOfDay] || visual.timeOfDay) : "") +
+      (visual.weather ? " • cuaca " +
+        (STORY_WEATHER_LABELS[visual.weather] || visual.weather) : "") +
       ((visual.forbidden || []).length
         ? " • tanpa " + visual.forbidden.join(", ") : "");
   }
@@ -6458,7 +7249,11 @@ function storyVisualLabel(visual){
     (visual.character === "none" ? " • tanpa tokoh manusia"
       : " • tokoh " + visual.characterLabel + " " + visual.actionLabel) +
     " • objek " + (visual.objectLabels || []).join(", ") +
-    " • kamera " + visual.cameraLabel + " • suasana " + visual.mood;
+    " • kamera " + visual.cameraLabel + " • suasana " + visual.mood +
+    (visual.timeOfDay ? " • waktu " +
+      (STORY_TIME_LABELS[visual.timeOfDay] || visual.timeOfDay) : "") +
+    (visual.weather ? " • cuaca " +
+      (STORY_WEATHER_LABELS[visual.weather] || visual.weather) : "");
 }
 function storySanitizeVisual(visual, text, style, idx){
   if (!visual || typeof visual !== "object" || !visual.setting) {
@@ -6480,6 +7275,14 @@ function storySanitizeVisual(visual, text, style, idx){
         supportLabels:Array.isArray(visual.supportLabels)
           ? visual.supportLabels.slice(0, 3) : [],
         mood:String(visual.mood || "").slice(0, 40),
+        action:String(visual.actionKey || "").slice(0, 30),
+        actionLabel:String(visual.actionVerb || "").slice(0, 60),
+        count:Math.max(1, Math.min(6, Number(visual.count) || 1)),
+        countLabel:String(visual.countLabel || "").slice(0, 20),
+        adjectives:Array.isArray(visual.adjectives)
+          ? visual.adjectives.slice(0, 4) : [],
+        timeOfDay:String(visual.timeOfDay || "").slice(0, 20),
+        weather:String(visual.weather || "").slice(0, 20),
         color:String(visual.color || "").slice(0, 20),
         colorLabel:String(visual.colorLabel || "").slice(0, 20),
         forbidden:Array.isArray(visual.forbidden)
@@ -6547,14 +7350,18 @@ function storySanitizeVisual(visual, text, style, idx){
 function makeStoryScene(text, style, idx, seed){
   var clean = String(text || "").trim();
   var bg = storyInferBg(clean);
-  return {
+  var scene = {
     id: storyId(), text: clean,
     keyword: storyInferKeyword(clean),
     duration: storyEstimateDuration(clean),
     bg: bg, effect: storyDefaultEffect(bg),
-    visual: storyInferVisual(clean, style || "sinematik", idx || 0, seed || {}),
+    visual: storyInferVisual(clean,
+      typeof style === "string" ? style : "sinematik",
+      typeof idx === "number" ? idx : 0, seed || {}),
     photoDataUrl: "", photoName: ""
   };
+  storyAssignTimeWeather([scene], clean, {});
+  return scene;
 }
 function splitStoryScript(script){
   var text = String(script || "").trim();
@@ -6661,7 +7468,7 @@ function storyDetectStyle(text){
       "ketukan","kamar kosong","bayangan hitam","suara langkah","jumpscare",
       "arwah","setan","kuntilanak","pocong","merinding"]),
     lucu: score(["lucu","kocak","ngakak","ketawa","tertawa","jenaka",
-      "konyol","gokil","humor","komedi","bikin ngakak"]),
+      "konyol","gokil","humor","komedi","bikin ngakak","kartun","imut"]),
     romantis: score(["cinta","romantis","sayang","kekasih","pacar",
       "menikah","lamaran","rindu","jatuh cinta","bunga mawar"]),
     fantasi: score(["peri","ajaib","kerajaan","istana","naga","sihir",
@@ -6677,19 +7484,19 @@ function storyStyleDefaults(style, idx, text){
   var inferred = storyInferBg(text);
   if (style === "horor") {
     return { bg: idx % 3 === 2 ? "malam" : "horor",
-      effect:"horor, kabut berlapis, petir sesekali, vignette berdenyut, guncangan kamera halus, zoom pelan" };
+      effect:"horor, guncangan kamera halus, zoom pelan" };
   }
   if (style === "fantasi") {
     return { bg: ["fantasi","malam","alam"][idx % 3],
-      effect:"fantasi magis, kunang-kunang beterbangan, kilau sparkle, aurora bergelombang, fairy lights hangat berkelip, zoom pelan" };
+      effect:"fantasi magis, kunang-kunang beterbangan, zoom pelan" };
   }
   if (style === "lucu") {
     return { bg: ["senja","kota","alam"][idx % 3],
-      effect:"ceria, konfeti berjatuhan, bokeh warna-warni, cahaya lembut, zoom pelan" };
+      effect:"ceria, cahaya lembut, zoom pelan, parallax kedalaman" };
   }
   if (style === "romantis") {
     return { bg: idx % 3 === 2 ? "malam" : "senja",
-      effect:"romantis senja, kelopak bunga beterbangan, fairy lights hangat berkelip, bokeh lembut, warna hangat, zoom pelan" };
+      effect:"romantis senja, warna hangat, awan bergerak perlahan, zoom pelan" };
   }
   return { bg: inferred,
     effect:"sinematik, parallax kedalaman, " +
@@ -6697,7 +7504,15 @@ function storyStyleDefaults(style, idx, text){
 }
 function storyMusicForStyle(style, text){
   var t = String(text || "").toLowerCase();
+  var tw = storyScanTimeWeather(text || "");
   if (style === "horor") return "cinematic";
+  if (tw.weather === "badai") return "cinematic";
+  if ((tw.time === "siang" || tw.time === "pagi") &&
+      (tw.weather === "terik" || tw.weather === "cerah" || !tw.weather)) {
+    return "cheerful";
+  }
+  if (tw.time === "senja" || tw.time === "sore") return "calm";
+  if (tw.weather === "hujan") return "calm";
   if (style === "lucu") return "cheerful";
   if (style === "romantis" || style === "fantasi") return "calm";
   if (/badai|tegang|dramatis|bahaya|perang|kehilangan/.test(t)) {
@@ -6706,7 +7521,7 @@ function storyMusicForStyle(style, text){
   if (/ceria|ulang tahun|perayaan|gembira|pesta/.test(t)) return "cheerful";
   return "calm";
 }
-function storyFinalizeScenes(rawScenes, style){
+function storyFinalizeScenes(rawScenes, style, contextText, generated){
   var scenes = [];
   (rawScenes || []).forEach(function(raw, idx){
     var text = storyCleanText(raw.text);
@@ -6742,7 +7557,8 @@ function storyFinalizeScenes(rawScenes, style){
         ? "sinematik, parallax kedalaman, " + storyDefaultEffect(bg)
         : defaults.effect),
       photoDataUrl: raw.photoDataUrl || "",
-      photoName: raw.photoName || ""
+      photoName: raw.photoName || "",
+      effectExplicitText: raw.effectText || raw.effect || ""
     });
   });
   /* Gabungkan adegan berurutan bila lebih dari 40, tanpa membuang akhir
@@ -6761,6 +7577,11 @@ function storyFinalizeScenes(rawScenes, style){
     }
     scenes = merged;
   }
+  /* Waktu/cuaca eksplisit berlaku ke semua adegan, latar, efek,
+     kata kunci, dan naskah hasil generate. */
+  storyAssignTimeWeather(scenes,
+    contextText || scenes.map(function(sc){ return sc.text; }).join(" "),
+    { generated:!!generated });
   return scenes;
 }
 function storyFieldForLabel(label){
@@ -6834,7 +7655,7 @@ function parseStoryInput(rawInput, styleChoice){
     var style = styleChoice && styleChoice !== "auto"
       ? styleChoice : storyDetectStyle((result.title || "") + " " + fullText);
     result.style = style;
-    result.scenes = storyFinalizeScenes(rawScenes, style);
+    result.scenes = storyFinalizeScenes(rawScenes, style, fullText, false);
     result.musicTrack = storyMusicForStyle(style, fullText);
     if (!result.transitionExplicit) {
       result.transition = style === "lucu" ? "zoom" : "fade";
@@ -7210,7 +8031,8 @@ function storyGeneratedScriptText(title, scenes){
 function storyDetectInputKind(rawInput){
   var raw = String(rawInput || "").replace(/\r\n?/g, "\n").trim();
   if (!raw) return { kind:"", promptScore:0, narrativeScore:0 };
-  var lower = " " + raw.toLowerCase() + " ";
+  var lower = " " + (typeof storyNormalizeId === "function"
+    ? storyNormalizeId(raw) : raw.toLowerCase()) + " ";
   var words = storyWords(raw).length;
   /* Format terstruktur dari AI lain selalu naskah jadi. */
   if (/-->/.test(raw) && /\d{1,2}:\d{2}/.test(raw)) {
@@ -7245,7 +8067,7 @@ function storyDetectInputKind(rawInput){
   ) || []).length;
   var promptScore = 0;
   function add(re, pts){ if (re.test(lower)) promptScore += pts; }
-  var imperativeStart = /^\s*(?:tolong\s+)?(?:buatkan|buat|bikinkan|tuliskan|tulis|generate|ciptakan|karang|rancang|susun|hasilkan|create|make|write)\b/i
+  var imperativeStart = /^\s*(?:tolong\s+)?(?:buatkan|buat|bikinkan|tuliskan|tulis|generate|ciptakan|karang|rancang|susun|hasilkan|tampilkan|gambarkan|ceritakan|create|make|write)\b/i
     .test(raw);
   if (imperativeStart) promptScore += 4;
   add(/\b(buatkan|bikinkan|tolong buat|generate|create|make)\b[^.\n]{0,40}\b(video|cerita|naskah|story|motion)\b/, 4);
@@ -7290,7 +8112,7 @@ function storyDetectInputKind(rawInput){
   var kind;
   /* Prompt subjek sangat pendek: "video pelangi", "kucing di taman",
      "pelangi tanpa manusia" — bukan naskah. */
-  if (words <= 8 && narrativeScore === 0 &&
+  if (words <= 20 && paragraphs <= 1 && narrativeScore <= 1 &&
       typeof storySubjectDetect === "function" &&
       storySubjectDetect(raw, {})) kind = "prompt";
   else if (specLabels >= 3 && words <= 180 && sceneHeads === 0) kind = "prompt";
@@ -7389,12 +8211,12 @@ function storyPromptExtract(rawInput, styleChoice){
     var genreWords = {
       horor:["horor","horror","seram","menakutkan","hantu","misteri",
         "thriller","merinding","kuntilanak","pocong","arwah","scary","ghost"],
-      lucu:["lucu","kocak","komedi","ngakak","humor","jenaka","funny","comedy"],
+      lucu:["lucu","kocak","komedi","ngakak","humor","jenaka","funny","comedy","kartun","animasi lucu","imut"],
       romantis:["romantis","romance","percintaan","jatuh cinta","cinta"],
       fantasi:["fantasi","fantasy","peri","ajaib","sihir","kerajaan","naga",
         "magic","dunia lain"],
       sinematik:["sinematik","inspiratif","motivasi","mengharukan","sedih",
-        "drama","perjuangan","cinematic"]
+        "drama","perjuangan","cinematic","realistis","indah","megah"]
     };
     var best = "sinematik", bestScore = 0;
     Object.keys(genreWords).forEach(function(key){
@@ -7931,6 +8753,26 @@ function storySubjectSceneTexts(det, info, count, variant){
       "Adegan ditutup dengan " + S + " yang berkilau tenang di " + L + "."]
   };
   var base = specific[det.subject] || byKind[det.subjectKind] || byKind.benda;
+  /* Kalimat pembuka memakai kata pengguna: jumlah, warna/sifat,
+     aksi, latar, waktu, dan cuaca yang terdeteksi. */
+  if (det.actionLabel || (det.count && det.count > 1) ||
+      det.timeOfDay || det.weather) {
+    var classifier = det.subjectKind === "hewan" ? "Seekor "
+      : det.subjectKind === "orang" ? "Seorang " : "Sebuah ";
+    var countPhrase = det.count && det.count > 1
+      ? (det.countLabel || det.count) + " " : classifier;
+    var adjPhrase = (det.adjectives || []).filter(function(a){
+      return a !== "terang" && a !== "gelap";
+    }).slice(0, 2).join(" ");
+    var twPhrase = storyMoodFromTimeWeather(det.timeOfDay, det.weather);
+    var intro = countPhrase + S +
+      (adjPhrase && S.indexOf(adjPhrase) < 0 ? " yang " + adjPhrase : "") +
+      (det.actionLabel ? " " + det.actionLabel : " muncul") +
+      " di " + L +
+      (twPhrase ? " pada " + twPhrase : "") + ".";
+    intro = intro.charAt(0).toUpperCase() + intro.slice(1);
+    base = [intro].concat(base.slice(1));
+  }
   var texts;
   if (count <= base.length) {
     texts = base.slice(0, count);
@@ -7974,16 +8816,17 @@ function storyGenerateSubjectVideo(rawInput, info, variant){
     det.subject === "pelangi" ? "WARNA-WARNI" : keywordBase,
     det.settingLabel.toUpperCase().slice(0, 24),
     det.mood.toUpperCase().slice(0, 24), keywordBase];
-  var effect = /hujan/.test(det.mood) ||
-      (det.supports || []).indexOf("hujan") >= 0
-    ? "hujan deras, awan bergerak, kabut berlapis, zoom pelan, parallax kedalaman"
+  var effect = det.weather === "hujan" || det.weather === "badai"
+    ? "hujan deras, awan mendung bergerak, zoom pelan, parallax kedalaman"
+    : det.weather === "berkabut"
+    ? "kabut berlapis, awan bergerak perlahan, zoom pelan, parallax kedalaman"
     : info.genre === "horor"
-    ? "horor, kabut berlapis, petir sesekali, vignette berdenyut, zoom pelan"
+    ? "horor, guncangan kamera halus, zoom pelan"
     : info.genre === "fantasi"
-    ? "fantasi magis, kunang-kunang beterbangan, kilau sparkle, fairy lights hangat berkelip, zoom pelan"
+    ? "fantasi magis, kunang-kunang beterbangan, zoom pelan"
     : det.subject === "pelangi"
-    ? "sinar cahaya, bokeh warna-warni, awan bergerak perlahan, zoom pelan, parallax kedalaman"
-    : "sinematik, sinar cahaya, bokeh lembut, awan bergerak perlahan, zoom pelan, parallax kedalaman";
+    ? "awan putih bergerak perlahan, cahaya siang terang, zoom pelan, parallax kedalaman"
+    : "sinematik, awan bergerak perlahan, zoom pelan, parallax kedalaman";
   if (/fairy lights|lampu peri/i.test(String(rawInput || "")) &&
       effect.indexOf("fairy lights") < 0) {
     effect += ", fairy lights hangat berkelip";
@@ -8002,12 +8845,12 @@ function storyGenerateSubjectVideo(rawInput, info, variant){
     };
   });
   var scenes = storyFitDurations(
-    storyFinalizeScenes(rawScenes, info.genre), targetSec);
+    storyFinalizeScenes(rawScenes, info.genre, rawInput, true), targetSec);
   var title = det.subject === "pelangi" ? "Pelangi Setelah Hujan"
     : det.subject === "kamarkos" || det.subject === "kos"
     ? "Ketukan dari Kamar Kosong"
     : storyTitleCase(S) + " di " + storyTitleCase(det.settingLabel);
-  var caption = title + "\n\n" + texts[0] + "\n\n" +
+  var caption = title + "\n\n" + (scenes[0] ? scenes[0].text : texts[0]) + "\n\n" +
     ["#StoryMotion","#GerakFoto","#VideoCerita","#MotionGraphics",
      "#" + S.replace(/[^A-Za-z0-9]+/g, ""),"#Shorts","#Reels"]
       .join(" ");
@@ -8125,8 +8968,11 @@ function storyGenerateFromPrompt(rawInput, styleChoice, variant){
     };
   });
   var scenes = storyFitDurations(
-    storyFinalizeScenes(rawScenes, info.genre), info.durationSec);
+    storyFinalizeScenes(rawScenes, info.genre, rawInput, true), info.durationSec);
   var title = fill(pick(cfg.titles)).replace(/\.$/, "");
+  if (scenes.length) {
+    title = storyRewriteGeneratedText(title, scenes[0]);
+  }
   var hookSentence = (scenes[0].text.match(/^[^.!?…]+[.!?…]?/) ||
     [scenes[0].text])[0];
   var caption = title + "\n\n" + hookSentence + "\n\n" + cfg.question +
@@ -8137,6 +8983,11 @@ function storyGenerateFromPrompt(rawInput, styleChoice, variant){
   if (info.detection) summaryParts.push(info.detection.summary);
   summaryParts.push("genre " + (STORY_STYLE_LABELS[info.genre] || info.genre),
     "target " + info.durationSec + " detik");
+  var genreTw = storyTimeWeatherSummary(storyScanTimeWeather(rawInput));
+  if (genreTw && !(info.detection && info.detection.summary &&
+      info.detection.summary.indexOf("Waktu:") >= 0)) {
+    summaryParts.push(genreTw);
+  }
   if (role) summaryParts.push("tokoh " + role + " bernama " + name);
   else summaryParts.push("tokoh " + name);
   summaryParts.push("latar " + setting);
@@ -8213,16 +9064,19 @@ function updateStoryDetectHint(){
     return;
   }
   var kind = storyDetectInputKind(raw).kind;
+  var twHint = storyTimeWeatherSummary(storyScanTimeWeather(raw));
   if (kind === "prompt") {
     var info = storyPromptExtract(raw, S.story.style || "auto");
     el.textContent = "Prompt terdeteksi — " +
       (info.detection
         ? info.detection.summary + ". Video akan fokus pada " +
           info.detection.subjectLabel + " di semua adegan. "
-        : "cerita akan dibuat otomatis dari prompt ini. ") +
+        : (twHint ? twHint + ". " : "") +
+          "Cerita akan dibuat otomatis dari prompt ini. ") +
       "Prompt tidak akan dibacakan.";
   } else {
-    el.textContent = "Naskah terdeteksi — naskah ini langsung dibuat video.";
+    el.textContent = "Naskah terdeteksi — naskah ini langsung dibuat video." +
+      (twHint ? " " + twHint + " (berlaku konsisten di adegan terkait)." : "");
   }
 }
 
@@ -8235,7 +9089,9 @@ function storyRenderSignature(){
       title:S.story.title || "",
       scenes:(S.story.scenes || []).map(function(sc){
         return [sc.text, sc.keyword, sc.duration, sc.bg, sc.effect,
-          sc.visual, sc.photoDataUrl ? sc.photoDataUrl.length : 0];
+          sc.timeOfDay, sc.weather, sc.skyBoth, sc.raysExplicit,
+          sc.fairyExplicit, sc.visual,
+          sc.photoDataUrl ? sc.photoDataUrl.length : 0];
       }),
       transition:S.story.transition, subtitles:S.story.subtitles,
       keywords:S.story.keywords, subtitleSize:S.story.subtitleSize,
@@ -8436,7 +9292,10 @@ function saveStoryCheckpoint(rendering){
       scenes: (S.story.scenes || []).map(function(sc){
         return { id: sc.id, text: sc.text, keyword: sc.keyword || "",
           duration: clamp(Number(sc.duration) || 5, 1, 30),
-          bg: sc.bg || "malam", effect: sc.effect || "",
+          bg: sc.bg || "langit", effect: sc.effect || "",
+          timeOfDay: sc.timeOfDay || "", weather: sc.weather || "",
+          skyBoth: !!sc.skyBoth, raysExplicit: !!sc.raysExplicit,
+          fairyExplicit: !!sc.fairyExplicit,
           visual: sc.visual || null,
           photoDataUrl: sc.photoDataUrl &&
             sc.photoDataUrl.length < 150000 ? sc.photoDataUrl : "",
@@ -8485,7 +9344,10 @@ function restoreStoryCheckpoint(){
     return { id: sc.id || storyId(), text: String(sc.text),
       keyword: String(sc.keyword || ""),
       duration: clamp(Number(sc.duration) || 5, 1, 30),
-      bg: sc.bg || "malam", effect: String(sc.effect || ""),
+      bg: sc.bg || "langit", effect: String(sc.effect || ""),
+      timeOfDay: sc.timeOfDay || "", weather: sc.weather || "",
+      skyBoth: !!sc.skyBoth, raysExplicit: !!sc.raysExplicit,
+      fairyExplicit: !!sc.fairyExplicit,
       visual: storySanitizeVisual(sc.visual, String(sc.text),
         data.detectedStyle || "sinematik", idx),
       photoDataUrl: sc.photoDataUrl || "",
@@ -8506,6 +9368,8 @@ function restoreStoryCheckpoint(){
   S.story.promptSummary = data.promptSummary || "";
   S.story.variant = Number(data.variant) || 0;
   S.story.generated = !!data.generated && S.story.scenes.length > 0;
+  storyAssignTimeWeather(S.story.scenes, data.script || "",
+    { preserve:true, generated:data.inputKind === "prompt" });
   S.story.generatedScript = data.generatedScript ||
     storyGeneratedScriptText(S.story.title, S.story.scenes);
   S.story.outputEdited = false;
@@ -8766,6 +9630,9 @@ function loadStoryExample(announce){
     sc.effect = storyDefaultEffect(cfg[2]);
     return sc;
   });
+  storyAssignTimeWeather(S.story.scenes,
+    STORY_EXAMPLE.scenes.map(function(cfg){ return cfg[0]; }).join(" "),
+    {});
   /* Contoh hanya untuk pratinjau awal; kolom tempel tetap kosong agar
      pengguna langsung bisa menempel naskahnya sendiri. */
   S.story.script = "";
@@ -8824,7 +9691,9 @@ function storyCaptionText(){
   if (bgs.laut) tags.push("#Laut","#Mercusuar");
   if (bgs.horor) tags.push("#CeritaHoror");
   if (bgs.fantasi) tags.push("#Fantasi");
-  if (bgs.senja) tags.push("#Senja");
+  if (bgs.senja && (S.story.scenes || []).some(function(sc){
+    return sc.timeOfDay === "senja" || sc.timeOfDay === "sore";
+  })) tags.push("#Senja");
   if (S.story.detectedStyle === "lucu") tags.push("#CeritaLucu");
   if (S.story.detectedStyle === "romantis") tags.push("#CeritaRomantis");
   if (S.story.detectedStyle === "horor" && tags.indexOf("#CeritaHoror") < 0) {
@@ -8881,10 +9750,26 @@ function syncStoryUI(renderScenes){
   var sceneCount = (S.story.scenes || []).length;
   var styleLabel = STORY_STYLE_LABELS[S.story.detectedStyle] ||
     STORY_STYLE_LABELS[S.story.style] || "Otomatis";
+  var sceneTimes = [], sceneWeathers = [];
+  (S.story.scenes || []).forEach(function(sc){
+    if (sc.timeOfDay &&
+        sceneTimes[sceneTimes.length - 1] !== sc.timeOfDay) {
+      sceneTimes.push(sc.timeOfDay);
+    }
+    if (sc.weather &&
+        sceneWeathers[sceneWeathers.length - 1] !== sc.weather) {
+      sceneWeathers.push(sc.weather);
+    }
+  });
+  var sceneTwSummary = storyTimeWeatherSummary({
+    time:sceneTimes[0] || "", weather:sceneWeathers[0] || "",
+    timeSeq:sceneTimes, weatherSeq:sceneWeathers });
   $("storySummary").textContent = (S.story.title
       ? "“" + S.story.title + "” • " : "") + sceneCount +
     " adegan • total " + fmtClock(total) + " (" + Math.round(total) +
-    " detik) • gaya " + styleLabel + " • subtitle otomatis • " +
+    " detik) • gaya " + styleLabel +
+    (sceneTwSummary ? " • " + sceneTwSummary : "") +
+    " • subtitle otomatis • " +
     (musicSelected()
       ? "musik " + (S.music === "upload" ? S.musicName
           : MUSIC_TRACKS[S.music].name)
@@ -9143,7 +10028,7 @@ function drawStoryEffects(c, w, h, fx, p, t){
   }
   if (fx.rays) {
     c.save();
-    c.globalAlpha = 0.10 + 0.04 * Math.sin(t * 0.8);
+    c.globalAlpha = 0.17 + 0.05 * Math.sin(t * 0.8);
     c.fillStyle = "#ffe9b0";
     for (i = 0; i < 4; i++) {
       var rx = w * (0.18 + i * 0.22) + Math.sin(t * 0.4 + i) * w * 0.02;
@@ -9257,10 +10142,16 @@ function drawStoryCharacter(c, x, ground, size, t, visual, dir, opts){
   opts = opts || {};
   var genre = visual.genre || "sinematik";
   var action = visual.action || "walk";
-  var speed = action === "chase" ? 11 : action === "wait" || action === "cry" ? 1.6 : 7;
+  var speed = action === "chase" ? 11
+    : action === "wait" || action === "cry" || action === "work" ? 1.6 : 7;
   var phase = t * speed + (opts.phase || 0);
-  var walking = !(action === "wait" || action === "cry" || action === "read");
-  var bob = walking ? Math.abs(Math.sin(phase)) * size * 0.035
+  var walking = !(action === "wait" || action === "cry" ||
+    action === "read" || action === "work");
+  var bob = action === "jump" || action === "play"
+      ? Math.abs(Math.sin(t * 3.6 + (opts.phase || 0))) * size * 0.11
+    : action === "swim" || action === "fly"
+      ? size * 0.1 + Math.sin(t * 2.6 + (opts.phase || 0)) * size * 0.04
+    : walking ? Math.abs(Math.sin(phase)) * size * 0.035
     : Math.sin(t * 1.8 + (opts.phase || 0)) * size * 0.012;
   var ink = opts.color || (genre === "horor" ? "#070b12" : "#101827");
   var accent = genre === "horor" ? "#f5c86b" : genre === "fantasi" ? "#c4b5fd"
@@ -9519,19 +10410,23 @@ function drawStoryDoor(c, x, y, dw, dh, t, opts){
   }
   c.restore();
 }
+var storyLampLit = true;
 function drawStoryLampPost(c, x, ground, size, t, warm){
   c.save();
-  c.strokeStyle = "#0b1020"; c.lineWidth = size * 0.045; c.lineCap = "round";
+  c.strokeStyle = "#334155"; c.lineWidth = size * 0.045; c.lineCap = "round";
   c.beginPath(); c.moveTo(x, ground); c.lineTo(x, ground - size); c.stroke();
   var flick = 0.8 + 0.2 * Math.sin(t * 7 + x);
-  softBlob(c, x, ground - size, size * 0.42, size * 0.42,
-    warm ? "rgba(255,205,110," + (0.5 * flick).toFixed(3) + ")"
-         : "rgba(190,225,255," + (0.45 * flick).toFixed(3) + ")");
-  c.fillStyle = warm ? "#ffd98a" : "#dbeafe";
+  if (storyLampLit) {
+    softBlob(c, x, ground - size, size * 0.42, size * 0.42,
+      warm ? "rgba(255,205,110," + (0.5 * flick).toFixed(3) + ")"
+           : "rgba(190,225,255," + (0.45 * flick).toFixed(3) + ")");
+  }
+  c.fillStyle = !storyLampLit ? "#e2e8f0" : warm ? "#ffd98a" : "#dbeafe";
   c.beginPath(); c.arc(x, ground - size, size * 0.085, 0, Math.PI * 2); c.fill();
   c.restore();
 }
 function drawStoryStringLights(c, w, y, t, sag){
+  if (!storyLampLit) return;
   c.save();
   c.strokeStyle = "rgba(10,14,24,0.8)"; c.lineWidth = Math.max(1.5, w * 0.003);
   c.beginPath();
@@ -9569,19 +10464,30 @@ function drawStorySetting(c, w, h, scene, local, idx, p){
   var genre = visual.genre;
   var minSide = Math.min(w, h);
   var ground = h * (h >= w ? 0.805 : 0.83);
-  var dark = genre === "horor" ? "#0a0f0d" : "#101a2e";
-  var mid = genre === "horor" ? "#16211b" : "#1d2b47";
-  var warmWin = "rgba(255,205,110,0.92)";
+  var skySet = storySkyState(scene);
+  storyLampLit = skySet.lampGlow;
+  var dark = skySet.isDay ? "#64748b"
+    : genre === "horor" ? "#0a0f0d" : "#101a2e";
+  var mid = skySet.isDay ? "#94a3b8"
+    : genre === "horor" ? "#16211b" : "#1d2b47";
+  var warmWin = skySet.lampGlow
+    ? "rgba(255,205,110,0.92)" : "rgba(224,242,254,0.92)";
   var i, x, y;
   c.save();
   /* tanah / lantai dasar agar tokoh berpijak */
-  var brightGround = ["langit","taman","kebun","ladang","kandang","desa"]
-    .indexOf(setting) >= 0 && genre !== "horor";
+  var brightGround = skySet.isDay &&
+    ["langit","taman","kebun","ladang","kandang","desa","padang","sawah",
+     "hutan","gunung","danau","airterjun"].indexOf(setting) >= 0;
   var floorGrad = c.createLinearGradient(0, ground - h * 0.02, 0, h);
-  floorGrad.addColorStop(0, genre === "horor" ? "rgba(10,16,12,0.92)"
-    : brightGround ? "rgba(22,101,52,0.92)" : "rgba(13,22,40,0.9)");
-  floorGrad.addColorStop(1, brightGround ? "rgba(20,83,45,0.97)"
-    : "rgba(3,6,12,0.96)");
+  floorGrad.addColorStop(0, skySet.weather === "salju"
+      ? "rgba(241,245,249,0.96)"
+    : brightGround ? "rgba(22,101,52,0.92)"
+    : skySet.isDay ? "rgba(100,116,139,0.92)"
+    : genre === "horor" ? "rgba(10,16,12,0.92)" : "rgba(13,22,40,0.9)");
+  floorGrad.addColorStop(1, skySet.weather === "salju"
+      ? "rgba(226,232,240,0.98)"
+    : brightGround ? "rgba(20,83,45,0.97)"
+    : skySet.isDay ? "rgba(71,85,105,0.97)" : "rgba(3,6,12,0.96)");
   c.fillStyle = floorGrad;
   c.fillRect(-w * 0.1, ground, w * 1.2, h - ground + h * 0.1);
   c.fillStyle = "rgba(255,255,255,0.10)";
@@ -10054,9 +10960,19 @@ function drawStorySetting(c, w, h, scene, local, idx, p){
       }
       drawStoryPine(c, w * 0.92, ground, h * 0.26, "#14532d");
     }
+  } else if (["masjid","candi","bandara","pelabuhan","rumahsakit",
+      "museum","airterjun","gua","gurun","pulau","padang","danau",
+      "sawah","jembatan","menara","tenda"].indexOf(setting) >= 0) {
+    drawStorySubject(c, setting, w * 0.5, ground, minSide * 0.95,
+      local, p, visual);
+    drawStoryPine(c, w * 0.08, ground, h * 0.26,
+      skySet.isDay ? "#166534" : dark);
+    drawStoryPine(c, w * 0.93, ground, h * 0.3,
+      skySet.isDay ? "#14532d" : dark);
   } else {
     drawStoryLampPost(c, w * 0.16, ground, h * 0.28, local, true);
-    drawStoryPine(c, w * 0.88, ground, h * 0.3, dark);
+    drawStoryPine(c, w * 0.88, ground, h * 0.3,
+      skySet.isDay ? "#166534" : dark);
     drawStoryStringLights(c, w, h * 0.42, local, h * 0.05);
   }
   c.restore();
@@ -10542,9 +11458,10 @@ function drawStoryObject(c, key, x, ground, size, t, p, visual){
 }
 /* Gambar subjek utama prosedural: fokus visual tiap adegan mengikuti
    kata benda yang diminta pengguna, bukan tokoh/objek acak. */
-function drawStoryCloud(c, x, y, size, alpha){
+function drawStoryCloud(c, x, y, size, alpha, color){
   c.save();
-  c.fillStyle = "rgba(255,255,255," + (alpha === undefined ? 0.92 : alpha) + ")";
+  c.globalAlpha = alpha === undefined ? 0.92 : alpha;
+  c.fillStyle = color || "rgba(255,255,255,0.95)";
   [[0,0,0.34],[-0.3,0.06,0.24],[0.3,0.06,0.26],[-0.12,-0.12,0.26],[0.16,-0.1,0.22]]
     .forEach(function(b){
       c.beginPath();
@@ -10553,6 +11470,558 @@ function drawStoryCloud(c, x, y, size, alpha){
       c.fill();
     });
   c.restore();
+}
+/* Gambar subjek kosakata luas: arketipe hewan, kendaraan, profesi,
+   makanan, bangunan, dan alam umum bahasa Indonesia. */
+function drawStoryNewSubject(c, key, size, t, p, visual){
+  var bob = Math.sin(t * 2.4) * size * 0.02;
+  var col = (visual && visual.color) || "";
+  function ell(x, y, rx, ry, fill, rot){
+    c.fillStyle = fill; c.beginPath();
+    c.ellipse(x, y, rx, ry, rot || 0, 0, Math.PI * 2); c.fill();
+  }
+  function circ(x, y, r, fill){ ell(x, y, r, r, fill); }
+  function rect(x, y, w2, h2, fill, r){
+    c.fillStyle = fill;
+    if (r) { roundRect(c, x, y, w2, h2, r); c.fill(); }
+    else c.fillRect(x, y, w2, h2);
+  }
+  function tri(x1, y1, x2, y2, x3, y3, fill){
+    c.fillStyle = fill; c.beginPath();
+    c.moveTo(x1, y1); c.lineTo(x2, y2); c.lineTo(x3, y3);
+    c.closePath(); c.fill();
+  }
+  function wheel(x, r){
+    circ(x, -r, r, "#111827"); circ(x, -r, r * 0.45, "#cbd5e1");
+  }
+  var quad = { jerapah:"#f59e0b", zebra:"#f8fafc", rusa:"#b45309",
+    domba:"#f1f5f9", sapi2:"#78716c", tupai:"#c2410c", monyet:"#92400e" };
+  if (quad[key]) {
+    var body = col || quad[key];
+    c.strokeStyle = body; c.lineWidth = size * 0.07; c.lineCap = "round";
+    [-0.3, -0.14, 0.2, 0.34].forEach(function(off, li){
+      var swing = Math.sin(t * 7 + li * Math.PI) * size * 0.06;
+      c.beginPath(); c.moveTo(size * off, -size * 0.3);
+      c.lineTo(size * off + swing, 0); c.stroke();
+    });
+    ell(0, -size * 0.42 + bob, size * 0.42, size * 0.24, body);
+    if (key === "zebra") {
+      c.strokeStyle = "#111827"; c.lineWidth = size * 0.045;
+      [-0.24, -0.08, 0.08, 0.24].forEach(function(off){
+        c.beginPath(); c.moveTo(size * off, -size * 0.62);
+        c.lineTo(size * (off + 0.05), -size * 0.24); c.stroke();
+      });
+    }
+    if (key === "domba") {
+      for (var wi = 0; wi < 9; wi++) {
+        circ(size * (-0.32 + (wi % 5) * 0.16),
+          -size * (0.5 + Math.floor(wi / 5) * 0.14) + bob,
+          size * 0.13, "#ffffff");
+      }
+    }
+    if (key === "jerapah") {
+      c.strokeStyle = body; c.lineWidth = size * 0.13;
+      c.beginPath(); c.moveTo(size * 0.32, -size * 0.5);
+      c.lineTo(size * 0.52, -size * 0.98); c.stroke();
+      ell(size * 0.58, -size * 1.02, size * 0.16, size * 0.11, body);
+      c.fillStyle = "#92400e";
+      [[-0.2, 0.5], [0.05, 0.38], [0.22, 0.55], [0.42, 0.72]]
+        .forEach(function(spot){
+          circ(size * spot[0], -size * spot[1], size * 0.07, "#92400e");
+        });
+    } else if (key === "rusa") {
+      circ(size * 0.46, -size * 0.68 + bob, size * 0.15, body);
+      c.strokeStyle = "#78350f"; c.lineWidth = size * 0.035;
+      [-1, 1].forEach(function(side){
+        c.beginPath(); c.moveTo(size * 0.46, -size * 0.8);
+        c.quadraticCurveTo(size * (0.46 + side * 0.14), -size * 0.98,
+          size * (0.46 + side * 0.2), -size * 1.08); c.stroke();
+      });
+    } else if (key === "monyet") {
+      circ(size * 0.44, -size * 0.62 + bob, size * 0.17, body);
+      circ(size * 0.48, -size * 0.58 + bob, size * 0.11, "#fde68a");
+      c.strokeStyle = body; c.lineWidth = size * 0.05;
+      c.beginPath(); c.moveTo(-size * 0.4, -size * 0.48);
+      c.quadraticCurveTo(-size * 0.66, -size * 0.7,
+        -size * 0.55, -size * 0.95 + Math.sin(t * 3) * size * 0.05);
+      c.stroke();
+    } else {
+      circ(size * 0.46, -size * 0.6 + bob, size * 0.16, body);
+      tri(size * 0.36, -size * 0.72, size * 0.42, -size * 0.88,
+        size * 0.5, -size * 0.72, body);
+    }
+    circ(size * 0.52, -size * 0.64 + bob, size * 0.025, "#111827");
+    return;
+  }
+  if (key === "katak" || key === "kura" || key === "penguin" ||
+      key === "burunghantu" || key === "capung" || key === "semut" ||
+      key === "labalaba" || key === "ular" || key === "buaya" ||
+      key === "hiu" || key === "lumbalumba") {
+    if (key === "ular") {
+      c.strokeStyle = col || "#16a34a"; c.lineWidth = size * 0.11;
+      c.lineCap = "round"; c.beginPath();
+      for (var si = 0; si <= 20; si++) {
+        var sx2 = -size * 0.55 + si / 20 * size * 1.05;
+        var sy2 = -size * 0.16 + Math.sin(si / 20 * Math.PI * 3 + t * 4) *
+          size * 0.1;
+        if (si === 0) c.moveTo(sx2, sy2); else c.lineTo(sx2, sy2);
+      }
+      c.stroke();
+      ell(size * 0.56, -size * 0.24, size * 0.15, size * 0.1, col || "#16a34a");
+      circ(size * 0.6, -size * 0.28, size * 0.025, "#111827");
+    } else if (key === "hiu" || key === "lumbalumba" || key === "buaya") {
+      var seaCol = col || (key === "buaya" ? "#15803d" : "#64748b");
+      var swimY = -size * 0.42 + Math.sin(t * 2.6) * size * 0.04;
+      ell(0, swimY, size * 0.52, size * 0.2, seaCol);
+      tri(-size * 0.48, swimY, -size * 0.72, swimY - size * 0.22,
+        -size * 0.68, swimY + size * 0.16, seaCol);
+      tri(-size * 0.05, swimY - size * 0.16, size * 0.08,
+        swimY - size * 0.42, size * 0.18, swimY - size * 0.14, seaCol);
+      ell(size * 0.08, swimY + size * 0.09, size * 0.38, size * 0.1,
+        "#e2e8f0");
+      circ(size * 0.38, swimY - size * 0.05, size * 0.03, "#111827");
+      if (key === "buaya") {
+        c.fillStyle = "#ffffff";
+        for (var ti = 0; ti < 5; ti++) {
+          tri(size * (0.28 + ti * 0.07), swimY + size * 0.08,
+            size * (0.315 + ti * 0.07), swimY + size * 0.16,
+            size * (0.35 + ti * 0.07), swimY + size * 0.08, "#ffffff");
+        }
+      }
+    } else if (key === "penguin" || key === "burunghantu") {
+      var birdCol = col || (key === "penguin" ? "#1e293b" : "#92400e");
+      ell(0, -size * 0.42 + bob, size * 0.3, size * 0.44, birdCol);
+      ell(0, -size * 0.36 + bob, size * 0.19, size * 0.32, "#f8fafc");
+      circ(-size * 0.1, -size * 0.72 + bob, size * 0.055, "#ffffff");
+      circ(size * 0.1, -size * 0.72 + bob, size * 0.055, "#ffffff");
+      circ(-size * 0.1, -size * 0.72 + bob, size * 0.028, "#111827");
+      circ(size * 0.1, -size * 0.72 + bob, size * 0.028, "#111827");
+      tri(-size * 0.06, -size * 0.64 + bob, size * 0.06,
+        -size * 0.64 + bob, 0, -size * 0.54 + bob, "#f59e0b");
+      ell(-size * 0.34, -size * 0.44 + bob, size * 0.1, size * 0.26,
+        birdCol, 0.4);
+      ell(size * 0.34, -size * 0.44 + bob, size * 0.1, size * 0.26,
+        birdCol, -0.4);
+    } else if (key === "capung") {
+      var flyY = -size * 0.62 + Math.sin(t * 5) * size * 0.05;
+      ell(0, flyY, size * 0.42, size * 0.07, col || "#0ea5e9");
+      circ(size * 0.44, flyY, size * 0.09, "#0369a1");
+      var flap = Math.sin(t * 22) * 0.35;
+      ell(-size * 0.05, flyY - size * 0.18, size * 0.34, size * 0.09,
+        "rgba(224,242,254,0.75)", -0.5 + flap);
+      ell(size * 0.12, flyY - size * 0.2, size * 0.3, size * 0.08,
+        "rgba(224,242,254,0.65)", 0.45 - flap);
+    } else if (key === "semut" || key === "labalaba") {
+      var bugCol = col || (key === "semut" ? "#7c2d12" : "#334155");
+      c.strokeStyle = bugCol; c.lineWidth = size * 0.035;
+      for (var li2 = 0; li2 < 4; li2++) {
+        [-1, 1].forEach(function(side){
+          c.beginPath();
+          c.moveTo(size * (-0.18 + li2 * 0.12), -size * 0.24);
+          c.lineTo(size * (-0.3 + li2 * 0.16), 0);
+          c.stroke();
+        });
+      }
+      ell(-size * 0.28, -size * 0.34, size * 0.24, size * 0.18, bugCol);
+      circ(size * 0.08, -size * 0.36, size * 0.17, bugCol);
+      circ(size * 0.38, -size * 0.4, size * 0.14, bugCol);
+      circ(size * 0.43, -size * 0.44, size * 0.03, "#ffffff");
+    } else {
+      var frogCol = col || (key === "katak" ? "#22c55e" : "#65a30d");
+      ell(0, -size * 0.3 + bob, size * 0.42, size * 0.28, frogCol);
+      if (key === "kura") {
+        ell(-size * 0.05, -size * 0.38 + bob, size * 0.34, size * 0.24,
+          "#365314");
+        circ(size * 0.46, -size * 0.34 + bob, size * 0.12, frogCol);
+      } else {
+        circ(-size * 0.18, -size * 0.58 + bob, size * 0.11, frogCol);
+        circ(size * 0.18, -size * 0.58 + bob, size * 0.11, frogCol);
+        circ(-size * 0.18, -size * 0.6 + bob, size * 0.05, "#111827");
+        circ(size * 0.18, -size * 0.6 + bob, size * 0.05, "#111827");
+        ell(0, -size * 0.2 + bob, size * 0.24, size * 0.14, "#dcfce7");
+      }
+    }
+    return;
+  }
+  if (key === "bus" || key === "truk" || key === "becak" ||
+      key === "helikopter" || key === "kapalselam" || key === "perahu") {
+    if (key === "helikopter") {
+      var heliY = -size * 0.62 + Math.sin(t * 2.4) * size * 0.04;
+      ell(0, heliY, size * 0.42, size * 0.24, col || "#dc2626");
+      ell(size * 0.18, heliY - size * 0.04, size * 0.2, size * 0.15,
+        "#bae6fd");
+      rect(-size * 0.78, heliY - size * 0.05, size * 0.42, size * 0.07,
+        col || "#dc2626");
+      c.strokeStyle = "#334155"; c.lineWidth = size * 0.035;
+      var rotor = Math.sin(t * 30) * size * 0.06;
+      c.beginPath(); c.moveTo(-size * 0.55, heliY - size * 0.34 + rotor);
+      c.lineTo(size * 0.55, heliY - size * 0.34 - rotor); c.stroke();
+      c.beginPath(); c.moveTo(0, heliY - size * 0.22);
+      c.lineTo(0, heliY - size * 0.34); c.stroke();
+    } else if (key === "kapalselam") {
+      var subY = -size * 0.4 + Math.sin(t * 2) * size * 0.04;
+      ell(0, subY, size * 0.56, size * 0.22, col || "#facc15");
+      rect(-size * 0.14, subY - size * 0.4, size * 0.28, size * 0.2,
+        col || "#facc15", size * 0.05);
+      [-0.3, -0.08, 0.14, 0.36].forEach(function(off){
+        circ(size * off, subY, size * 0.06, "#bae6fd");
+      });
+      tri(-size * 0.52, subY, -size * 0.74, subY - size * 0.2,
+        -size * 0.7, subY + size * 0.18, "#eab308");
+    } else if (key === "perahu") {
+      var boatY = -size * 0.18 + Math.sin(t * 2.2) * size * 0.03;
+      tri(-size * 0.52, boatY, size * 0.52, boatY, size * 0.34,
+        boatY + size * 0.22, "#92400e");
+      rect(-size * 0.02, boatY - size * 0.72, size * 0.045,
+        size * 0.72, "#78350f");
+      tri(size * 0.04, boatY - size * 0.7, size * 0.04,
+        boatY - size * 0.06, size * 0.46, boatY - size * 0.06,
+        col || "#f8fafc");
+      tri(-size * 0.05, boatY - size * 0.62, -size * 0.05,
+        boatY - size * 0.06, -size * 0.4, boatY - size * 0.06, "#fda4af");
+    } else if (key === "becak") {
+      rect(-size * 0.42, -size * 0.52, size * 0.62, size * 0.34,
+        col || "#0f766e", size * 0.08);
+      tri(-size * 0.46, -size * 0.52, size * 0.24, -size * 0.52,
+        -size * 0.1, -size * 0.82, "#f59e0b");
+      wheel(-size * 0.34, size * 0.17);
+      wheel(size * 0.34, size * 0.17);
+      wheel(size * 0.58, size * 0.13);
+    } else {
+      var vehCol = col || (key === "bus" ? "#2563eb" : "#f97316");
+      rect(-size * 0.58, -size * 0.62, size * 1.16, size * 0.46, vehCol,
+        size * 0.08);
+      if (key === "truk") {
+        rect(size * 0.34, -size * 0.5, size * 0.3, size * 0.34, "#334155",
+          size * 0.05);
+      }
+      for (var vi = 0; vi < (key === "bus" ? 5 : 2); vi++) {
+        rect(-size * 0.5 + vi * size * 0.22, -size * 0.54,
+          size * 0.16, size * 0.18, "#bae6fd", size * 0.03);
+      }
+      wheel(-size * 0.36, size * 0.14);
+      wheel(size * 0.36, size * 0.14);
+    }
+    return;
+  }
+  if (["petani","nelayan","guru","dokter","koki","pilot","masinis",
+       "polisi","pemadam","astronot","penyelam","musisi","seniman",
+       "pedagang","atlet"].indexOf(key) >= 0) {
+    var uniform = { petani:"#65a30d", nelayan:"#0e7490", guru:"#7c3aed",
+      dokter:"#f8fafc", koki:"#f8fafc", pilot:"#1e3a8a",
+      masinis:"#334155", polisi:"#1d4ed8", pemadam:"#dc2626",
+      astronot:"#e2e8f0", penyelam:"#0369a1", musisi:"#db2777",
+      seniman:"#9333ea", pedagang:"#d97706", atlet:"#16a34a" }[key];
+    drawStoryCharacter(c, 0, 0, size * 0.98, t,
+      { genre:(visual && visual.genre) || "sinematik",
+        character:"person",
+        action:(visual && visual.action) || "walk", objects:[] }, 1,
+      { color:col || uniform });
+    var hy = -size * 0.92 + bob;
+    if (key === "petani") {
+      ell(0, hy, size * 0.3, size * 0.07, "#facc15");
+      ell(0, hy - size * 0.05, size * 0.16, size * 0.1, "#eab308");
+    } else if (key === "koki") {
+      rect(-size * 0.15, hy - size * 0.2, size * 0.3, size * 0.22,
+        "#ffffff", size * 0.06);
+      circ(-size * 0.1, hy - size * 0.2, size * 0.11, "#ffffff");
+      circ(size * 0.1, hy - size * 0.2, size * 0.11, "#ffffff");
+    } else if (key === "astronot" || key === "penyelam") {
+      c.strokeStyle = "rgba(186,230,253,0.95)";
+      c.lineWidth = size * 0.045;
+      c.beginPath(); c.arc(0, hy + size * 0.06, size * 0.2, 0,
+        Math.PI * 2); c.stroke();
+    } else if (key === "dokter" || key === "pemadam" ||
+               key === "polisi" || key === "pilot") {
+      ell(0, hy, size * 0.2, size * 0.1,
+        key === "dokter" ? "#ffffff" : uniform);
+      if (key === "dokter") {
+        rect(-size * 0.025, -size * 0.62, size * 0.05, size * 0.16,
+          "#dc2626");
+        rect(-size * 0.08, -size * 0.565, size * 0.16, size * 0.05,
+          "#dc2626");
+      }
+    } else if (key === "musisi") {
+      ell(size * 0.34, -size * 0.42, size * 0.2, size * 0.24, "#b45309");
+      c.strokeStyle = "#78350f"; c.lineWidth = size * 0.05;
+      c.beginPath(); c.moveTo(size * 0.42, -size * 0.58);
+      c.lineTo(size * 0.66, -size * 0.84); c.stroke();
+    } else if (key === "guru" || key === "seniman") {
+      rect(size * 0.24, -size * 0.58, size * 0.3, size * 0.38,
+        key === "guru" ? "#2563eb" : "#f8fafc", size * 0.03);
+    } else if (key === "atlet") {
+      circ(size * 0.42, -size * 0.18, size * 0.17, "#f8fafc");
+      c.strokeStyle = "#111827"; c.lineWidth = size * 0.025;
+      c.beginPath(); c.arc(size * 0.42, -size * 0.18, size * 0.17, 0,
+        Math.PI * 2); c.stroke();
+    }
+    return;
+  }
+  if (["masjid","candi","bandara","pelabuhan","rumahsakit","museum",
+       "gedung","menara","tenda","benteng"].indexOf(key) >= 0) {
+    var wall = col || (key === "candi" || key === "benteng"
+      ? "#78716c" : "#e7e5e4");
+    if (key === "masjid") {
+      rect(-size * 0.42, -size * 0.46, size * 0.84, size * 0.46, wall);
+      ell(0, -size * 0.52, size * 0.3, size * 0.26, "#0f766e");
+      rect(-size * 0.02, -size * 0.92, size * 0.04, size * 0.18, "#0f766e");
+      rect(size * 0.48, -size * 0.86, size * 0.13, size * 0.86, wall);
+      tri(size * 0.44, -size * 0.86, size * 0.65, -size * 0.86,
+        size * 0.545, -size * 1.04, "#0f766e");
+    } else if (key === "candi" || key === "benteng") {
+      for (var ci3 = 0; ci3 < 4; ci3++) {
+        var cw = size * (0.92 - ci3 * 0.18);
+        rect(-cw / 2, -size * (0.22 + ci3 * 0.2), cw, size * 0.2, wall);
+      }
+      rect(-size * 0.09, -size * 0.34, size * 0.18, size * 0.34, "#44403c");
+    } else if (key === "menara") {
+      rect(-size * 0.16, -size * 0.98, size * 0.32, size * 0.98, wall);
+      tri(-size * 0.24, -size * 0.98, size * 0.24, -size * 0.98, 0,
+        -size * 1.22, "#b91c1c");
+      rect(-size * 0.07, -size * 0.82, size * 0.14, size * 0.18, "#fde68a");
+    } else if (key === "tenda") {
+      tri(-size * 0.56, 0, size * 0.56, 0, 0, -size * 0.72,
+        col || "#f97316");
+      tri(-size * 0.18, 0, size * 0.18, 0, 0, -size * 0.46, "#7c2d12");
+    } else {
+      rect(-size * 0.48, -size * 0.72, size * 0.96, size * 0.72, wall);
+      rect(-size * 0.56, -size * 0.8, size * 1.12, size * 0.1, "#475569");
+      for (var wi2 = 0; wi2 < 4; wi2++) {
+        rect(-size * 0.38 + wi2 * size * 0.22, -size * 0.6,
+          size * 0.14, size * 0.18,
+          storyLampLit ? "#fde68a" : "#bae6fd");
+      }
+      rect(-size * 0.09, -size * 0.34, size * 0.18, size * 0.34, "#334155");
+      if (key === "rumahsakit") {
+        rect(-size * 0.035, -size * 0.98, size * 0.07, size * 0.24,
+          "#dc2626");
+        rect(-size * 0.12, -size * 0.895, size * 0.24, size * 0.07,
+          "#dc2626");
+      }
+      if (key === "museum") {
+        [-0.36, -0.12, 0.12, 0.36].forEach(function(off){
+          rect(size * off - size * 0.035, -size * 0.72, size * 0.07,
+            size * 0.72, "#f5f5f4");
+        });
+      }
+    }
+    return;
+  }
+  if (["airterjun","gua","gurun","pulau","padang","bukit","lembah",
+       "danau"].indexOf(key) >= 0) {
+    if (key === "airterjun") {
+      rect(-size * 0.55, -size * 0.92, size * 0.34, size * 0.92, "#57534e");
+      rect(size * 0.21, -size * 0.92, size * 0.34, size * 0.92, "#57534e");
+      var fall = c.createLinearGradient(0, -size * 0.92, 0, 0);
+      fall.addColorStop(0, "#bae6fd"); fall.addColorStop(1, "#0284c7");
+      c.fillStyle = fall;
+      c.fillRect(-size * 0.2, -size * 0.92, size * 0.4, size * 0.92);
+      ell(0, -size * 0.03, size * 0.52, size * 0.1, "#7dd3fc");
+    } else if (key === "gua") {
+      ell(0, -size * 0.34, size * 0.56, size * 0.5, "#78716c");
+      ell(0, -size * 0.28, size * 0.3, size * 0.34, "#1c1917");
+    } else if (key === "gurun" || key === "padang" || key === "bukit" ||
+               key === "lembah") {
+      var hillCol = key === "gurun" ? "#f59e0b" : "#22c55e";
+      ell(-size * 0.3, 0, size * 0.55, size * 0.34, hillCol);
+      ell(size * 0.34, 0, size * 0.5, size * 0.26,
+        key === "gurun" ? "#fbbf24" : "#16a34a");
+      if (key === "gurun") {
+        drawStorySubject(c, "kaktus", size * 0.3, 0, size * 0.62, t, p,
+          visual);
+      }
+      if (key === "padang") {
+        for (var fi2 = 0; fi2 < 10; fi2++) {
+          circ(size * (-0.5 + fi2 * 0.11),
+            -size * (0.08 + (fi2 % 3) * 0.06), size * 0.035,
+            ["#f472b6", "#facc15", "#ffffff"][fi2 % 3]);
+        }
+      }
+    } else if (key === "pulau" || key === "danau") {
+      ell(0, -size * 0.06, size * 0.62, size * 0.16,
+        key === "pulau" ? "#fde68a" : "#38bdf8");
+      if (key === "pulau") {
+        drawStorySubject(c, "kelapa", 0, -size * 0.08, size * 0.8, t, p,
+          visual);
+      }
+    }
+    return;
+  }
+  if (["anggrek","bambu","kelapa","pinus"].indexOf(key) >= 0) {
+    if (key === "kelapa" || key === "pinus") {
+      c.strokeStyle = "#92400e"; c.lineWidth = size * 0.07;
+      c.lineCap = "round"; c.beginPath();
+      c.moveTo(0, 0);
+      c.quadraticCurveTo(size * 0.08, -size * 0.5, size * 0.02,
+        -size * 0.86); c.stroke();
+      if (key === "pinus") {
+        drawStoryPine(c, 0, 0, size * 1.05, "#166534");
+      } else {
+        c.strokeStyle = "#16a34a"; c.lineWidth = size * 0.045;
+        for (var pi = 0; pi < 6; pi++) {
+          var ang2 = -0.3 - pi * 0.5 + Math.sin(t * 1.6 + pi) * 0.05;
+          c.beginPath(); c.moveTo(size * 0.02, -size * 0.86);
+          c.quadraticCurveTo(size * 0.02 + Math.cos(ang2) * size * 0.3,
+            -size * 0.86 + Math.sin(ang2) * size * 0.3,
+            size * 0.02 + Math.cos(ang2) * size * 0.52,
+            -size * 0.86 + Math.sin(ang2) * size * 0.52 + size * 0.12);
+          c.stroke();
+        }
+        circ(-size * 0.05, -size * 0.8, size * 0.07, "#92400e");
+        circ(size * 0.1, -size * 0.8, size * 0.07, "#92400e");
+      }
+    } else if (key === "bambu") {
+      [-0.3, -0.1, 0.12, 0.32].forEach(function(off, bi){
+        rect(size * off - size * 0.035,
+          -size * (0.78 + (bi % 2) * 0.18), size * 0.07,
+          size * (0.78 + (bi % 2) * 0.18), "#22c55e");
+        ell(size * (off + 0.12), -size * (0.72 + (bi % 2) * 0.18),
+          size * 0.16, size * 0.05, "#16a34a", -0.5);
+      });
+    } else {
+      c.strokeStyle = "#16a34a"; c.lineWidth = size * 0.04;
+      c.beginPath(); c.moveTo(0, 0);
+      c.quadraticCurveTo(size * 0.1, -size * 0.5, 0, -size * 0.82);
+      c.stroke();
+      for (var ai = 0; ai < 5; ai++) {
+        var ax = Math.sin(ai * 2.2) * size * 0.16;
+        var ay = -size * (0.55 + ai * 0.1);
+        for (var pet = 0; pet < 5; pet++) {
+          var pa = pet / 5 * Math.PI * 2;
+          ell(ax + Math.cos(pa) * size * 0.07,
+            ay + Math.sin(pa) * size * 0.07, size * 0.07, size * 0.045,
+            col || "#e879f9", pa);
+        }
+        circ(ax, ay, size * 0.035, "#fef08a");
+      }
+    }
+    return;
+  }
+  /* Makanan dan benda umum. */
+  var foodY = -size * 0.42 + bob;
+  if (key === "eskrim") {
+    tri(-size * 0.24, foodY, size * 0.24, foodY, 0, size * 0.02, "#d97706");
+    circ(0, foodY - size * 0.14, size * 0.27, col || "#f9a8d4");
+    circ(size * 0.08, foodY - size * 0.36, size * 0.07, "#dc2626");
+  } else if (key === "sate") {
+    for (var ski = 0; ski < 3; ski++) {
+      var skx = size * (-0.28 + ski * 0.28);
+      c.strokeStyle = "#d6a35c"; c.lineWidth = size * 0.03;
+      c.beginPath(); c.moveTo(skx, 0); c.lineTo(skx, -size * 0.88);
+      c.stroke();
+      for (var mi = 0; mi < 4; mi++) {
+        rect(skx - size * 0.11, -size * (0.34 + mi * 0.15),
+          size * 0.22, size * 0.13, mi % 2 ? "#92400e" : "#b45309",
+          size * 0.04);
+      }
+    }
+  } else if (key === "bakso" || key === "mie" || key === "nasigoreng" ||
+             key === "teh") {
+    ell(0, foodY, size * 0.48, size * 0.2, "#f8fafc");
+    ell(0, foodY - size * 0.06, size * 0.42, size * 0.14,
+      key === "teh" ? "#b45309" : key === "mie" ? "#facc15" : "#fed7aa");
+    if (key === "bakso") {
+      [-0.2, 0, 0.2].forEach(function(off){
+        circ(size * off, foodY - size * 0.14, size * 0.11, "#a16207");
+      });
+    }
+    if (key === "mie") {
+      c.strokeStyle = "#eab308"; c.lineWidth = size * 0.035;
+      for (var ni = 0; ni < 4; ni++) {
+        c.beginPath();
+        c.arc(size * (-0.24 + ni * 0.16), foodY - size * 0.16,
+          size * 0.09, Math.PI, Math.PI * 2); c.stroke();
+      }
+    }
+  } else if (["apel","pisang","mangga","jeruk","semangka","stroberi"]
+      .indexOf(key) >= 0) {
+    var fruitCol = col || { apel:"#dc2626", pisang:"#facc15",
+      mangga:"#f59e0b", jeruk:"#f97316", semangka:"#16a34a",
+      stroberi:"#e11d48" }[key];
+    if (key === "pisang") {
+      c.strokeStyle = fruitCol; c.lineWidth = size * 0.16;
+      c.lineCap = "round"; c.beginPath();
+      c.arc(0, foodY - size * 0.1, size * 0.42, Math.PI * 0.15,
+        Math.PI * 0.95); c.stroke();
+    } else if (key === "semangka") {
+      ell(0, foodY, size * 0.52, size * 0.36, fruitCol);
+      c.strokeStyle = "#14532d"; c.lineWidth = size * 0.04;
+      [-0.3, -0.1, 0.1, 0.3].forEach(function(off){
+        c.beginPath(); c.moveTo(size * off, foodY - size * 0.34);
+        c.quadraticCurveTo(size * (off + 0.06), foodY,
+          size * off, foodY + size * 0.34); c.stroke();
+      });
+    } else {
+      circ(0, foodY, size * 0.34, fruitCol);
+      c.strokeStyle = "#78350f"; c.lineWidth = size * 0.04;
+      c.beginPath(); c.moveTo(0, foodY - size * 0.32);
+      c.lineTo(size * 0.06, foodY - size * 0.48); c.stroke();
+      ell(size * 0.16, foodY - size * 0.44, size * 0.14, size * 0.06,
+        "#22c55e", -0.5);
+    }
+  } else if (key === "roti") {
+    ell(0, foodY, size * 0.48, size * 0.28, col || "#d97706");
+    c.strokeStyle = "#92400e"; c.lineWidth = size * 0.035;
+    [-0.24, 0, 0.24].forEach(function(off){
+      c.beginPath(); c.moveTo(size * off, foodY - size * 0.24);
+      c.lineTo(size * (off + 0.08), foodY - size * 0.1); c.stroke();
+    });
+  } else if (key === "kamera") {
+    rect(-size * 0.5, foodY - size * 0.28, size, size * 0.56,
+      col || "#334155", size * 0.08);
+    circ(0, foodY, size * 0.22, "#0f172a");
+    circ(0, foodY, size * 0.13, "#38bdf8");
+    rect(-size * 0.16, foodY - size * 0.42, size * 0.32, size * 0.14,
+      "#475569", size * 0.04);
+  } else if (key === "laptop" || key === "televisi") {
+    rect(-size * 0.5, foodY - size * 0.38, size, size * 0.66, "#111827",
+      size * 0.05);
+    rect(-size * 0.44, foodY - size * 0.32, size * 0.88, size * 0.54,
+      col || "#38bdf8", size * 0.03);
+    if (key === "laptop") {
+      rect(-size * 0.56, foodY + size * 0.28, size * 1.12, size * 0.08,
+        "#475569", size * 0.03);
+    }
+  } else if (key === "sepatu") {
+    ell(size * 0.05, foodY + size * 0.12, size * 0.52, size * 0.2,
+      col || "#dc2626");
+    rect(-size * 0.48, foodY - size * 0.18, size * 0.34, size * 0.34,
+      col || "#dc2626", size * 0.08);
+    rect(-size * 0.52, foodY + size * 0.26, size * 1.08, size * 0.09,
+      "#f8fafc", size * 0.04);
+  } else if (key === "topi") {
+    ell(0, foodY + size * 0.08, size * 0.54, size * 0.12, col || "#2563eb");
+    ell(0, foodY - size * 0.04, size * 0.34, size * 0.26, col || "#2563eb");
+  } else if (key === "kacamata") {
+    c.strokeStyle = col || "#111827"; c.lineWidth = size * 0.055;
+    [-0.28, 0.28].forEach(function(off){
+      c.beginPath(); c.arc(size * off, foodY, size * 0.24, 0,
+        Math.PI * 2); c.stroke();
+    });
+    c.beginPath(); c.moveTo(-size * 0.04, foodY);
+    c.lineTo(size * 0.04, foodY); c.stroke();
+  } else if (key === "piano") {
+    rect(-size * 0.56, foodY - size * 0.3, size * 1.12, size * 0.5,
+      "#111827", size * 0.05);
+    for (var pki = 0; pki < 8; pki++) {
+      rect(-size * 0.5 + pki * size * 0.13, foodY - size * 0.02,
+        size * 0.11, size * 0.2, "#f8fafc");
+    }
+  } else if (key === "bola") {
+    circ(0, foodY, size * 0.4, col || "#f8fafc");
+    c.strokeStyle = "#111827"; c.lineWidth = size * 0.03;
+    c.beginPath(); c.arc(0, foodY, size * 0.4, 0, Math.PI * 2); c.stroke();
+    circ(0, foodY, size * 0.13, "#111827");
+  } else if (key === "layangan") {
+    var kiteY = -size * 0.72 + Math.sin(t * 2.2) * size * 0.05;
+    tri(0, kiteY - size * 0.34, size * 0.3, kiteY, 0,
+      kiteY + size * 0.42, col || "#ef4444");
+    tri(0, kiteY - size * 0.34, -size * 0.3, kiteY, 0,
+      kiteY + size * 0.42, "#facc15");
+    c.strokeStyle = "rgba(255,255,255,0.8)"; c.lineWidth = size * 0.02;
+    c.beginPath(); c.moveTo(0, kiteY + size * 0.42);
+    c.quadraticCurveTo(size * 0.2, kiteY + size * 0.7, 0, 0); c.stroke();
+  }
 }
 function drawStorySubject(c, key, x, ground, size, t, p, visual){
   visual = visual || {};
@@ -11360,6 +12829,19 @@ function drawStorySubject(c, key, x, ground, size, t, p, visual){
     } else {
       drawStoryObject(c, key, 0, 0, size * 0.95, t, p, visual);
     }
+  } else if (["jerapah","zebra","rusa","domba","sapi2","tupai","monyet",
+      "katak","kura","penguin","burunghantu","capung","semut","labalaba",
+      "ular","buaya","hiu","lumbalumba","bus","truk","becak","helikopter",
+      "kapalselam","perahu","masjid","candi","bandara","pelabuhan",
+      "rumahsakit","museum","airterjun","gua","gurun","pulau","padang",
+      "bukit","lembah","danau","petani","nelayan","guru","dokter","koki",
+      "pilot","masinis","polisi","pemadam","astronot","penyelam","musisi",
+      "seniman","pedagang","atlet","kamera","laptop","televisi","sepatu",
+      "topi","kacamata","piano","bola","layangan","sate","bakso","mie",
+      "roti","eskrim","apel","pisang","mangga","jeruk","semangka",
+      "stroberi","teh","nasigoreng","anggrek","bambu","kelapa","pinus",
+      "gedung","menara","tenda","benteng"].indexOf(key) >= 0) {
+    drawStoryNewSubject(c, key, size, t, p, visual);
   } else {
     /* Fallback generik: emblem + label kata pengguna apa adanya. */
     var label = String(visual.subjectLabel || key || "subjek");
@@ -11401,6 +12883,8 @@ function drawStoryVisualLayer(c, w, h, scene, local, idx, opts){
       idx, {});
   }
   var visual = scene.visual;
+  var skyVis = storySkyState(scene);
+  storyLampLit = skyVis.lampGlow;
   var dur = clamp(Number(scene.duration) || 5, 1, 30);
   var p = clamp(local / dur, 0, 1);
   var minSide = Math.min(w, h);
@@ -11446,15 +12930,43 @@ function drawStoryVisualLayer(c, w, h, scene, local, idx, opts){
       : skySubject ? minSide * 0.78
       : visual.subjectKind === "tempat" || visual.subjectKind === "alam"
       ? minSide * 0.82 : minSide * 0.68;
+    var adjList = visual.adjectives || [];
+    if (adjList.indexOf("besar") >= 0 ||
+        adjList.indexOf("raksasa") >= 0 ||
+        adjList.indexOf("megah") >= 0) subjectSize *= 1.14;
+    if (adjList.indexOf("kecil") >= 0 ||
+        adjList.indexOf("mini") >= 0 ||
+        adjList.indexOf("imut") >= 0) subjectSize *= 0.8;
     var subjectX = w * [0.5, 0.47, 0.53, 0.5, 0.5][idx % 5] +
-      (visual.action === "drive" || visual.action === "walk"
+      (visual.action === "drive" || visual.action === "walk" ||
+       visual.action === "chase" || visual.action === "swim" ||
+       visual.action === "play"
         ? (p - 0.5) * w * 0.14 : Math.sin(local * 0.7) * w * 0.012);
     var subjectY = skySubject && visual.subject !== "pelangi"
       ? h * 0.72 : ground;
+    if (visual.action === "fly") {
+      subjectY -= minSide * (0.12 + 0.05 * Math.sin(local * 2.2));
+      subjectX += Math.sin(local * 0.9) * w * 0.05;
+    } else if (visual.action === "jump" || visual.action === "play") {
+      subjectY -= Math.abs(Math.sin(local * 3.4)) * minSide * 0.07;
+    } else if (visual.action === "swim") {
+      subjectY -= minSide * 0.04 +
+        Math.sin(local * 2.6) * minSide * 0.02;
+    } else if (visual.action === "arrive") {
+      subjectX = w * (0.22 + 0.3 * (p * p * (3 - 2 * p)));
+    }
     var supportList = (visual.supports || visual.objects || [])
       .filter(function(key){
-        return key !== visual.subject &&
-          (visual.forbiddenKeys || []).indexOf(key) < 0;
+        if (key === visual.subject) return false;
+        if ((visual.forbiddenKeys || []).indexOf(key) >= 0) return false;
+        if (!scene.skyBoth &&
+            ["matahari", "bulan", "bintang"].indexOf(key) >= 0) {
+          return false;
+        }
+        if (skyVis.isDay && !scene.fairyExplicit &&
+            ["lampu", "lentera", "lilin"].indexOf(key) >= 0) return false;
+        if (key === "hujan" && !skyVis.rain) return false;
+        return true;
       }).slice(0, 3);
     function drawSupport(key, oi){
       var skySupport = ["awan","matahari","bulan","bintang","hujan","salju",
@@ -11469,8 +12981,23 @@ function drawStoryVisualLayer(c, w, h, scene, local, idx, opts){
     supportList.forEach(function(key, oi){
       if (["hujan","awan"].indexOf(key) >= 0) drawSupport(key, oi);
     });
-    drawStorySubject(c, visual.subject, subjectX, subjectY,
-      subjectSize * (0.96 + 0.07 * Math.sin(p * Math.PI)), local, p, visual);
+    var subjectCount = Math.max(1, Math.min(6,
+      Number(visual.count) || 1));
+    if (subjectCount > 1 && visual.subject !== "pelangi") {
+      var unitSize = subjectSize * (subjectCount > 3 ? 0.52 : 0.66);
+      for (var ci2 = 0; ci2 < subjectCount; ci2++) {
+        var spread = (ci2 - (subjectCount - 1) / 2) * w *
+          (subjectCount > 3 ? 0.17 : 0.24);
+        drawStorySubject(c, visual.subject, subjectX + spread,
+          subjectY - (ci2 % 2) * minSide * 0.015,
+          unitSize * (0.96 + 0.05 * Math.sin(p * Math.PI + ci2)),
+          local + ci2 * 0.7, p, visual);
+      }
+    } else {
+      drawStorySubject(c, visual.subject, subjectX, subjectY,
+        subjectSize * (0.96 + 0.07 * Math.sin(p * Math.PI)), local, p,
+        visual);
+    }
     supportList.forEach(function(key, oi){
       if (["hujan","awan"].indexOf(key) < 0) drawSupport(key, oi);
     });
@@ -11587,21 +13114,24 @@ function drawStoryVisualLayer(c, w, h, scene, local, idx, opts){
 }
 
 function drawStoryBackground(c, w, h, scene, local, idx){
-  var bg = scene.bg || "malam";
+  var bg = scene.bg || "langit";
   var dur = clamp(Number(scene.duration) || 5, 1, 30);
   var p = clamp(local / dur, 0, 1);
   var minSide = Math.min(w, h);
+  var sky = storySkyState(scene);
   var palettes = {
-    langit:["#38bdf8","#bae6fd","#fef9c3"],
-    malam:["#0b1238","#26336f","#0a1024"],
-    kota:["#1b2340","#4a2c5a","#141021"],
-    alam:["#7dd3fc","#38b26a","#14532d"],
-    laut:["#0e2a52","#155e7a","#06283d"],
-    senja:["#3b1d5a","#c2410c","#7c2d12"],
-    horor:["#111827","#1f2a24","#050807"],
-    fantasi:["#1e1b4b","#5b21b6","#170f33"]
+    langit:["#38bdf8", "#bae6fd", "#fef9c3"],
+    malam:["#0b1238", "#26336f", "#0a1024"],
+    kota:["#1b2340", "#4a2c5a", "#141021"],
+    alam:["#7dd3fc", "#38b26a", "#14532d"],
+    laut:["#0e2a52", "#155e7a", "#06283d"],
+    senja:["#3b1d5a", "#c2410c", "#7c2d12"],
+    horor:["#111827", "#1f2a24", "#050807"],
+    fantasi:["#1e1b4b", "#5b21b6", "#170f33"]
   };
-  var pal = palettes[bg] || palettes.malam;
+  /* Waktu/cuaca eksplisit menentukan langit; genre hanya pemandangan. */
+  var pal = sky.explicit || scene.weather
+    ? sky.palette : (palettes[bg] || sky.palette);
   var zoom = 1.04 + 0.055 * p;
   var panX = (idx % 2 ? -1 : 1) * (p - 0.5) * w * 0.025;
   c.save();
@@ -11614,7 +13144,7 @@ function drawStoryBackground(c, w, h, scene, local, idx){
   c.fillRect(-w * 0.1, -h * 0.1, w * 1.2, h * 1.2);
   var rng = mulberry32(1000 + idx * 977 + bg.length * 131);
   var i, x, y;
-  if (bg === "malam" || bg === "horor" || bg === "fantasi" || bg === "laut") {
+  if (sky.stars) {
     for (i = 0; i < 130; i++) {
       var sx = rng() * w, sy = rng() * h * 0.55;
       var tw = 0.35 + 0.65 * Math.abs(Math.sin(local * 1.3 + i * 1.7));
@@ -11622,21 +13152,28 @@ function drawStoryBackground(c, w, h, scene, local, idx){
       c.beginPath(); c.arc(sx, sy, Math.max(1, rng() * minSide * 0.004), 0, Math.PI * 2); c.fill();
     }
   }
-  if (bg === "senja" || bg === "alam" || bg === "langit") {
-    var sunX = w * 0.78, sunY = bg === "senja" ? h * 0.52 : h * 0.17;
-    var sunR = minSide * (bg === "senja" ? 0.17 : 0.1);
-    softBlob(c, sunX, sunY, sunR * 3.4, sunR * 3.4, "rgba(255,190,90,0.55)");
-    c.fillStyle = bg === "senja" ? "#ffb35c" : "#fff3c4";
+  var showSun = sky.sun || scene.skyBoth;
+  var showMoon = sky.moon || scene.skyBoth;
+  if (showSun) {
+    var sunX = w * sky.sunPos[0], sunY = h * sky.sunPos[1];
+    var sunR = minSide * sky.sunPos[2];
+    softBlob(c, sunX, sunY, sunR * 3.4, sunR * 3.4,
+      sky.weather === "terik" ? "rgba(255,190,60,0.65)"
+        : "rgba(255,205,110,0.5)");
+    c.fillStyle = sky.time === "senja" || sky.time === "sore"
+      ? "#ffb35c" : "#fff3c4";
     c.beginPath(); c.arc(sunX, sunY, sunR, 0, Math.PI * 2); c.fill();
-    if (bg === "langit") {
-      drawStoryCloud(c, w * (0.2 + 0.04 * Math.sin(local * 0.35)), h * 0.22,
-        minSide * 0.36, 0.9);
-      drawStoryCloud(c, w * (0.62 - 0.03 * Math.sin(local * 0.3)), h * 0.34,
-        minSide * 0.3, 0.75);
-      drawStoryCloud(c, w * 0.14, h * 0.52, minSide * 0.3, 0.65);
+    c.fillStyle = sky.weather === "terik" ? "#fbbf24" : "#fde68a";
+    c.beginPath(); c.arc(sunX, sunY, sunR * 0.78, 0, Math.PI * 2); c.fill();
+    /* Bayangan/cahaya siang lembut di tanah. */
+    if (sky.isDay && !sky.overcast) {
+      softBlob(c, w * 0.5, h * 0.9, w * 0.55, h * 0.08,
+        "rgba(255,240,180,0.28)");
     }
-  } else {
-    var moonX = w * 0.74, moonY = h * 0.18, moonR = minSide * 0.085;
+  }
+  if (showMoon) {
+    var moonX = w * (scene.skyBoth ? 0.22 : 0.74), moonY = h * 0.18;
+    var moonR = minSide * 0.085;
     softBlob(c, moonX, moonY, moonR * 3.6, moonR * 3.6,
       bg === "horor" ? "rgba(200,220,210,0.35)" : "rgba(210,230,255,0.5)");
     c.fillStyle = bg === "horor" ? "#d8e2d8" : "#eef4ff";
@@ -11644,6 +13181,16 @@ function drawStoryBackground(c, w, h, scene, local, idx){
     c.fillStyle = "rgba(150,170,205,0.45)";
     c.beginPath(); c.arc(moonX - moonR * 0.3, moonY - moonR * 0.15, moonR * 0.18, 0, Math.PI * 2); c.fill();
     c.beginPath(); c.arc(moonX + moonR * 0.35, moonY + moonR * 0.3, moonR * 0.13, 0, Math.PI * 2); c.fill();
+  }
+  /* Awan sesuai cuaca: putih saat cerah/terik, abu saat mendung/hujan. */
+  var cloudSpots = [[0.2, 0.22, 0.36], [0.62, 0.34, 0.3],
+    [0.14, 0.52, 0.3], [0.85, 0.3, 0.34], [0.42, 0.14, 0.28]];
+  for (i = 0; i < Math.min(sky.cloudCount, cloudSpots.length); i++) {
+    var cs = cloudSpots[i];
+    drawStoryCloud(c,
+      w * (cs[0] + 0.03 * Math.sin(local * 0.3 + i)),
+      h * cs[1], minSide * cs[2], sky.isNight ? 0.55 : 0.92,
+      sky.cloudColor);
   }
   function hillLayer(baseY, amp, color, drift){
     c.fillStyle = color;
@@ -11675,7 +13222,9 @@ function drawStoryBackground(c, w, h, scene, local, idx){
         var bh = h * (layer === 0 ? 0.3 + seedRng() * 0.28
                                   : 0.2 + seedRng() * 0.3);
         var by = h * 0.92 - bh;
-        c.fillStyle = layer === 0 ? "rgba(16,20,38,0.85)" : "#0a0e1c";
+        c.fillStyle = sky.isDay
+          ? (layer === 0 ? "rgba(100,116,139,0.75)" : "#475569")
+          : layer === 0 ? "rgba(16,20,38,0.85)" : "#0a0e1c";
         c.fillRect(bx, by, bw, bh + h * 0.1);
         var cols = Math.max(2, Math.floor(bw / (minSide * 0.045)));
         var rowsN = Math.max(3, Math.floor(bh / (minSide * 0.06)));
@@ -11683,7 +13232,9 @@ function drawStoryBackground(c, w, h, scene, local, idx){
           for (var cy2 = 0; cy2 < rowsN; cy2++) {
             if (seedRng() > 0.42) continue;
             var lit = 0.55 + 0.45 * Math.sin(local * 0.9 + cx2 * 3 + cy2 * 7 + layer);
-            c.fillStyle = "rgba(255,205,110," + (0.35 + 0.55 * lit).toFixed(3) + ")";
+            c.fillStyle = sky.lampGlow
+              ? "rgba(255,205,110," + (0.35 + 0.55 * lit).toFixed(3) + ")"
+              : "rgba(224,242,254,0.85)";
             c.fillRect(bx + bw * (0.12 + cx2 * 0.76 / cols),
               by + bh * (0.08 + cy2 * 0.84 / rowsN),
               minSide * 0.016, minSide * 0.022);
@@ -11692,12 +13243,23 @@ function drawStoryBackground(c, w, h, scene, local, idx){
         bx += bw + w * 0.012;
       }
     }
-    c.fillStyle = "#070a14"; c.fillRect(-w * 0.1, h * 0.92, w * 1.2, h * 0.18);
-    softBlob(c, w * 0.5, h * 0.94, w * 0.55, h * 0.06, "rgba(255,180,90,0.25)");
+    c.fillStyle = sky.isDay ? "#64748b" : "#070a14";
+    c.fillRect(-w * 0.1, h * 0.92, w * 1.2, h * 0.18);
+    if (sky.lampGlow) {
+      softBlob(c, w * 0.5, h * 0.94, w * 0.55, h * 0.06, "rgba(255,180,90,0.25)");
+    }
   } else if (bg === "laut") {
-    hillLayer(h * 0.66, h * 0.05, "rgba(10,40,70,0.8)", Math.sin(local * 0.3) * w * 0.01);
+    hillLayer(h * 0.66, h * 0.05,
+      sky.isDay ? "rgba(21,101,52,0.55)" : "rgba(10,40,70,0.8)",
+      Math.sin(local * 0.3) * w * 0.01);
     var sea = c.createLinearGradient(0, h * 0.62, 0, h);
-    sea.addColorStop(0, "#14607f"); sea.addColorStop(1, "#04263a");
+    if (sky.time === "senja" || sky.time === "sore") {
+      sea.addColorStop(0, "#b45309"); sea.addColorStop(1, "#1e3a5f");
+    } else if (sky.isDay) {
+      sea.addColorStop(0, "#22a8c7"); sea.addColorStop(1, "#0e7490");
+    } else {
+      sea.addColorStop(0, "#14607f"); sea.addColorStop(1, "#04263a");
+    }
     c.fillStyle = sea; c.fillRect(-w * 0.1, h * 0.64, w * 1.2, h * 0.46);
     c.strokeStyle = "rgba(190,235,255,0.5)";
     for (i = 0; i < 16; i++) {
@@ -11765,11 +13327,15 @@ function drawStoryBackground(c, w, h, scene, local, idx){
         "rgba(255,240,180,0.8)");
     }
   } else if (bg === "fantasi") {
-    hillLayer(h * 0.78, h * 0.08, "rgba(46,16,101,0.85)", Math.sin(local * 0.3) * w * 0.012);
-    hillLayer(h * 0.9, h * 0.06, "#170f33", -Math.sin(local * 0.3) * w * 0.01);
+    hillLayer(h * 0.78, h * 0.08,
+      sky.isDay ? "rgba(74,222,128,0.55)" : "rgba(46,16,101,0.85)",
+      Math.sin(local * 0.3) * w * 0.012);
+    hillLayer(h * 0.9, h * 0.06,
+      sky.isDay ? "#15803d" : "#170f33",
+      -Math.sin(local * 0.3) * w * 0.01);
     /* Istana siluet */
     var castleX = w * 0.5, castleY = h * 0.82, cs = minSide;
-    c.fillStyle = "#120a2a";
+    c.fillStyle = sky.isDay ? "#7c6aae" : "#120a2a";
     c.fillRect(castleX - cs * 0.16, castleY - cs * 0.22, cs * 0.32, cs * 0.22);
     [[-0.19,0.34],[-0.02,0.44],[0.15,0.34]].forEach(function(tw2){
       var tx = castleX + cs * tw2[0], th = cs * tw2[1];
@@ -11781,17 +13347,20 @@ function drawStoryBackground(c, w, h, scene, local, idx){
       c.closePath(); c.fill();
       c.fillStyle = "rgba(255,215,130,0.95)";
       c.fillRect(tx - cs * 0.012, castleY - th + cs * 0.05, cs * 0.024, cs * 0.04);
-      c.fillStyle = "#120a2a";
+      c.fillStyle = sky.isDay ? "#7c6aae" : "#120a2a";
     });
     for (i = 0; i < 7; i++) {
-      pine(w * (0.06 + i * 0.15), h * 0.94, minSide * (0.14 + (i % 3) * 0.04), "#0d0722");
+      pine(w * (0.06 + i * 0.15), h * 0.94, minSide * (0.14 + (i % 3) * 0.04),
+        sky.isDay ? "#166534" : "#0d0722");
     }
   } else if (bg === "horor") {
-    hillLayer(h * 0.8, h * 0.07, "rgba(17,24,39,0.9)", 0);
-    hillLayer(h * 0.93, h * 0.05, "#050807", 0);
+    hillLayer(h * 0.8, h * 0.07,
+      sky.isDay ? "rgba(100,116,100,0.65)" : "rgba(17,24,39,0.9)", 0);
+    hillLayer(h * 0.93, h * 0.05,
+      sky.isDay ? "#3f6212" : "#050807", 0);
     /* Rumah tua */
     var hx = w * 0.62, hy = h * 0.86, hs = minSide;
-    c.fillStyle = "#0a0f0d";
+    c.fillStyle = sky.isDay ? "#57534e" : "#0a0f0d";
     c.fillRect(hx - hs * 0.17, hy - hs * 0.24, hs * 0.34, hs * 0.24);
     c.beginPath();
     c.moveTo(hx - hs * 0.21, hy - hs * 0.24);
@@ -11824,10 +13393,13 @@ function drawStoryBackground(c, w, h, scene, local, idx){
       }
     });
   } else {
-    var farColor = bg === "alam" || bg === "langit" ? "rgba(21,101,52,0.65)"
-      : bg === "senja" ? "rgba(88,28,60,0.85)" : "rgba(22,35,77,0.9)";
-    var nearColor = bg === "alam" || bg === "langit" ? "#166534"
-      : bg === "senja" ? "#431407" : "#0a142f";
+    var farColor = sky.weather === "salju" ? "rgba(226,232,240,0.9)"
+      : sky.isDay ? "rgba(21,101,52,0.6)"
+      : sky.time === "senja" ? "rgba(88,28,60,0.85)"
+      : "rgba(22,35,77,0.9)";
+    var nearColor = sky.weather === "salju" ? "#e2e8f0"
+      : sky.isDay ? "#166534"
+      : sky.time === "senja" ? "#431407" : "#0a142f";
     hillLayer(h * 0.72, h * 0.11, farColor, Math.sin(local * 0.3) * w * 0.012);
     hillLayer(h * 0.88, h * 0.07, nearColor, -Math.sin(local * 0.3) * w * 0.01);
     for (i = 0; i < 9; i++) {
@@ -11853,11 +13425,51 @@ function drawStoryBackground(c, w, h, scene, local, idx){
   var vg = c.createRadialGradient(w / 2, h / 2, minSide * 0.4, w / 2, h / 2,
     Math.max(w, h) * 0.8);
   vg.addColorStop(0, "rgba(0,0,0,0)");
-  vg.addColorStop(1, "rgba(0,0,0,0.42)");
+  vg.addColorStop(1, "rgba(0,0,0," + sky.vignetteAlpha + ")");
   c.fillStyle = vg; c.fillRect(0, 0, w, h);
 }
 function drawStoryBase(c, w, h, scene, local, idx){
   var fx = parseCommand(scene.effect || "");
+  /* Gerbang konsistensi: efek khusus hanya bila sesuai waktu/cuaca
+     atau diminta eksplisit. Garis sinar cahaya tidak pernah default. */
+  var skyFx = storySkyState(scene);
+  if (!scene.raysExplicit) fx.rays = false;
+  if (skyFx.isDay) {
+    fx.stars = false; fx.meteors = false; fx.aurora = false;
+    fx.fireflies = false;
+    if (fx.grade === "night") fx.grade = "";
+  }
+  if (skyFx.isNight && fx.grade === "sunset") fx.grade = "";
+  if (!scene.fairyExplicit && !skyFx.fairyOk) fx.fairy = false;
+  if (!scene.bokehExplicit) fx.bokeh = false;
+  if (!scene.sparkleExplicit) fx.sparkle = false;
+  if (!scene.confettiExplicit) fx.confetti = false;
+  if (!scene.petalsExplicit) fx.petals = false;
+  if (!scene.vignetteExplicit) fx.vignettePulse = false;
+  if (skyFx.weather !== "berkabut" && !scene.fogExplicit) fx.fog = false;
+  fx.rain = skyFx.rain;
+  fx.snow = skyFx.snow;
+  if (skyFx.fog) fx.fog = true;
+  if (skyFx.weather !== "badai" && !scene.lightningExplicit) {
+    fx.lightning = false;
+  }
+  if (skyFx.overcast || skyFx.weather === "berkabut") {
+    fx.rays = !!scene.raysExplicit && skyFx.weather === "berkabut";
+  }
+  /* Efek dekoratif lain hanya bila tertulis di perintah efek adegan
+     (pilihan manual pengguna), bukan dari kata genre. */
+  var effectLow = String(scene.effect || "").toLowerCase();
+  if (!/partikel|debu melayang/.test(effectLow)) fx.particles = false;
+  if (!/daun|gugur/.test(effectLow)) fx.leaves = false;
+  if (!/asap|uap/.test(effectLow)) fx.smoke = false;
+  if (!/gelembung|bawah laut/.test(effectLow)) fx.bubbles = false;
+  if (!/glitch|neon|cyber/.test(effectLow)) {
+    fx.glitch = false; fx.neon = false;
+  }
+  if (!/kaleidoskop|simetris/.test(effectLow)) fx.kaleidoscope = false;
+  if (!/fokus blur|blur berubah/.test(effectLow)) fx.focusBlur = false;
+  if (!/grain|film lama|retro|vintage/.test(effectLow)) fx.grain = false;
+  if (!/percikan|bara|kembang api|api/.test(effectLow)) fx.sparks = false;
   var img = storyImages[scene.id];
   if (scene.bg === "photo" && ((img && img.naturalWidth) || S.photo)) {
     var savedPhoto = S.photo, savedDuration = S.duration;
@@ -12434,28 +14046,82 @@ function storyStandalonePlayer(){
       var dw = img.naturalWidth * scale, dh = img.naturalHeight * scale;
       ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
     } else {
-      var pal = palettes[sc.bg] || palettes.malam;
+      var timePalettes = {
+        pagi:["#38bdf8", "#bae6fd", "#fde68a"],
+        siang:["#0284c7", "#38bdf8", "#bae6fd"],
+        sore:["#60a5fa", "#fbbf24", "#fde68a"],
+        senja:["#312e81", "#c2410c", "#f59e0b"],
+        malam:["#0b1238", "#26336f", "#0a1024"],
+        "tengah-malam":["#050816", "#141c3f", "#05070f"]
+      };
+      var tod = sc.timeOfDay || (sc.bg === "senja" ? "senja"
+        : sc.bg === "langit" || sc.bg === "alam" ? "siang" : "malam");
+      var night = tod === "malam" || tod === "tengah-malam";
+      var overcast = sc.weather === "mendung" ||
+        sc.weather === "hujan" || sc.weather === "badai";
+      var pal = sc.timeOfDay || sc.weather
+        ? (timePalettes[tod] || timePalettes.siang)
+        : (palettes[sc.bg] || palettes.langit);
+      if (overcast) {
+        pal = night ? ["#0f172a", "#1e293b", "#0b1120"]
+          : ["#475569", "#64748b", "#94a3b8"];
+      }
       var g = ctx.createLinearGradient(0, 0, 0, h);
       g.addColorStop(0, pal[0]); g.addColorStop(0.58, pal[1]); g.addColorStop(1, pal[2]);
       ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = "rgba(238,244,255,0.95)";
-      ctx.beginPath();
-      ctx.arc(w * 0.74, h * 0.18, Math.min(w, h) * 0.08, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "rgba(5,10,24,0.88)";
+      var minSide2 = Math.min(w, h);
+      if ((!night && !overcast) || sc.skyBoth) {
+        var sunY = tod === "senja" ? h * 0.5
+          : tod === "pagi" || tod === "sore" ? h * 0.34 : h * 0.16;
+        ctx.fillStyle = tod === "senja" || tod === "sore"
+          ? "#ffb35c" : "#fde68a";
+        ctx.beginPath();
+        ctx.arc(w * 0.78, sunY, minSide2 * 0.09, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if ((night && !overcast) || sc.skyBoth) {
+        ctx.fillStyle = "rgba(238,244,255,0.95)";
+        ctx.beginPath();
+        ctx.arc(w * (sc.skyBoth ? 0.22 : 0.74), h * 0.18,
+          minSide2 * 0.08, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = overcast ? "rgba(100,116,139,0.95)"
+        : night ? "rgba(148,163,205,0.5)" : "rgba(255,255,255,0.95)";
+      [[0.2, 0.22], [0.62, 0.34], [0.14, 0.52]].forEach(function(spot){
+        ctx.beginPath();
+        ctx.ellipse(w * spot[0], h * spot[1], minSide2 * 0.16,
+          minSide2 * 0.07, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.fillStyle = night ? "rgba(5,10,24,0.88)"
+        : sc.weather === "salju" ? "rgba(226,232,240,0.95)"
+        : "rgba(22,101,52,0.9)";
       ctx.beginPath();
       ctx.moveTo(0, h);
       ctx.quadraticCurveTo(w * 0.3, h * 0.7, w * 0.6, h * 0.82);
       ctx.quadraticCurveTo(w * 0.85, h * 0.9, w, h * 0.84);
       ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
-      for (var i = 0; i < 40; i++) {
-        var fx = ((i * 137.5) % 100) / 100 * w;
-        var fy = ((i * 89.3) % 55) / 100 * h;
-        var tw = 0.35 + 0.65 * Math.abs(Math.sin(info.local * 1.5 + i));
-        ctx.fillStyle = "rgba(255,240,190," + (tw * 0.9).toFixed(3) + ")";
-        ctx.beginPath();
-        ctx.arc(fx, fy + Math.sin(info.local + i) * 4, 2.2, 0, Math.PI * 2);
-        ctx.fill();
+      if (night && !overcast && sc.weather !== "berkabut") {
+        for (var i = 0; i < 40; i++) {
+          var fx = ((i * 137.5) % 100) / 100 * w;
+          var fy = ((i * 89.3) % 55) / 100 * h;
+          var tw = 0.35 + 0.65 * Math.abs(Math.sin(info.local * 1.5 + i));
+          ctx.fillStyle = "rgba(255,240,190," + (tw * 0.9).toFixed(3) + ")";
+          ctx.beginPath();
+          ctx.arc(fx, fy + Math.sin(info.local + i) * 4, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      if (sc.weather === "hujan" || sc.weather === "badai") {
+        ctx.strokeStyle = "rgba(180,215,255,0.55)";
+        ctx.lineWidth = 1.5; ctx.beginPath();
+        for (var ri = 0; ri < 70; ri++) {
+          var rx = ((ri * 61.7) % 100) / 100 * w;
+          var ry = ((ri * 37.3 + info.local * 38) % 100) / 100 * h;
+          ctx.moveTo(rx, ry); ctx.lineTo(rx - 4, ry + 18);
+        }
+        ctx.stroke();
       }
     }
     var shade = ctx.createLinearGradient(0, h * 0.45, 0, h);
@@ -12595,7 +14261,9 @@ function buildStoryHtml(){
       return {
         id: sc.id, text: sc.text, keyword: sc.keyword || "",
         duration: clamp(Number(sc.duration) || 5, 1, 30),
-        bg: sc.bg || "malam", effect: sc.effect || "",
+        bg: sc.bg || "langit", effect: sc.effect || "",
+        timeOfDay: sc.timeOfDay || "", weather: sc.weather || "",
+        skyBoth: !!sc.skyBoth,
         visual: sc.visual || null,
         photo: sc.bg === "photo" ? (sc.photoDataUrl || "") : ""
       };
@@ -13047,6 +14715,23 @@ safe("story motion", function(){
       found.scene.keyword = el.value.toUpperCase();
     } else {
       found.scene[field] = el.value;
+      if (field === "effect") {
+        var fxScan = storyScanTimeWeather(el.value);
+        found.scene.raysExplicit = fxScan.rays;
+        found.scene.fairyExplicit = fxScan.fairy;
+        found.scene.fogExplicit = fxScan.fogExplicit;
+        found.scene.bokehExplicit = fxScan.bokehExplicit;
+        found.scene.sparkleExplicit = fxScan.sparkleExplicit;
+        found.scene.confettiExplicit = fxScan.confettiExplicit;
+        found.scene.petalsExplicit = fxScan.petalsExplicit;
+        found.scene.vignetteExplicit = fxScan.vignetteExplicit;
+      }
+      if (field === "text") {
+        var ownTw = storyScanTimeWeather(el.value);
+        if (ownTw.explicitTime) found.scene.timeOfDay = ownTw.time;
+        if (ownTw.explicitWeather) found.scene.weather = ownTw.weather;
+        storySanitizeSceneSky(found.scene, ownTw);
+      }
     }
     storyChanged(false);
   });
@@ -13057,6 +14742,21 @@ safe("story motion", function(){
       var found = findStoryScene(el.getAttribute("data-scene-id"));
       if (found) {
         found.scene.effect = el.value;
+        var presetScan = storyScanTimeWeather(el.value);
+        found.scene.raysExplicit = presetScan.rays;
+        found.scene.fairyExplicit = presetScan.fairy;
+        found.scene.fogExplicit = presetScan.fogExplicit;
+        found.scene.bokehExplicit = presetScan.bokehExplicit;
+        found.scene.sparkleExplicit = presetScan.sparkleExplicit;
+        found.scene.confettiExplicit = presetScan.confettiExplicit;
+        found.scene.petalsExplicit = presetScan.petalsExplicit;
+        found.scene.vignetteExplicit = presetScan.vignetteExplicit;
+        if (/hujan/i.test(el.value)) found.scene.weather = "hujan";
+        if (/malam|bintang|bulan/i.test(el.value)) {
+          found.scene.timeOfDay = "malam";
+        }
+        if (/senja/i.test(el.value)) found.scene.timeOfDay = "senja";
+        storySanitizeSceneSky(found.scene, presetScan);
         storyChanged(true);
       }
       return;
@@ -13067,6 +14767,15 @@ safe("story motion", function(){
       if (!found2) return;
       if (field === "bg") {
         found2.scene.bg = el.value;
+        if (el.value === "langit" || el.value === "alam") {
+          found2.scene.timeOfDay = "siang";
+        } else if (el.value === "malam" || el.value === "horor" ||
+                   el.value === "fantasi") {
+          found2.scene.timeOfDay = "malam";
+        } else if (el.value === "senja") {
+          found2.scene.timeOfDay = "senja";
+        }
+        storySanitizeSceneSky(found2.scene, {});
         if (el.value === "photo" && !found2.scene.photoDataUrl && !S.photo) {
           setStoryStatus("Adegan " + (found2.index + 1) +
             " memakai latar foto, tetapi fotonya belum dipilih. Ketuk Foto Adegan pada adegan itu; sementara pratinjau memakai latar malam.", "err");
@@ -14088,6 +15797,8 @@ safe("skill pintar", function(){
         sc.effect = fixDefaults.effect;
       }
     });
+    storyAssignTimeWeather(scenes, S.story.script || "",
+      { preserve:true, generated:S.story.inputKind === "prompt" });
     S.story.transition = "fade";
     S.story.subtitles = true;
     S.story.keywords = true;
@@ -14928,7 +16639,10 @@ function collectProject(){
         return {
           id: sc.id, text: sc.text, keyword: sc.keyword || "",
           duration: clamp(Number(sc.duration) || 5, 1, 30),
-          bg: sc.bg || "malam", effect: sc.effect || "",
+          bg: sc.bg || "langit", effect: sc.effect || "",
+          timeOfDay: sc.timeOfDay || "", weather: sc.weather || "",
+          skyBoth: !!sc.skyBoth, raysExplicit: !!sc.raysExplicit,
+          fairyExplicit: !!sc.fairyExplicit,
           visual: sc.visual || null,
           photoDataUrl: sc.photoDataUrl || "",
           photoName: sc.photoName || ""
@@ -15051,7 +16765,10 @@ function applyProjectInner(data){
             id: sc.id || storyId(), text: String(sc.text),
             keyword: String(sc.keyword || ""),
             duration: clamp(Number(sc.duration) || 5, 1, 30),
-            bg: sc.bg || "malam", effect: String(sc.effect || ""),
+            bg: sc.bg || "langit", effect: String(sc.effect || ""),
+            timeOfDay: sc.timeOfDay || "", weather: sc.weather || "",
+            skyBoth: !!sc.skyBoth, raysExplicit: !!sc.raysExplicit,
+            fairyExplicit: !!sc.fairyExplicit,
             visual: storySanitizeVisual(sc.visual, String(sc.text),
               (data.story && data.story.detectedStyle) || "sinematik", sceneIdx),
             photoDataUrl: sc.photoDataUrl || "",
@@ -15103,6 +16820,8 @@ function applyProjectInner(data){
       promptSummary: data.story.promptSummary || "",
       variant: Number(data.story.variant) || 0
     };
+    storyAssignTimeWeather(S.story.scenes, restoredScript,
+      { preserve:true, generated:S.story.inputKind === "prompt" });
     storyGenScriptDirty = false;
     releaseStoryImages();
     storyCaptionEdited = false;
