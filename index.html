@@ -383,6 +383,22 @@
     font-size:.88rem;color:var(--text)}
   footer{margin-top:1.1rem;color:var(--muted);font-size:.8rem;line-height:1.55;text-align:center}
 
+  /* Skill pintar per tool: saran kecil yang bisa diterapkan sekali ketuk */
+  .skill-box{margin-top:.65rem;border:1px solid rgba(52,211,153,.4);
+    background:rgba(52,211,153,.06);border-radius:12px;padding:.65rem .75rem}
+  .skill-title{font-size:.88rem;font-weight:800;margin:0;color:var(--ok)}
+  .skill-note{color:var(--muted);font-size:.84rem;line-height:1.55;margin:.3rem 0 0;overflow-wrap:anywhere}
+  .skill-note b{color:var(--text)}
+  .skill-note .warn{color:#fbbf24;font-weight:700}
+  .skill-row{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.55rem}
+  .skill-btn{min-height:42px;padding:.4rem .8rem;border-radius:999px;
+    border:1px solid rgba(52,211,153,.55);background:var(--panel2);
+    font-weight:800;font-size:.86rem;color:var(--text);touch-action:manipulation}
+  .skill-btn:hover{border-color:var(--ok)}
+  .skill-btn.active{border-color:var(--ok);color:#06281c;background:var(--ok)}
+  .skill-btn:disabled{opacity:.45;cursor:not-allowed}
+  .skill-list{margin:.35rem 0 0 1.05rem;padding:0;line-height:1.55}
+
   /* Dialog instal PWA */
   .dialog-backdrop{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;
     justify-content:center;background:rgba(3,6,12,.72);padding:1rem;
@@ -523,6 +539,15 @@
         <button class="btn" id="btnStoryAdd" type="button">+ Tambah Adegan</button>
         <button class="btn" id="btnStoryPlay" type="button">Putar Cerita</button>
       </div>
+      <div class="skill-box" id="storySkill">
+        <p class="skill-title">Skill Story Motion</p>
+        <p class="skill-note" id="storySkillNote" aria-live="polite"></p>
+        <div class="skill-row">
+          <button class="skill-btn" id="btnSkillStoryFix" type="button">Rapikan struktur &amp; durasi</button>
+          <button class="skill-btn" id="btnSkillStorySkeleton" type="button">Kerangka hook–twist</button>
+          <button class="skill-btn" id="btnSkillStoryCaption" type="button">Caption pintar</button>
+        </div>
+      </div>
       <p class="story-summary" id="storySummary" aria-live="polite"></p>
       <div class="scene-list" id="storyScenes" aria-label="Daftar adegan cerita"></div>
       <input id="storyPhotoInput" type="file" accept="image/*" hidden>
@@ -635,6 +660,15 @@
           </div>
         </details>
       </div>
+      <div class="skill-box" id="photoSkill" hidden>
+        <p class="skill-title">Skill Foto Motion</p>
+        <p class="skill-note" id="photoSkillNote" aria-live="polite"></p>
+        <div class="skill-row">
+          <button class="skill-btn" id="btnSkillPhotoApply" type="button">Terapkan saran terbaik</button>
+          <button class="skill-btn" id="btnSkillPhotoVariant" type="button">Variasi gaya lain</button>
+          <button class="skill-btn" id="btnSkillPhotoMusic" type="button">Musik yang cocok</button>
+        </div>
+      </div>
       <p id="effectStatus" aria-live="polite"></p>
       <p class="honest-note">Efeknya motion graphics 2D dari foto: gerakan kamera, cahaya, partikel, dan warna. Tokoh atau objek di dalam foto tidak bergerak seperti video AI, jadi perintah bebas diterjemahkan ke efek 2D yang tersedia.</p>
     </div>
@@ -672,6 +706,13 @@
           <button class="btn small" id="btnMusicUpload" type="button">Unggah Musik</button>
         </div>
         <p class="status" id="musicStatus" aria-live="polite">Tanpa musik. Musik bawaan dibuat langsung di perangkat dan bebas dipakai untuk videomu.</p>
+        <div class="skill-box" id="musicSkill">
+          <p class="skill-title">Skill Musik</p>
+          <p class="skill-note" id="musicSkillNote" aria-live="polite">Pilih foto atau mode cerita, lalu ketuk tombol ini untuk musik yang sesuai suasana.</p>
+          <div class="skill-row">
+            <button class="skill-btn" id="btnSkillMusic" type="button">Musik sesuai suasana</button>
+          </div>
+        </div>
       </div>
     </details>
 
@@ -740,6 +781,14 @@
           </div>
         </div>
         <p class="status" id="overlayStatus" aria-live="polite">Teks dan logo bersifat opsional dan ikut terekspor.</p>
+        <div class="skill-box" id="overlaySkill">
+          <p class="skill-title">Skill Teks &amp; Logo</p>
+          <p class="skill-note" id="overlaySkillNote" aria-live="polite">Skill membaca area terang/gelap foto agar teks dan logo tidak menutupi subjek dan tetap terbaca.</p>
+          <div class="skill-row">
+            <button class="skill-btn" id="btnSkillOverlayPos" type="button">Posisi aman otomatis</button>
+            <button class="skill-btn" id="btnSkillOverlayContrast" type="button">Kontras teks otomatis</button>
+          </div>
+        </div>
       </div>
     </details>
 
@@ -796,6 +845,17 @@
       </div>
     </div>
 
+    <div class="skill-box" id="exportSkill">
+      <p class="skill-title">Skill Ekspor — pilih tujuan, pengaturan diatur otomatis</p>
+      <p class="skill-note" id="exportSkillNote" aria-live="polite"></p>
+      <div class="skill-row" role="group" aria-label="Tujuan ekspor">
+        <button class="skill-btn" type="button" data-export-goal="shorts">TikTok / Reels / Shorts</button>
+        <button class="skill-btn" type="button" data-export-goal="youtube">YouTube</button>
+        <button class="skill-btn" type="button" data-export-goal="microstock">Microstock</button>
+        <button class="skill-btn" type="button" data-export-goal="hemat">Hemat untuk HP</button>
+      </div>
+    </div>
+
     <div class="actions">
       <button class="btn" id="btnPlay" type="button">Jeda</button>
       <button class="btn primary" id="btnExport" type="button">Buat &amp; Unduh Video</button>
@@ -823,6 +883,15 @@
       <p class="html-gen-label">Generator Kode HTML
         <span>Foto aslimu tertanam langsung di dalam kode beserta efek aktif saat ini — tanpa perlu Gemini/Claude. Kode selalu dibuat dari prompt, skala, format, FPS, durasi, musik bawaan, teks/logo, dan posisi foto terbaru saat tombol diketuk, dan bisa ditempel kembali ke Fitur Lanjutan → Paste Kode HTML.</span>
       </p>
+      <div class="skill-box" id="htmlSkill">
+        <p class="skill-title">Skill Generator Kode HTML</p>
+        <p class="skill-note" id="htmlSkillNote" aria-live="polite">Mode Lengkap berisi panduan komentar untuk diedit. Mode Ringkas membuang komentar dan mengecilkan foto tertanam agar file lebih ringan.</p>
+        <div class="skill-row" role="group" aria-label="Mode kode HTML">
+          <button class="skill-btn" type="button" data-html-mode="compact" aria-pressed="false">Ringkas</button>
+          <button class="skill-btn active" type="button" data-html-mode="full" aria-pressed="true">Lengkap</button>
+          <button class="skill-btn" id="btnSkillHtmlCheck" type="button">Periksa ukuran &amp; optimasi</button>
+        </div>
+      </div>
       <div class="html-actions">
         <button class="btn" id="btnCopyHtml" type="button">Salin Kode HTML</button>
         <button class="btn" id="btnDownloadHtml" type="button">Unduh File HTML</button>
@@ -849,6 +918,17 @@
       </button>
       <div class="acc-body" id="accTemplate" hidden>
         <p class="hint">Ketuk template untuk memakainya di pratinjau. Foto dari langkah 1 tampil sebagai layer gambar/logo. Teks yang sudah kamu edit tidak tertimpa saat ganti template.</p>
+        <div class="skill-box" id="templateSkill">
+          <p class="skill-title">Skill Template — pilih tujuanmu</p>
+          <p class="skill-note" id="templateSkillNote" aria-live="polite">Satu ketuk mengatur template, warna, font, animasi, rasio, dan durasi. Teks contoh hanya dipakai bila teksmu masih bawaan.</p>
+          <div class="skill-row" role="group" aria-label="Tujuan template">
+            <button class="skill-btn" type="button" data-template-goal="promo">Promo produk</button>
+            <button class="skill-btn" type="button" data-template-goal="logo">Logo / brand</button>
+            <button class="skill-btn" type="button" data-template-goal="quote">Quote</button>
+            <button class="skill-btn" type="button" data-template-goal="countdown">Countdown</button>
+            <button class="skill-btn" type="button" data-template-goal="lower">Lower third</button>
+          </div>
+        </div>
         <div class="grid2" id="templateGrid">
           <button class="pick" type="button" data-template="promo">Promosi Produk<small>Badge, judul besar, tombol CTA</small></button>
           <button class="pick" type="button" data-template="logo">Logo Reveal<small>Cincin berputar, logo &amp; nama brand</small></button>
@@ -911,6 +991,15 @@
           <button class="btn small primary" id="btnPastePreview" type="button">Terapkan / Preview</button>
         </div>
         <p class="status" id="pasteStatus" aria-live="polite"></p>
+        <div class="skill-box" id="pasteSkill">
+          <p class="skill-title">Skill Pemeriksa Kode</p>
+          <p class="skill-note" id="pasteSkillNote" aria-live="polite">Memeriksa renderAtTime, canvas, referensi eksternal, keamanan, dan penyebab umum gagal render — langsung di perangkat.</p>
+          <div class="skill-row">
+            <button class="skill-btn" id="btnSkillPasteCheck" type="button">Periksa kode</button>
+            <button class="skill-btn" id="btnSkillPasteFix" type="button">Perbaiki otomatis</button>
+            <button class="skill-btn" id="btnSkillPromptDetail" type="button" aria-pressed="false">Prompt lebih detail</button>
+          </div>
+        </div>
         <div class="scrub">
           <button class="btn small" id="btnPasteRestart" type="button">Ulang</button>
           <input id="pasteScrubber" type="range" min="0" max="800" value="0" aria-label="Posisi waktu preview kode">
@@ -988,6 +1077,15 @@
           <button class="btn small" id="btnMicroPresetTall" type="button">Preset 9:16 • 1080×1920 • 30fps</button>
         </div>
         <p class="status" id="microStatus" aria-live="polite"></p>
+        <div class="skill-box" id="microSkill">
+          <p class="skill-title">Skill Microstock</p>
+          <p class="skill-note" id="microSkillNote" aria-live="polite"></p>
+          <div class="skill-row">
+            <button class="skill-btn" id="btnSkillMicroTheme" type="button">Tema aman berikutnya</button>
+            <button class="skill-btn" id="btnSkillMicroVariant" type="button">Variasi warna &amp; kecepatan</button>
+            <button class="skill-btn" id="btnSkillMicroMeta" type="button">Metadata lebih relevan</button>
+          </div>
+        </div>
 
         <div class="field">
           <label for="metaTitle">Judul (Inggris)</label>
@@ -1180,6 +1278,14 @@
           <button class="btn primary" id="btnDesignDownload" type="button" disabled>4 · Unduh EPS</button>
         </div>
         <p class="status" id="designStatus" aria-live="polite"></p>
+        <div class="skill-box" id="designSkill">
+          <p class="skill-title">Skill Konverter</p>
+          <p class="skill-note" id="designSkillNote" aria-live="polite">Pilih file dulu. Skill akan mendeteksi vektor/raster, teks belum outline, filter/mask, lalu menyarankan format, ukuran, dan latar terbaik.</p>
+          <div class="skill-row">
+            <button class="skill-btn" id="btnSkillDesignApply" type="button">Terapkan saran terbaik</button>
+            <button class="skill-btn" id="btnSkillDesignCheck" type="button">Periksa file</button>
+          </div>
+        </div>
         <div id="designWarnings" hidden>
           <strong>Peringatan konversi</strong>
           <ul id="designWarnList"></ul>
@@ -1196,7 +1302,7 @@
       </button>
       <div class="acc-body help-copy" id="accHelp" hidden>
         <h3>Tentang aplikasi</h3>
-        <p>Editor Motion Graphics membantu membuat video animasi dari foto, video cerita Story Motion, template, kode HTML, dan aset microstock langsung dari browser. Versi aplikasi: 1.2.0.</p>
+        <p>Editor Motion Graphics membantu membuat video animasi dari foto, video cerita Story Motion, template, kode HTML, dan aset microstock langsung dari browser. Versi aplikasi: 1.3.0.</p>
         <h3>Privasi</h3>
         <p>Foto, logo, musik, naskah cerita, audio narasi, kode, dan file desain diproses lokal di perangkat ini. Aplikasi tidak mengunggah file tersebut ke server. Riwayat proyek disimpan di penyimpanan browser perangkat ini dan dapat dihapus dari menu Proyek.</p>
         <h3>Batas kemampuan</h3>
@@ -1211,6 +1317,8 @@
           <li>Tambahkan musik, teks, atau logo bila perlu.</li>
           <li>Periksa pratinjau, lalu buat dan unduh video.</li>
         </ol>
+        <h3>Skill pintar tiap tool</h3>
+        <p>Setiap tool punya skill lokal yang bisa diterapkan sekali ketuk: Foto Motion menganalisis suasana, warna, area terang/gelap, dan kualitas foto lalu menyarankan format/skala/durasi; Story Motion memeriksa struktur hook–konflik–twist–penutup, durasi narasi, latar/efek, dan caption; Template Editor mengatur gaya dari tujuanmu; Paste Kode HTML memeriksa renderAtTime, referensi eksternal, dan keamanan kode; Microstock menyarankan tema aman dan metadata relevan; Konverter mendeteksi vektor/raster, teks belum outline, dan filter/mask; Generator Kode HTML punya mode Ringkas/Lengkap; Musik/Teks/Logo menyesuaikan suasana dan kontras; Ekspor punya preset TikTok/Reels/Shorts, YouTube, microstock, dan hemat HP. Semua berjalan di perangkat tanpa API berbayar, dan saran selalu bisa kamu ubah lagi.</p>
         <h3>Pertanyaan umum</h3>
         <details><summary>Bagaimana cara membuat video cerita Story Motion?</summary><p>Ketuk mode Story Motion di layar utama, tulis judul dan naskah, ketuk Bagi Jadi Adegan, lalu edit teks, kata kunci, durasi, latar/foto, dan efek tiap adegan. Subtitle dibuat otomatis dari narasi. Pratinjau memakai tombol Putar Cerita; ekspor memakai tombol Buat &amp; Unduh Video di bawah pratinjau.</p></details>
         <details><summary>Apakah suara narasi ikut terekspor?</summary><p>Suara perangkat (text-to-speech) hanya untuk pratinjau dan di kebanyakan browser tidak bisa direkam ke file video. Unggah audio narasi rekamanmu agar ikut terekspor bersama musik latar, atau timpa audio narasi ke hasil ekspor di editor video lain. Subtitle .srt juga bisa diunduh terpisah.</p></details>
@@ -1301,6 +1409,7 @@ var S = {
   pasteHasRender: false,
   metaVariant: 0,
   quality: "balanced",
+  htmlMode: "full",       /* full | compact (Generator Kode HTML) */
   music: "none",
   musicName: "",
   musicBuffer: null,
@@ -1787,6 +1896,12 @@ function analyzeDrawable(source, sourceWidth, sourceHeight){
   var lumSum = 0, lumSq = 0, satSum = 0;
   var blue = 0, green = 0, warm = 0, vividWarm = 0, white = 0, dark = 0;
   var topBlue = 0, topN = 0, bottomBlue = 0, bottomN = 0, edges = 0, edgeN = 0;
+  /* Skill: zona terang/gelap + warna rata-rata untuk saran posisi teks,
+     kontras, musik, dan peringatan kualitas foto. */
+  var rSum = 0, gSum = 0, bSum = 0;
+  var zoneLum = [0,0,0,0], zoneN = [0,0,0,0]; /* atas, bawah, kiri, kanan */
+  var cornerLum = [0,0,0,0], cornerN = [0,0,0,0]; /* ka-atas, ki-atas, ka-bawah, ki-bawah */
+  var brightX = 0, brightY = 0, brightW = 0, lapSum = 0, lapN = 0;
   var lums = new Float32Array(n);
   for (var i = 0; i < n; i++) {
     var r = data[i * 4], g = data[i * 4 + 1], b = data[i * 4 + 2];
@@ -1804,12 +1919,31 @@ function analyzeDrawable(source, sourceWidth, sourceHeight){
     if (lum > 0.82 && sat < 0.28) white++;
     if (lum < 0.22) dark++;
     var y = Math.floor(i / w);
-    if (y < h / 3) { topN++; if (isBlue) topBlue++; }
-    if (y >= h * 2 / 3) { bottomN++; if (isBlue) bottomBlue++; }
+    var x = i % w;
+    rSum += r; gSum += g; bSum += b;
+    if (y < h / 3) { topN++; if (isBlue) topBlue++; zoneLum[0] += lum; zoneN[0]++; }
+    if (y >= h * 2 / 3) { bottomN++; if (isBlue) bottomBlue++; zoneLum[1] += lum; zoneN[1]++; }
+    if (x < w / 3) { zoneLum[2] += lum; zoneN[2]++; }
+    if (x >= w * 2 / 3) { zoneLum[3] += lum; zoneN[3]++; }
+    var corner = (y < h / 3 ? 0 : 2) + (x >= w * 2 / 3 ? 0 : 1);
+    if ((y < h / 3 || y >= h * 2 / 3) && (x < w / 3 || x >= w * 2 / 3)) {
+      cornerLum[corner] += lum; cornerN[corner]++;
+    }
+    if (lum > 0.72) {
+      var bw = lum - 0.72;
+      brightX += (x / Math.max(1, w - 1)) * bw;
+      brightY += (y / Math.max(1, h - 1)) * bw;
+      brightW += bw;
+    }
     if (i % w < w - 1) edgeN++;
   }
   for (var j = 0; j < n; j++) {
     if (j % w < w - 1 && Math.abs(lums[j] - lums[j + 1]) > 0.11) edges++;
+    /* Ketajaman kasar: beda luminance dengan tetangga kanan+bawah. */
+    if (j % w < w - 1 && j + w < n) {
+      lapSum += Math.abs(lums[j] - lums[j + 1]) + Math.abs(lums[j] - lums[j + w]);
+      lapN++;
+    }
   }
   var mean = lumSum / n;
   return {
@@ -1821,6 +1955,20 @@ function analyzeDrawable(source, sourceWidth, sourceHeight){
     topBlue: topN ? topBlue / topN : 0,
     bottomBlue: bottomN ? bottomBlue / bottomN : 0,
     edge: edgeN ? edges / edgeN : 0,
+    sharp: lapN ? lapSum / lapN : 0,
+    avgR: Math.round(rSum / n), avgG: Math.round(gSum / n),
+    avgB: Math.round(bSum / n),
+    topLum: zoneN[0] ? zoneLum[0] / zoneN[0] : mean,
+    bottomLum: zoneN[1] ? zoneLum[1] / zoneN[1] : mean,
+    leftLum: zoneN[2] ? zoneLum[2] / zoneN[2] : mean,
+    rightLum: zoneN[3] ? zoneLum[3] / zoneN[3] : mean,
+    corners: cornerLum.map(function(v, ci){
+      return cornerN[ci] ? v / cornerN[ci] : mean;
+    }),
+    brightX: brightW ? brightX / brightW : 0.5,
+    brightY: brightW ? brightY / brightW : 0.5,
+    hasBright: brightW > n * 0.002,
+    width: sw, height: sh,
     portrait: sh > sw * 1.15,
     landscape: sw > sh * 1.15
   };
@@ -4087,6 +4235,7 @@ window.addEventListener("message", function(event){
     waiter(data);
   }
 });
+var promptDetailed = false;
 function refreshPrompt(){
   var out = $("promptOut");
   if (!out) return;
@@ -4108,6 +4257,30 @@ function refreshPrompt(){
     " (" + s.w + "x" + s.h + "), " + $("selFps").value + " fps. " +
     (loop ? "Animasi harus loop mulus: frame akhir menyambung ke frame awal. " : "") +
     "Gerakan halus dan orisinal, jangan meniru karya yang sudah ada. " +
+    (promptDetailed
+      ? "DETAIL WAJIB: (1) Komposisi berlapis: latar gradasi, lapisan tengah, " +
+        "partikel depan, dan vignette; subjek utama jangan tertutup teks. " +
+        "(2) Timing: detik 0–1 elemen masuk dengan easing ease-out, tengah " +
+        "animasi bergerak stabil, 1 detik terakhir kembali ke posisi awal " +
+        "agar loop mulus. (3) Semua posisi dihitung dari canvas.width dan " +
+        "canvas.height (bukan piksel tetap), ukuran partikel relatif terhadap " +
+        "sisi terpendek canvas. (4) Deterministik: dilarang Math.random(), " +
+        "Date.now(), dan performance.now() di dalam renderAtTime; pakai " +
+        "pola pseudo-random dari indeks (mis. (i*137)%100) atau seed tetap, " +
+        "sehingga frame yang sama selalu menghasilkan gambar yang sama. " +
+        "(5) renderAtTime(seconds, info) harus menggambar ulang seluruh " +
+        "frame dari nol setiap dipanggil, menghormati info.width, " +
+        "info.height, info.duration, info.fps, dan info.transparent " +
+        "(bila transparent true, jangan isi latar buram). " +
+        "(6) Tanpa aset eksternal, tanpa library, tanpa fetch, tanpa font " +
+        "dari internet; satu file HTML saja. (7) Area aman: jaga elemen " +
+        "penting di dalam 6% dari tepi canvas. (8) Sertakan juga pemutar " +
+        "pratinjau sederhana dengan requestAnimationFrame yang memanggil " +
+        "renderAtTime, tetapi renderAtTime tidak boleh bergantung padanya. " +
+        "(9) Sebelum menjawab, periksa sendiri: renderAtTime terdaftar " +
+        "sebagai window.renderAtTime, tidak ada error sintaks, dan frame " +
+        "pada t=0 sama dengan frame pada t=duration. "
+      : "") +
     "Balas hanya dengan kode HTML lengkapnya.";
 }
 safe("paste kode", function(){
@@ -4746,7 +4919,9 @@ function buildGeneratedHtml(){
   var prompt = $("command").value.trim() ||
     "zoom pelan, cahaya lembut, loop mulus";
   var fx = parseCommand(prompt);
-  var photo = embeddedPhoto(size);
+  var compactHtml = S.htmlMode === "compact";
+  var photo = embeddedPhoto(compactHtml
+    ? { w: Math.min(size.w, 720), h: Math.min(size.h, 1280) } : size);
   var scaleValue = parseInt($("selScale").value, 10) || 1080;
   var musicCfg = musicSettings();
   var config = {
@@ -4780,7 +4955,7 @@ function buildGeneratedHtml(){
   var canvasMaxW = size.w >= size.h ? 880 : 520;
   var lines = [
     "<!doctype html>",
-    "<!--",
+    compactHtml ? "<!-- GerakFoto: foto tertanam di IMAGE_SRC; ubah skala lewat tombol di bawah pratinjau. -->" : "<!--",
     "  Animasi motion graphics dibuat dengan Editor Motion Graphics.",
     "  Foto aslimu tertanam di IMAGE_SRC dan dipakai sebagai latar —",
     "  adegannya tidak digambar ulang. Efeknya motion graphics 2D:",
@@ -5111,8 +5286,21 @@ function buildGeneratedHtml(){
     "</body>",
     "</html>"
   ];
+  var codeOut = lines.join("\n");
+  if (compactHtml) {
+    /* Ringkas: buang komentar panduan panjang, baris kosong, dan indentasi.
+       IMAGE_SRC (data URL satu baris) tidak disentuh selain trim tepi. */
+    codeOut = codeOut
+      .replace(/<!--[\s\S]*?-->(?:\n[\s\S]*?-->)?/, "<!-- GerakFoto ringkas -->")
+      .replace(/\/\* ===== Pengaturan:[\s\S]*?\*\//,
+        "/* Pengaturan: ubah CONFIG (prompt, duration, fps, overlay, music). */")
+      .split("\n")
+      .map(function(line){ return line.replace(/^\s+/, ""); })
+      .filter(function(line){ return line.trim() !== ""; })
+      .join("\n");
+  }
   return {
-    code: lines.join("\n"),
+    code: codeOut,
     size: size, fps: fps, format: format, prompt: prompt,
     labels: fx.labels, photoW: photo.w, photoH: photo.h,
     musicNote: S.music === "upload"
@@ -7000,6 +7188,1070 @@ safe("story motion", function(){
     reader.readAsDataURL(file);
   });
   syncStoryUI(true);
+});
+
+/* ================= Skill pintar per tool =================
+   Kemampuan lokal tanpa API berbayar: analisis foto (suasana, warna,
+   zona terang/gelap, ketajaman), struktur cerita, rekomendasi template,
+   pemeriksa kode HTML, metadata microstock, saran musik/teks/logo,
+   preset ekspor per tujuan, dan mode Ringkas/Lengkap generator HTML.
+   Semua ditampilkan sebagai tombol kecil yang diterapkan sekali ketuk. */
+var skillPhotoCache = { ref:null, stats:null };
+var skillSig = {};
+function skillNote(id, html){
+  var el = $(id);
+  if (el) el.innerHTML = html;
+}
+function skillPhotoStats(){
+  if (!S.photo) return null;
+  if (skillPhotoCache.ref === S.photo && skillPhotoCache.stats) {
+    return skillPhotoCache.stats;
+  }
+  var stats = null;
+  try { stats = analyzePhoto(S.photo); }
+  catch (err) { stats = analyzePhotoWithFallbacks(); }
+  skillPhotoCache = { ref:S.photo, stats:stats };
+  return stats;
+}
+function skillColorNameId(r, g, b){
+  var mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+  if (mx < 45) return "hitam pekat";
+  if (mx > 215 && mx - mn < 28) return "putih terang";
+  if (mx - mn < 24) return "abu-abu netral";
+  if (r >= g && g >= b) return r - b > 90 ? "oranye keemasan" : "cokelat hangat";
+  if (r >= b && b >= g) return "merah muda / magenta";
+  if (g >= r && r >= b) return "hijau kekuningan";
+  if (g >= b && b >= r) return "hijau kebiruan";
+  if (b >= g && g >= r) return "biru sejuk";
+  return "ungu kebiruan";
+}
+var SKILL_CATEGORY_LABEL = {
+  night:"malam berbintang", darkWarm:"gelap hangat (lampu/api)",
+  dark:"gelap misterius", fire:"api membara", white:"terang / salju",
+  forest:"alam hijau", water:"air / laut", sky:"langit terbuka",
+  neonCity:"kota neon", rainGray:"mendung kelabu",
+  sunsetWarm:"senja hangat", generic:"seimbang"
+};
+function skillPhotoRecommendation(stats){
+  var w = S.photo.naturalWidth, h = S.photo.naturalHeight;
+  var ratio = w / Math.max(1, h);
+  var format = ratio < 0.72 ? "9:16" : ratio < 0.92 ? "4:5"
+    : ratio <= 1.12 ? "1:1" : "16:9";
+  var minSide = Math.min(w, h);
+  var scale = minSide >= 1900 && stats.sharp > 0.018 ? 1440
+    : minSide >= 760 ? 1080 : 720;
+  var duration = (stats.edge > 0.3 || stats.lum < 0.3) ? 10
+    : (stats.sat > 0.42 && stats.lum > 0.5) ? 6 : 8;
+  var formatRatio = format === "9:16" ? 9/16 : format === "4:5" ? 4/5
+    : format === "1:1" ? 1 : 16/9;
+  var fit = Math.abs(ratio - formatRatio) / formatRatio > 0.38
+    ? "contain" : "cover";
+  return {
+    format:format, scale:scale, duration:duration, fps:30, fit:fit,
+    focusX: stats.hasBright ? Math.round(clamp(stats.brightX * 100, 22, 78)) : 50,
+    focusY: stats.hasBright ? Math.round(clamp(stats.brightY * 100, 22, 78)) : 50
+  };
+}
+function skillPhotoWarnings(stats){
+  var w = S.photo.naturalWidth, h = S.photo.naturalHeight;
+  var out = [];
+  if (Math.min(w, h) < 720) out.push("resolusi rendah (" + w + "×" + h +
+    ") — hasil 1080p/4K akan tampak lunak, skala 720p lebih jujur");
+  if (stats.sharp < 0.014 && stats.contrast < 0.2) out.push(
+    "foto terdeteksi agak buram/lembut — efek cahaya dan bokeh lebih cocok daripada zoom besar");
+  if (stats.lum < 0.22) out.push(
+    "foto sangat gelap — cahaya berdenyut dan partikel terang akan membantu");
+  if (stats.white > 0.55) out.push(
+    "banyak area putih terang — teks putih akan sulit terbaca, pakai teks gelap/kotak");
+  if (stats.contrast < 0.1) out.push(
+    "kontras rendah — grade warna dan vignette akan memberi kedalaman");
+  return out;
+}
+function refreshPhotoSkill(){
+  var box = $("photoSkill");
+  if (!box) return;
+  if (!S.photo) { box.hidden = true; skillSig.photo = ""; return; }
+  box.hidden = false;
+  var sig = S.photoName + "|" + S.photo.naturalWidth + "x" +
+    S.photo.naturalHeight;
+  if (skillSig.photo === sig) return;
+  skillSig.photo = sig;
+  var stats = skillPhotoStats();
+  if (!stats) {
+    skillNote("photoSkillNote",
+      "Foto terpilih, tetapi analisis warna gagal di browser ini. " +
+      "Prompt bawaan tetap bisa dipakai dan diedit.");
+    return;
+  }
+  var cat = promptCategory(stats);
+  var rec = skillPhotoRecommendation(stats);
+  var brightWhere = !stats.hasBright ? "cahaya merata"
+    : "area terang di " + (stats.brightY < 0.38 ? "atas"
+        : stats.brightY > 0.62 ? "bawah" : "tengah") + " " +
+      (stats.brightX < 0.38 ? "kiri" : stats.brightX > 0.62 ? "kanan" : "tengah");
+  var orient = stats.portrait ? "tegak" : stats.landscape ? "mendatar" : "hampir persegi";
+  var warns = skillPhotoWarnings(stats);
+  skillNote("photoSkillNote",
+    "<b>Suasana:</b> " + SKILL_CATEGORY_LABEL[cat] +
+    " • warna dominan " + skillColorNameId(stats.avgR, stats.avgG, stats.avgB) +
+    " • foto " + orient + " " + S.photo.naturalWidth + "×" +
+    S.photo.naturalHeight + " • " + brightWhere + "." +
+    "<br><b>Saran:</b> format " + rec.format + ", skala " +
+    (rec.scale === 2160 ? "4K" : rec.scale + "p") + ", " + rec.duration +
+    " detik, 30 fps, foto " + (rec.fit === "contain" ? "tampil utuh" : "isi layar") + "." +
+    (warns.length ? "<br><span class=\"warn\">Perhatian:</span> " +
+      warns.join("; ") + "." : ""));
+}
+function skillMoodMusic(){
+  var cmd = ($("command").value || "").toLowerCase();
+  if (S.mode === "story") {
+    var text = (S.story.scenes || []).map(function(sc){
+      return sc.bg + " " + sc.text;
+    }).join(" ").toLowerCase();
+    if (/horor|hantu|seram|badai|menakutkan/.test(text)) {
+      return { track:"cinematic", volume:30, fade:2,
+        reason:"cerita tegang/horor cocok dengan musik Sinematik pelan di bawah narasi" };
+    }
+    if (/ceria|konfeti|ulang tahun|perayaan|gembira/.test(text)) {
+      return { track:"cheerful", volume:30, fade:1,
+        reason:"cerita ceria cocok dengan musik Ceria sebagai latar narasi" };
+    }
+    if (/senja|romantis|fantasi|laut|mercusuar|malam/.test(text)) {
+      return { track:"calm", volume:30, fade:2,
+        reason:"suasana cerita lembut cocok dengan musik Tenang di bawah narasi" };
+    }
+    return { track:"calm", volume:30, fade:2,
+      reason:"musik Tenang aman sebagai latar narasi tanpa menutupi suara" };
+  }
+  if (/ceria|konfeti|perayaan|ulang tahun/.test(cmd)) {
+    return { track:"cheerful", volume:70, fade:1,
+      reason:"perintah animasi ceria cocok dengan musik Ceria" };
+  }
+  if (/retro|lo-fi|lofi|film lama|nostalgia/.test(cmd)) {
+    return { track:"lofi", volume:65, fade:1,
+      reason:"gaya retro cocok dengan musik Lo-fi" };
+  }
+  if (/horor|badai|petir|cyberpunk|dramatis|mencekam/.test(cmd)) {
+    return { track:"cinematic", volume:70, fade:1,
+      reason:"suasana dramatis cocok dengan musik Sinematik" };
+  }
+  var stats = skillPhotoStats();
+  if (stats) {
+    var cat = promptCategory(stats);
+    if (cat === "night" || cat === "dark" || cat === "darkWarm" ||
+        cat === "fire" || cat === "neonCity") {
+      return { track:"cinematic", volume:65, fade:2,
+        reason:"foto " + SKILL_CATEGORY_LABEL[cat] +
+          " cocok dengan musik Sinematik" };
+    }
+    if (cat === "sunsetWarm" || cat === "forest" || cat === "water" ||
+        cat === "sky" || cat === "white") {
+      return { track:"calm", volume:65, fade:2,
+        reason:"foto " + SKILL_CATEGORY_LABEL[cat] +
+          " cocok dengan musik Tenang" };
+    }
+  }
+  return { track:"calm", volume:65, fade:1,
+    reason:"musik Tenang adalah pilihan aman untuk foto ini" };
+}
+function applySkillMusic(){
+  var mood = skillMoodMusic();
+  setMusic(mood.track, false);
+  if ($("musicVolume")) {
+    $("musicVolume").value = mood.volume;
+    $("musicVolumeOut").textContent = mood.volume + "%";
+  }
+  if ($("musicFade")) $("musicFade").value = String(mood.fade);
+  if (S.mode === "story" && $("storyMusicVolume")) {
+    S.story.musicVolume = mood.volume;
+    $("storyMusicVolume").value = mood.volume;
+    $("storyMusicVolumeOut").textContent = mood.volume + "%";
+  }
+  skillSig.music = skillMusicSig();
+  var msg = "Musik <b>" + MUSIC_TRACKS[mood.track].name + "</b> dipakai: " +
+    mood.reason + ". Volume " + mood.volume + "%, fade " + mood.fade + " detik.";
+  skillNote("musicSkillNote", msg);
+  return msg;
+}
+function skillMusicSig(){
+  return S.mode + "|" + S.music + "|" + (S.photo ? S.photoName : "") +
+    "|" + (S.story.scenes || []).length + "|" + $("command").value;
+}
+function refreshMusicSkill(){
+  var sig = skillMusicSig();
+  if (skillSig.music === sig) return;
+  skillSig.music = sig;
+  var mood = skillMoodMusic();
+  skillNote("musicSkillNote",
+    "Saran saat ini: <b>" + MUSIC_TRACKS[mood.track].name + "</b> — " +
+    mood.reason + ". Ketuk tombol untuk menerapkannya.");
+}
+
+/* ---- Skill Story Motion ---- */
+function skillStoryAnalysis(){
+  var scenes = S.story.scenes || [];
+  var full = scenes.map(function(sc){ return sc.text; }).join(" ");
+  var words = storyWords(full).length;
+  var rate = S.story.rate || 1;
+  var est = words / 2.3 / rate;
+  var lower = " " + full.toLowerCase() + " ";
+  function has(re){ return re.test(lower); }
+  var firstWords = scenes.length ? storyWords(scenes[0].text).length : 0;
+  return {
+    scenes:scenes, words:words, est:est, total:storyTotal(),
+    hook: scenes.length > 0 && (firstWords <= 30 ||
+      /[?!]/.test(scenes[0].text) || has(/semua orang mengira|tidak ada yang tahu|rahasia/)),
+    konflik: has(/tetapi|namun|tiba-tiba|masalah|badai|kehilangan|ditolak|gagal|bahaya|konflik/),
+    twist: has(/ternyata|rahasia|padahal|sebenarnya|justru|tidak disangka/),
+    penutup: scenes.length > 0 &&
+      /akhirnya|sejak|kini|pesan|tidak pernah|selamanya|selesai/.test(
+        scenes[scenes.length - 1].text.toLowerCase()),
+    longScenes: scenes.filter(function(sc){
+      return storyWords(sc.text).length > 32;
+    }).length
+  };
+}
+function skillStorySig(){
+  var a = skillStoryAnalysis();
+  return a.scenes.length + "|" + a.words + "|" + Math.round(a.total * 2) +
+    "|" + (S.story.title || "");
+}
+function refreshStorySkill(){
+  if (!$("storySkillNote")) return;
+  var sig = skillStorySig();
+  if (skillSig.story === sig) return;
+  skillSig.story = sig;
+  var a = skillStoryAnalysis();
+  if (!a.scenes.length) {
+    skillNote("storySkillNote",
+      "Tulis naskah lalu ketuk <b>Rapikan struktur &amp; durasi</b>, atau " +
+      "mulai dari <b>Kerangka hook–twist</b> bila belum ada ide.");
+    return;
+  }
+  var missing = [];
+  if (!a.hook) missing.push("hook pembuka lebih pendek/menarik");
+  if (!a.konflik) missing.push("konflik (masalah yang membuat penonton bertahan)");
+  if (!a.twist) missing.push("twist (kata seperti “ternyata…” di dekat akhir)");
+  if (!a.penutup) missing.push("penutup/pesan di adegan terakhir");
+  skillNote("storySkillNote",
+    "<b>" + a.scenes.length + " adegan</b> • " + a.words + " kata • " +
+    "estimasi narasi ±" + fmtClock(a.est) + " • durasi adegan total " +
+    fmtClock(a.total) + "." +
+    (missing.length
+      ? "<br><span class=\"warn\">Struktur kurang:</span> " +
+        missing.join(", ") + "."
+      : "<br>Struktur hook–konflik–twist–penutup terdeteksi lengkap.") +
+    (a.longScenes ? "<br>" + a.longScenes +
+      " adegan terlalu panjang untuk subtitle; rapikan akan menyesuaikan durasinya." : ""));
+}
+
+/* ---- Skill Template ---- */
+var SKILL_TEMPLATE_GOALS = {
+  promo: { template:"promo", preset:"Cyber Neon", font:"poster",
+    entrance:"zoom", txtSize:110, particle:35, duration:6, ratio:"9:16",
+    imgSize:42, imgX:50, imgY:30,
+    main:"PROMO SPESIAL HARI INI", sub:"Kualitas terbaik, harga bersahabat",
+    cta:"PESAN SEKARANG", label:"Promo produk" },
+  logo: { template:"logo", preset:"Royal", font:"sans",
+    entrance:"fade", txtSize:100, particle:20, duration:5, ratio:"1:1",
+    imgSize:46, imgX:50, imgY:38,
+    main:"NAMA BRAND", sub:"Tagline singkat brand kamu",
+    cta:"SEJAK 2026", label:"Logo / brand" },
+  quote: { template:"quote", preset:"Senja", font:"serif",
+    entrance:"fade", txtSize:95, particle:15, duration:8, ratio:"4:5",
+    imgSize:30, imgX:50, imgY:24,
+    main:"Kata-kata baik yang ingin kamu bagikan",
+    sub:"— Nama penulis", cta:"", label:"Quote" },
+  countdown: { template:"countdown", preset:"Cyber Neon", font:"poster",
+    entrance:"zoom", txtSize:120, particle:40, duration:10, ratio:"9:16",
+    imgSize:30, imgX:50, imgY:22,
+    main:"SEGERA DIMULAI", sub:"Siapkan dirimu", cta:"JANGAN KETINGGALAN",
+    label:"Countdown" },
+  lower: { template:"lower", preset:"Samudra", font:"sans",
+    entrance:"slide", txtSize:90, particle:10, duration:6, ratio:"16:9",
+    imgSize:26, imgX:86, imgY:30,
+    main:"Nama Pembicara", sub:"Jabatan / keterangan singkat",
+    cta:"LIVE", label:"Lower third" }
+};
+var SKILL_DEFAULT_TEXTS = ["BUAT VIDEO YANG BERGERAK",
+  "PROMO SPESIAL HARI INI", "NAMA BRAND",
+  "Kata-kata baik yang ingin kamu bagikan", "SEGERA DIMULAI",
+  "Nama Pembicara", ""];
+function applyTemplateGoal(key){
+  var goal = SKILL_TEMPLATE_GOALS[key];
+  if (!goal) return;
+  S.template = goal.template;
+  document.querySelectorAll("#templateGrid .pick").forEach(function(b){
+    b.classList.toggle("active",
+      b.getAttribute("data-template") === goal.template);
+  });
+  var preset = null;
+  PRESETS.forEach(function(pr){ if (pr.name === goal.preset) preset = pr; });
+  if (preset) {
+    $("colBg").value = preset.bg;
+    $("colAccent1").value = preset.a1;
+    $("colAccent2").value = preset.a2;
+    $("colText").value = preset.text;
+    document.querySelectorAll("#presetGrid .pick").forEach(function(b){
+      b.classList.toggle("active",
+        b.getAttribute("data-preset") === preset.name);
+    });
+  }
+  $("selFont").value = goal.font;
+  $("selEntrance").value = goal.entrance;
+  $("txtSize").value = goal.txtSize;
+  $("txtSizeOut").textContent = goal.txtSize + "%";
+  $("particleRange").value = goal.particle;
+  $("particleOut").textContent = goal.particle + "%";
+  $("chkParticles").checked = true;
+  $("imgSize").value = goal.imgSize;
+  $("imgSizeOut").textContent = goal.imgSize + "%";
+  $("imgX").value = goal.imgX; $("imgXOut").textContent = goal.imgX + "%";
+  $("imgY").value = goal.imgY; $("imgYOut").textContent = goal.imgY + "%";
+  var textNote = "Teks kamu dipertahankan.";
+  if (SKILL_DEFAULT_TEXTS.indexOf($("txtMain").value.trim()) >= 0) {
+    $("txtMain").value = goal.main;
+    $("txtSub").value = goal.sub;
+    $("txtCta").value = goal.cta;
+    textNote = "Teks contoh siap edit sudah diisi di panel Teks, Warna & Gaya.";
+  }
+  $("selFormat").value = goal.ratio;
+  sizePreview();
+  syncDuration(goal.duration);
+  setMode("template", TEMPLATE_NAMES[goal.template]);
+  drawFrame();
+  if (typeof markProjectDirty === "function") markProjectDirty();
+  skillNote("templateSkillNote",
+    "<b>" + goal.label + "</b> diterapkan: template " +
+    TEMPLATE_NAMES[goal.template] + ", preset " + goal.preset +
+    ", rasio " + goal.ratio + ", durasi " + goal.duration + " detik. " +
+    textNote + " Lihat hasilnya di pratinjau di atas.");
+}
+
+/* ---- Skill Paste Kode HTML ---- */
+function skillCheckPaste(code){
+  var issues = [];
+  function add(level, msg){ issues.push({ level:level, msg:msg }); }
+  var c = String(code || "");
+  if (!c.trim()) {
+    add("err", "Kotak kode masih kosong.");
+    return { issues:issues, score:0 };
+  }
+  var hasRender = /window\.renderAtTime\s*=|function\s+renderAtTime\s*\(/.test(c);
+  var hasRenderScene = /window\.renderScene\s*=|function\s+renderScene\s*\(/.test(c);
+  if (hasRender) add("ok", "window.renderAtTime ditemukan — bisa render frame-by-frame.");
+  else if (hasRenderScene) add("warn",
+    "Ada renderScene tetapi belum window.renderAtTime; Perbaiki otomatis bisa membuat aliasnya.");
+  else add("err",
+    "renderAtTime tidak ditemukan — pratinjau mungkin jalan, tetapi ekspor frame-by-frame tidak bisa.");
+  if (/<canvas[\s>]/i.test(c)) add("ok", "Elemen canvas ditemukan.");
+  else add("err", "Tidak ada elemen <canvas> — frame tidak bisa ditangkap untuk video.");
+  var ext = c.match(/(?:src|href)\s*=\s*["']https?:\/\/[^"']+/gi) || [];
+  var extCss = c.match(/@import|url\(\s*["']?https?:/gi) || [];
+  if (ext.length || extCss.length) add("err",
+    (ext.length + extCss.length) + " referensi eksternal (script/font/gambar dari internet) — sandbox tidak memuatnya, hasil bisa kosong.");
+  else add("ok", "Tidak ada referensi eksternal.");
+  if (/fetch\s*\(|XMLHttpRequest|WebSocket/.test(c)) add("warn",
+    "Kode memakai fetch/XHR/WebSocket — di sandbox tanpa jaringan, bagian itu akan gagal.");
+  if (/\beval\s*\(|new\s+Function\s*\(/.test(c)) add("warn",
+    "Kode memakai eval/Function — berisiko dan sering ditolak; minta AI menulis ulang tanpa eval.");
+  if (/document\.cookie|localStorage|sessionStorage/.test(c)) add("warn",
+    "Kode mengakses cookie/storage — tidak tersedia di sandbox dan tidak perlu untuk animasi.");
+  if (/window\.top|window\.parent|top\.location|parent\.location/.test(c)) {
+    add("err", "Kode mencoba mengakses halaman induk — diblokir sandbox demi keamanan.");
+  }
+  if (/Math\.random\s*\(/.test(c)) add("warn",
+    "Math.random() membuat tiap frame berbeda acak — render bisa berkedip/tidak loop. Pakai pola dari indeks atau seed tetap.");
+  if (/Date\.now\s*\(|performance\.now\s*\(/.test(c)) add("warn",
+    "Date.now()/performance.now() membuat frame bergantung waktu nyata, bukan detik render — ekspor bisa tidak sinkron.");
+  if (/requestAnimationFrame/.test(c) && !hasRender) add("warn",
+    "Animasi hanya berjalan lewat requestAnimationFrame tanpa renderAtTime.");
+  if (/setInterval|setTimeout/.test(c) && !hasRender) add("warn",
+    "Animasi bergantung timer (setInterval/setTimeout), sulit dirender per frame.");
+  var openScript = (c.match(/<script[\s>]/gi) || []).length;
+  var closeScript = (c.match(/<\/script>/gi) || []).length;
+  if (openScript !== closeScript) add("err",
+    "Tag <script> tidak seimbang (" + openScript + " buka, " +
+    closeScript + " tutup) — kode mungkin terpotong saat disalin.");
+  if (!/<!doctype|<html[\s>]/i.test(c)) add("warn",
+    "Belum berupa file HTML utuh (tidak ada <html>) — Perbaiki otomatis bisa membungkusnya.");
+  if (/devicePixelRatio/.test(c)) add("warn",
+    "devicePixelRatio bisa membuat ukuran canvas tidak sesuai skala render; gunakan info.width/info.height.");
+  var errs = issues.filter(function(i){ return i.level === "err"; }).length;
+  var warns = issues.filter(function(i){ return i.level === "warn"; }).length;
+  return { issues:issues, score:Math.max(0, 100 - errs * 30 - warns * 10),
+           hasRender:hasRender };
+}
+function skillRenderPasteCheck(result, prefix){
+  var icon = { ok:"✓", warn:"⚠", err:"✕" };
+  skillNote("pasteSkillNote",
+    (prefix ? "<b>" + escapeHtmlText(prefix) + "</b><br>" : "") +
+    "<b>Skor kesiapan render: " + result.score + "/100.</b>" +
+    "<ul class=\"skill-list\">" + result.issues.map(function(i){
+      return "<li>" + icon[i.level] + " " + escapeHtmlText(i.msg) + "</li>";
+    }).join("") + "</ul>");
+}
+function skillFixPaste(){
+  var code = $("pasteCode").value;
+  if (!code.trim()) {
+    skillRenderPasteCheck(skillCheckPaste(code),
+      "Belum ada kode untuk diperbaiki.");
+    return;
+  }
+  var fixes = [];
+  var out = code;
+  /* Buang script/link eksternal yang tidak akan termuat di sandbox. */
+  var removedExt = 0;
+  out = out.replace(/<script[^>]+src\s*=\s*["']https?:\/\/[^"']*["'][^>]*>\s*<\/script>/gi,
+    function(){ removedExt++; return ""; });
+  out = out.replace(/<link[^>]+href\s*=\s*["']https?:\/\/[^"']*["'][^>]*>/gi,
+    function(){ removedExt++; return ""; });
+  if (removedExt) fixes.push(removedExt + " referensi eksternal dibuang");
+  /* Bungkus potongan kode menjadi HTML utuh. */
+  if (!/<html[\s>]/i.test(out)) {
+    out = "<!doctype html>\n<html><head><meta charset=\"utf-8\">" +
+      "<style>html,body{margin:0;height:100%;background:#05070d;overflow:hidden}" +
+      "canvas{display:block;width:100%;height:100%}</style></head><body>\n" +
+      out + "\n</body></html>";
+    fixes.push("kode dibungkus menjadi file HTML utuh");
+  }
+  /* Tambahkan canvas bila belum ada. */
+  if (!/<canvas[\s>]/i.test(out)) {
+    out = out.replace(/<body[^>]*>/i,
+      "$&<canvas id=\"scene\"></canvas>");
+    fixes.push("elemen canvas ditambahkan (kode tetap harus menggambar di canvas itu)");
+  }
+  /* Daftarkan renderAtTime / alias renderScene. */
+  var insert = "";
+  if (/function\s+renderAtTime\s*\(/.test(out) &&
+      !/window\.renderAtTime\s*=/.test(out)) {
+    insert = "<script>window.renderAtTime = renderAtTime;<\/script>";
+    fixes.push("window.renderAtTime didaftarkan");
+  } else if (!/renderAtTime/.test(out) &&
+             /function\s+renderScene\s*\(|window\.renderScene\s*=/.test(out)) {
+    insert = "<script>window.renderAtTime = window.renderScene || renderScene;<\/script>";
+    fixes.push("renderScene dijadikan alias renderAtTime");
+  }
+  if (insert) {
+    var idx = out.toLowerCase().lastIndexOf("</body>");
+    out = idx >= 0 ? out.slice(0, idx) + insert + out.slice(idx)
+                   : out + insert;
+  }
+  $("pasteCode").value = out;
+  var result = skillCheckPaste(out);
+  skillRenderPasteCheck(result, fixes.length
+    ? "Perbaikan diterapkan: " + fixes.join("; ") +
+      ". Ketuk Terapkan / Preview untuk menguji."
+    : "Tidak ada perbaikan aman yang bisa diterapkan otomatis. " +
+      "Ikuti daftar di bawah atau minta AI memperbaiki dengan Prompt lebih detail.");
+}
+
+/* ---- Skill Microstock ---- */
+var SKILL_MICRO_THEMES = [
+  { micro:"gold", c1:"#facc15", c2:"#f59e0b", density:100, speed:1,
+    label:"Emas elegan untuk award/celebration", use:"award ceremony" },
+  { micro:"network", c1:"#22d3ee", c2:"#818cf8", density:110, speed:1,
+    label:"Jaringan teknologi untuk AI/data", use:"artificial intelligence" },
+  { micro:"waves", c1:"#22d3ee", c2:"#e879f9", density:100, speed:1,
+    label:"Gelombang neon untuk musik/teknologi", use:"music visual" },
+  { micro:"abstract", c1:"#38bdf8", c2:"#a78bfa", density:90, speed:1,
+    label:"Abstrak lembut untuk presentasi korporat", use:"corporate presentation" },
+  { micro:"confetti", c1:"#f472b6", c2:"#facc15", density:110, speed:1,
+    label:"Konfeti untuk ulang tahun/perayaan", use:"birthday party" },
+  { micro:"rings", c1:"#34d399", c2:"#22d3ee", density:100, speed:1,
+    label:"Cincin cahaya untuk intro/sinyal", use:"intro opener" },
+  { micro:"digital", c1:"#4ade80", c2:"#22d3ee", density:100, speed:1,
+    label:"Hujan digital untuk cyber/programming", use:"cyber security" },
+  { micro:"geo", c1:"#fb923c", c2:"#38bdf8", density:90, speed:1,
+    label:"Geometris modern untuk desain/tech", use:"modern design" }
+];
+var SKILL_MICRO_PALETTES = [
+  ["#facc15", "#22d3ee"], ["#f472b6", "#a78bfa"],
+  ["#34d399", "#38bdf8"], ["#fb923c", "#f43f5e"],
+  ["#e2e8f0", "#64748b"], ["#fde68a", "#b45309"]
+];
+var skillMicroThemeIdx = -1, skillMicroVariantIdx = 0;
+function skillColorNameEn(hex){
+  var c = hexRgb(hex);
+  var name = skillColorNameId(c.r, c.g, c.b);
+  var map = { "hitam pekat":"black", "putih terang":"white",
+    "abu-abu netral":"gray", "oranye keemasan":"golden orange",
+    "cokelat hangat":"warm brown", "merah muda / magenta":"pink magenta",
+    "hijau kekuningan":"yellow green", "hijau kebiruan":"teal green",
+    "biru sejuk":"blue", "ungu kebiruan":"purple blue" };
+  return map[name] || "colorful";
+}
+function skillMicroMetadata(){
+  var meta = MICRO_META[S.micro];
+  var theme = null;
+  SKILL_MICRO_THEMES.forEach(function(t){
+    if (t.micro === S.micro) theme = t;
+  });
+  var size = outputSize();
+  var fps = parseInt($("selFps").value, 10) || 30;
+  var orient = size.w > size.h ? "horizontal" : size.w < size.h ? "vertical" : "square";
+  var resLabel = Math.min(size.w, size.h) >= 2160 ? "4K"
+    : Math.min(size.w, size.h) >= 1080 ? "Full HD" : "HD";
+  var col1 = skillColorNameEn($("microColor1").value);
+  var col2 = skillColorNameEn($("microColor2").value);
+  var colWord = col1.split(" ")[0];
+  var title = (colWord.charAt(0).toUpperCase() + colWord.slice(1)) + " " +
+    meta.title.replace(/ Background$/, "") + " Seamless Loop " + resLabel;
+  if (title.length > 118) title = title.slice(0, 115).trim();
+  $("metaTitle").value = title;
+  $("metaDesc").value = meta.desc + " Rendered in " + col1 + " and " + col2 +
+    " tones as a " + S.duration + "-second " + orient + " seamless loop at " +
+    size.w + "x" + size.h + " (" + resLabel + "), " + fps +
+    " fps, suitable as a background for " +
+    (theme ? theme.use : "presentations") +
+    ", social media, and video projects. No text, logo, or watermark.";
+  var seen = {}, keys = [];
+  meta.keys.concat([col1, col2, orient + " video", resLabel.toLowerCase(),
+      theme ? theme.use : "presentation background", "no text",
+      "seamless loop", "animated background", "motion graphics",
+      "stock footage", "video background", "backdrop", "overlay",
+      "intro", "outro", "social media", "wallpaper", "digital art",
+      "abstract background", "looping animation"])
+    .forEach(function(k){
+      var key = String(k).toLowerCase();
+      if (!seen[key] && keys.length < 30) { seen[key] = true; keys.push(k); }
+    });
+  $("metaKeys").value = keys.join(", ");
+  return { title:title, keys:keys.length, resLabel:resLabel, orient:orient };
+}
+function skillMicroSig(){
+  return S.micro + "|" + $("microColor1").value + $("microColor2").value +
+    "|" + $("microDensity").value + "|" + $("microSpeed").value +
+    "|" + $("selFormat").value + "|" + $("selScale").value;
+}
+function refreshMicroSkill(){
+  if (!$("microSkillNote")) return;
+  var sig = skillMicroSig();
+  if (skillSig.micro === sig) return;
+  skillSig.micro = sig;
+  var speed = parseFloat($("microSpeed").value);
+  var warns = [];
+  if (speed !== 1 && speed !== 2) warns.push(
+    "kecepatan " + String(speed).replace(".", ",") +
+    "× bisa membuat loop tidak mulus; 1× atau 2× lebih aman");
+  if ($("selFormat").value === "9:16") warns.push(
+    "format vertikal cocok untuk Shorts/Reels, tetapi banyak microstock lebih laku 16:9");
+  if (parseInt($("selScale").value, 10) < 1080) warns.push(
+    "skala di bawah 1080p kurang diminati microstock");
+  skillNote("microSkillNote",
+    "Tema aktif: <b>" + MICRO_META[S.micro].name + "</b>. " +
+    "Checklist aman: orisinal, tanpa teks/logo/merek, loop mulus, dan " +
+    "periksa kebijakan label AI platform tujuan sebelum unggah." +
+    (warns.length ? "<br><span class=\"warn\">Perhatian:</span> " +
+      warns.join("; ") + "." : ""));
+}
+function applyMicroSettings(cfg, notePrefix){
+  S.micro = cfg.micro;
+  document.querySelectorAll("#microGrid .pick").forEach(function(b){
+    b.classList.toggle("active",
+      b.getAttribute("data-micro") === cfg.micro);
+  });
+  $("microColor1").value = cfg.c1;
+  $("microColor2").value = cfg.c2;
+  $("microDensity").value = cfg.density;
+  $("microDensityOut").textContent = cfg.density + "%";
+  $("microSpeed").value = cfg.speed;
+  $("microSpeedOut").textContent =
+    String(cfg.speed).replace(".", ",") + "×";
+  S.metaVariant = 0;
+  setMode("micro", MICRO_META[cfg.micro].name);
+  var meta = skillMicroMetadata();
+  skillSig.micro = skillMicroSig();
+  if (typeof markProjectDirty === "function") markProjectDirty();
+  skillNote("microSkillNote",
+    "<b>" + escapeHtmlText(notePrefix) + "</b> Metadata diperbarui: " +
+    meta.keys + " kata kunci, " + meta.resLabel + " " + meta.orient +
+    ". Checklist: orisinal, tanpa teks/logo/merek, loop mulus, " +
+    "label AI mengikuti aturan platform tujuan.");
+  $("metaStatus").textContent =
+    "Metadata relevan dibuat dari tema, warna, format, dan resolusi aktif.";
+  $("metaStatus").className = "status ok";
+}
+
+/* ---- Skill Teks & Logo ---- */
+function skillOverlayApply(positionOnly){
+  var stats = skillPhotoStats();
+  var msgs = [];
+  if (!stats) {
+    $("overlayPosition").value = "bottom";
+    $("overlayColor").value = "#ffffff";
+    $("overlayStyle").value = "box";
+    msgs.push("belum ada foto, jadi dipakai posisi bawah + teks putih " +
+      "berkotak gelap yang paling aman terbaca");
+  } else if (positionOnly) {
+    var pos = stats.topLum < stats.bottomLum - 0.06 ? "top" : "bottom";
+    $("overlayPosition").value = pos;
+    msgs.push("teks dipindah ke " + (pos === "top" ? "atas" : "bawah") +
+      " karena area itu lebih gelap dan jauh dari area terang utama");
+    /* Logo di sudut atas yang paling jauh dari titik terang/subjek. */
+    var corners = [
+      { value:"top-right", x:0.85, y:0.15 },
+      { value:"top-left", x:0.15, y:0.15 }
+    ];
+    var best = corners[0], bestDist = -1;
+    corners.forEach(function(corner){
+      var dx = corner.x - stats.brightX, dy = corner.y - stats.brightY;
+      var dist = dx * dx + dy * dy;
+      if (dist > bestDist) { bestDist = dist; best = corner; }
+    });
+    $("logoPosition").value = best.value;
+    var logoSize = $("selFormat").value === "9:16" ? 14 : 12;
+    $("logoSize").value = logoSize;
+    $("logoSizeOut").textContent = logoSize + "%";
+    msgs.push("logo di " + (best.value === "top-right" ? "kanan atas" : "kiri atas") +
+      " ukuran " + logoSize + "% agar tidak menutupi subjek");
+    $("chkSafe").checked = true;
+    updateSafeArea();
+    msgs.push("area aman dinyalakan untuk memeriksa posisi");
+  } else {
+    var zoneLum = $("overlayPosition").value === "top" ? stats.topLum
+      : $("overlayPosition").value === "center" ? stats.lum
+      : stats.bottomLum;
+    if (zoneLum > 0.58) {
+      $("overlayColor").value = "#111827";
+      $("overlayStyle").value = "shadow";
+      msgs.push("area teks terang, jadi teks diganti gelap agar kontras");
+    } else if (zoneLum < 0.34) {
+      $("overlayColor").value = "#ffffff";
+      $("overlayStyle").value = "shadow";
+      msgs.push("area teks gelap, teks putih berbayangan sudah paling terbaca");
+    } else {
+      $("overlayColor").value = "#ffffff";
+      $("overlayStyle").value = "box";
+      msgs.push("area teks campur terang-gelap, jadi teks putih diberi " +
+        "kotak gelap agar tetap terbaca di mana pun");
+    }
+    var textLen = $("overlayText").value.trim().length;
+    var size = textLen > 42 ? 85 : textLen > 0 && textLen < 18 ? 115 : 100;
+    $("overlaySize").value = size;
+    $("overlaySizeOut").textContent = size + "%";
+    msgs.push("ukuran teks " + size + "% menyesuaikan panjang teks");
+  }
+  syncOverlayState();
+  drawFrame();
+  if (typeof markProjectDirty === "function") markProjectDirty();
+  skillNote("overlaySkillNote",
+    "<b>Diterapkan:</b> " + msgs.join("; ") + ".");
+}
+
+/* ---- Skill Ekspor ---- */
+var skillExportGoal = "";
+function skillExportSig(){
+  return S.mode + "|" + $("selFormat").value + "|" + $("selScale").value +
+    "|" + $("selFps").value + "|" + S.quality + "|" +
+    Math.round(effectiveDuration() * 2) + "|" + S.music;
+}
+function skillExportEstimateText(){
+  var size = outputSize();
+  var fps = parseInt($("selFps").value, 10) || 30;
+  var dur = effectiveDuration();
+  var frames = Math.round(dur * fps);
+  return size.w + "×" + size.h + " • " + fps + " fps • " +
+    (Math.round(dur * 10) / 10).toString().replace(".", ",") +
+    " detik (" + frames + " frame) • perkiraan file <b>" +
+    formatFileSize(estimatedFileSize(size, fps)) + "</b> • waktu ekspor " +
+    "sekitar durasi video (real-time), jangan pindah tab";
+}
+function refreshExportSkill(){
+  if (!$("exportSkillNote")) return;
+  var sig = skillExportSig();
+  if (skillSig.export === sig) return;
+  skillSig.export = sig;
+  var warns = [];
+  if (parseInt($("selScale").value, 10) >= 2160) warns.push(
+    "4K berat untuk banyak HP dan file besar; gunakan hanya bila tujuan memang butuh 4K");
+  if (parseInt($("selFps").value, 10) >= 60) warns.push(
+    "60 fps menggandakan frame dibanding 30 fps; untuk motion graphics 30 fps biasanya cukup");
+  if (S.mode === "story" && effectiveDuration() > 60 &&
+      parseInt($("selScale").value, 10) >= 1440) warns.push(
+    "cerita panjang di skala besar lama diekspor; 1080p/30 fps lebih aman di HP");
+  skillNote("exportSkillNote",
+    "Pengaturan sekarang: " + skillExportEstimateText() + "." +
+    (warns.length ? "<br><span class=\"warn\">Perhatian:</span> " +
+      warns.join("; ") + "." : ""));
+}
+function applyExportGoal(goal){
+  var cfg = null;
+  var photoMin = S.photo ? Math.min(S.photo.naturalWidth,
+    S.photo.naturalHeight) : 0;
+  if (goal === "shorts") {
+    cfg = { format:"9:16", scale:1080, fps:30, quality:"balanced",
+      duration:8, label:"TikTok / Reels / Shorts" };
+  } else if (goal === "youtube") {
+    cfg = { format:"16:9", scale:photoMin >= 1440 ? 1440 : 1080,
+      fps:30, quality:"high", duration:10, label:"YouTube" };
+  } else if (goal === "microstock") {
+    cfg = { format:"16:9", scale:2160, fps:30, quality:"high",
+      duration:10, label:"Microstock" };
+  } else {
+    cfg = { format:$("selFormat").value, scale:720, fps:30,
+      quality:"low", duration:6, label:"Hemat untuk HP" };
+  }
+  skillExportGoal = goal;
+  document.querySelectorAll("[data-export-goal]").forEach(function(b){
+    b.classList.toggle("active",
+      b.getAttribute("data-export-goal") === goal);
+  });
+  $("selFormat").value = cfg.format;
+  $("selFps").value = String(cfg.fps);
+  S.quality = cfg.quality;
+  document.querySelectorAll(".quality-btn[data-quality]").forEach(function(b){
+    var active = b.getAttribute("data-quality") === cfg.quality;
+    b.classList.toggle("active", active);
+    b.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+  setScale(cfg.scale);
+  if (S.mode !== "story") syncDuration(cfg.duration);
+  sizePreview();
+  refreshResultInfo();
+  drawFrame();
+  if (S.mode === "paste") requestPasteRender(S.time, false);
+  if (typeof markProjectDirty === "function") markProjectDirty();
+  skillSig.export = skillExportSig();
+  skillNote("exportSkillNote",
+    "<b>" + cfg.label + "</b> diterapkan: " + skillExportEstimateText() +
+    (S.mode === "story"
+      ? ". Durasi cerita tidak diubah."
+      : ". Durasi diatur " + cfg.duration + " detik.") +
+    (cfg.scale >= 2160
+      ? "<br><span class=\"warn\">Perhatian:</span> 4K berat untuk HP; " +
+        "bila ekspor gagal, turunkan ke 1080p."
+      : ""));
+}
+
+/* ---- Skill Generator Kode HTML ---- */
+function skillHtmlCheck(){
+  if (!S.photo || !S.photo.naturalWidth) {
+    skillNote("htmlSkillNote",
+      "<span class=\"warn\">Pilih foto dulu di langkah 1</span>, lalu " +
+      "periksa ukuran kode HTML-nya di sini.");
+    return;
+  }
+  skillNote("htmlSkillNote", "Membuat kedua mode untuk dibandingkan…");
+  setTimeout(function(){
+    try {
+      var current = S.htmlMode;
+      S.htmlMode = "full";
+      var full = buildGeneratedHtml();
+      S.htmlMode = "compact";
+      var compact = buildGeneratedHtml();
+      S.htmlMode = current;
+      var fullBytes = new Blob([full.code]).size;
+      var compactBytes = new Blob([compact.code]).size;
+      var saved = Math.max(0, Math.round(
+        (1 - compactBytes / Math.max(1, fullBytes)) * 100));
+      var advice = compactBytes > 2500000
+        ? "file masih besar karena foto tertanam; turunkan skala ke 1080p " +
+          "atau pakai mode Ringkas sebelum membagikan"
+        : saved >= 15
+          ? "mode Ringkas menghemat cukup banyak untuk dibagikan lewat chat"
+          : "selisihnya kecil; mode Lengkap lebih enak diedit";
+      skillNote("htmlSkillNote",
+        "<b>Lengkap:</b> " + formatFileSize(fullBytes) +
+        " (foto " + full.photoW + "×" + full.photoH + ") • " +
+        "<b>Ringkas:</b> " + formatFileSize(compactBytes) +
+        " (foto " + compact.photoW + "×" + compact.photoH + ", hemat " +
+        saved + "%). Saran: " + advice + "." +
+        (S.music === "upload"
+          ? "<br>Musik unggahan tidak ditanam ke file HTML; musik bawaan ikut."
+          : ""));
+    } catch (err) {
+      skillNote("htmlSkillNote",
+        "<span class=\"warn\">Pemeriksaan gagal:</span> " +
+        escapeHtmlText(err && err.message ? err.message : String(err)));
+    }
+  }, 30);
+}
+
+/* ---- Wiring semua skill ---- */
+safe("skill pintar", function(){
+  on($("btnSkillPhotoApply"), "click", function(){
+    var stats = skillPhotoStats();
+    if (!stats) return;
+    var rec = skillPhotoRecommendation(stats);
+    $("selFormat").value = rec.format;
+    $("selFps").value = String(rec.fps);
+    setScale(rec.scale);
+    syncDuration(rec.duration);
+    $("photoFit").value = rec.fit;
+    $("focusX").value = rec.focusX;
+    $("focusXOut").textContent = rec.focusX + "%";
+    $("focusY").value = rec.focusY;
+    $("focusYOut").textContent = rec.focusY + "%";
+    syncOverlayState();
+    sizePreview();
+    refreshResultInfo();
+    drawFrame();
+    if (typeof markProjectDirty === "function") markProjectDirty();
+    skillSig.photo = S.photoName + "|" + S.photo.naturalWidth + "x" +
+      S.photo.naturalHeight;
+    skillNote("photoSkillNote",
+      "<b>Saran diterapkan:</b> format " + rec.format + ", skala " +
+      rec.scale + "p, " + rec.duration + " detik, 30 fps, foto " +
+      (rec.fit === "contain" ? "tampil utuh dengan latar blur"
+        : "isi layar") + ", fokus " + rec.focusX + "%/" + rec.focusY +
+      "%. Gaya prompt tetap bisa diganti lewat pilihan gaya di atas.");
+  });
+  on($("btnSkillPhotoVariant"), "click", function(){
+    applyAutoPrompt();
+    skillSig.photo = "";
+    refreshPhotoSkill();
+  });
+  on($("btnSkillPhotoMusic"), "click", function(){
+    var msg = applySkillMusic();
+    if ($("foldMusic")) $("foldMusic").open = true;
+    skillNote("photoSkillNote", msg +
+      " Panel Musik dibuka di bawah bila ingin menggantinya.");
+    skillSig.photo = S.photoName + "|" + S.photo.naturalWidth + "x" +
+      S.photo.naturalHeight;
+  });
+  on($("btnSkillMusic"), "click", applySkillMusic);
+  on($("btnSkillOverlayPos"), "click", function(){
+    skillOverlayApply(true);
+  });
+  on($("btnSkillOverlayContrast"), "click", function(){
+    skillOverlayApply(false);
+  });
+
+  on($("btnSkillStorySkeleton"), "click", function(){
+    var script = $("storyScript").value.trim();
+    if (script.length > 60 && (S.story.scenes || []).length) {
+      skillNote("storySkillNote",
+        "<span class=\"warn\">Naskahmu tidak ditimpa.</span> Kerangka " +
+        "hanya untuk cerita kosong; untuk naskah ini pakai " +
+        "<b>Rapikan struktur &amp; durasi</b>.");
+      return;
+    }
+    if (!$("storyTitle").value.trim()) {
+      $("storyTitle").value = "Rahasia yang Diremehkan";
+      S.story.title = $("storyTitle").value;
+    }
+    var skeleton = [
+      "Semua orang mengira dia biasa saja. Tidak ada yang tahu rahasia yang ia simpan setiap malam.",
+      "Suatu hari masalah datang tiba-tiba, dan pilihan yang ia ambil bisa mengubah segalanya.",
+      "Ia mencoba bertahan meski semua orang meragukannya, karena ia tahu apa yang sedang ia jaga.",
+      "Ternyata hal yang selama ini dianggap kelemahannya justru menyelamatkan semua orang.",
+      "Sejak hari itu tidak ada lagi yang memandang rendah dirinya. Kadang cahaya paling setia datang dari orang yang paling diremehkan."
+    ].join("\n\n");
+    $("storyScript").value = skeleton;
+    S.story.script = skeleton;
+    S.story.scenes = splitStoryScript(skeleton);
+    S.time = 0;
+    storyChanged(true);
+    skillSig.story = skillStorySig();
+    skillNote("storySkillNote",
+      "<b>Kerangka hook–konflik–usaha–twist–penutup siap.</b> Ganti " +
+      "“dia” dengan tokohmu, tambahkan tempat dan detail khas ceritamu " +
+      "di tiap adegan, lalu ketuk Rapikan struktur &amp; durasi.");
+    setStoryStatus("Kerangka cerita dibuat menjadi " +
+      S.story.scenes.length + " adegan. Edit tiap adegan agar jadi ceritamu.", "ok");
+  });
+  on($("btnSkillStoryFix"), "click", function(){
+    if (!(S.story.scenes || []).length) {
+      var split = splitStoryScript($("storyScript").value);
+      if (!split.length) {
+        skillNote("storySkillNote",
+          "<span class=\"warn\">Tulis naskah dulu</span>, atau ketuk " +
+          "Kerangka hook–twist untuk mulai dari struktur siap edit.");
+        $("storyScript").focus();
+        return;
+      }
+      S.story.title = $("storyTitle").value.trim();
+      S.story.scenes = split;
+    }
+    var scenes = S.story.scenes;
+    scenes.forEach(function(sc, idx){
+      var words = storyWords(sc.text).length;
+      var dur = clamp(Math.round(words / 2.3 * 2) / 2, 3, 12);
+      if (idx === 0) dur = Math.max(dur, 4);
+      if (scenes.length >= 4 && idx === scenes.length - 2) dur += 0.5;
+      sc.duration = dur;
+      if (!sc.keyword || sc.keyword === "CERITA" ||
+          sc.keyword === "ADEGAN BARU") {
+        sc.keyword = storyInferKeyword(sc.text);
+      }
+      if (!(sc.bg === "photo" && sc.photoDataUrl)) {
+        sc.bg = storyInferBg(sc.text);
+        sc.effect = storyDefaultEffect(sc.bg);
+      }
+    });
+    S.story.transition = "fade";
+    S.story.subtitles = true;
+    S.story.keywords = true;
+    S.story.subtitleSize = $("selFormat").value === "9:16" ? 100 : 90;
+    var musicMsg = "";
+    if (S.music === "none") {
+      musicMsg = " " + applySkillMusic().replace(/<[^>]+>/g, "");
+    }
+    S.time = 0;
+    storyChanged(true);
+    var a = skillStoryAnalysis();
+    skillSig.story = skillStorySig();
+    var missing = [];
+    if (!a.konflik) missing.push("tambahkan konflik di adegan awal-tengah");
+    if (!a.twist) missing.push("tambahkan twist “ternyata…” sebelum penutup");
+    if (!a.penutup) missing.push("tutup dengan pesan/akibat di adegan terakhir");
+    skillNote("storySkillNote",
+      "<b>Struktur dirapikan:</b> " + scenes.length + " adegan, total " +
+      fmtClock(storyTotal()) + ", estimasi narasi ±" + fmtClock(a.est) +
+      ". Durasi, kata kunci kosong, latar, dan efek tiap adegan " +
+      "disesuaikan; subtitle + kata kunci dinyalakan." + musicMsg +
+      (missing.length ? "<br><span class=\"warn\">Saran isi:</span> " +
+        missing.join("; ") + "." : ""));
+    setStoryStatus("Skill Story Motion diterapkan: " + scenes.length +
+      " adegan, total " + fmtClock(storyTotal()) + ".", "ok");
+  });
+  on($("btnSkillStoryCaption"), "click", function(){
+    if (!(S.story.scenes || []).length) {
+      var split = splitStoryScript($("storyScript").value);
+      if (!split.length) {
+        skillNote("storySkillNote",
+          "<span class=\"warn\">Buat adegan dulu</span> sebelum caption pintar.");
+        return;
+      }
+      S.story.scenes = split;
+      storyChanged(true);
+    }
+    var scenes = S.story.scenes;
+    var title = (S.story.title || $("storyTitle").value ||
+      "Cerita Motion").trim();
+    var hookMatch = scenes[0].text.match(/^[^.!?…]+[.!?…]?/);
+    var hook = hookMatch ? hookMatch[0] : scenes[0].text;
+    if (hook.length > 130) hook = hook.slice(0, 127).trim() + "…";
+    var twistScene = scenes.length > 1 ? scenes[scenes.length - 2] : scenes[0];
+    var tags = ["#StoryMotion", "#CeritaPendek", "#MotionGraphics",
+      "#GerakFoto", "#VideoCerita", "#Shorts", "#Reels", "#TikTokIndonesia"];
+    var bgTags = { laut:["#Laut", "#Mercusuar"], horor:["#CeritaHoror"],
+      fantasi:["#Fantasi"], senja:["#Senja"], kota:["#CeritaKota"],
+      alam:["#Alam"], malam:["#CeritaMalam"] };
+    var seenBg = {};
+    scenes.forEach(function(sc){
+      if (!seenBg[sc.bg] && bgTags[sc.bg]) {
+        seenBg[sc.bg] = true;
+        tags = tags.concat(bgTags[sc.bg]);
+      }
+    });
+    var caption = title + "\n\n" + hook + "\n\n" +
+      "Tonton sampai adegan “" + (twistScene.keyword || "TWIST") +
+      "” — di situlah ceritanya berbalik. Menurutmu, apa yang akan " +
+      "terjadi setelahnya?\n\n" + tags.join(" ");
+    $("storyCaption").value = caption;
+    storyCaptionEdited = true;
+    copyText(caption, $("storyStatus"),
+      "Caption pintar dibuat dan tersalin. Kamu bisa mengeditnya di kotak caption.");
+    skillSig.story = skillStorySig();
+    skillNote("storySkillNote",
+      "<b>Caption pintar siap</b> dari hook adegan pertama dan kata " +
+      "kunci twist, lengkap dengan pertanyaan pemancing komentar dan " +
+      tags.length + " hashtag.");
+  });
+
+  document.querySelectorAll("[data-template-goal]").forEach(function(btn){
+    on(btn, "click", function(){
+      applyTemplateGoal(btn.getAttribute("data-template-goal"));
+    });
+  });
+
+  on($("btnSkillPasteCheck"), "click", function(){
+    skillRenderPasteCheck(skillCheckPaste($("pasteCode").value),
+      "Hasil pemeriksaan kode");
+  });
+  on($("btnSkillPasteFix"), "click", skillFixPaste);
+  on($("btnSkillPromptDetail"), "click", function(){
+    promptDetailed = !promptDetailed;
+    this.classList.toggle("active", promptDetailed);
+    this.setAttribute("aria-pressed", promptDetailed ? "true" : "false");
+    refreshPrompt();
+    skillNote("pasteSkillNote", promptDetailed
+      ? "<b>Prompt detail aktif.</b> Prompt di bawah kini memuat komposisi " +
+        "berlapis, timing per detik, aturan deterministik (tanpa " +
+        "Math.random/Date.now), area aman, dan checklist renderAtTime. " +
+        "Salin prompt itu ke Gemini/AI lain, lalu tempel hasilnya di kotak kode."
+      : "Prompt kembali ke versi standar yang lebih pendek.");
+    $("promptStatus").textContent = promptDetailed
+      ? "Prompt detail dibuat. Ketuk Salin Prompt."
+      : "Prompt standar dibuat.";
+    $("promptStatus").className = "status ok";
+  });
+
+  on($("btnSkillMicroTheme"), "click", function(){
+    skillMicroThemeIdx = (skillMicroThemeIdx + 1) %
+      SKILL_MICRO_THEMES.length;
+    var theme = SKILL_MICRO_THEMES[skillMicroThemeIdx];
+    applyMicroSettings(theme,
+      "Tema aman: " + theme.label + ".");
+  });
+  on($("btnSkillMicroVariant"), "click", function(){
+    skillMicroVariantIdx = (skillMicroVariantIdx + 1) %
+      SKILL_MICRO_PALETTES.length;
+    var pal = SKILL_MICRO_PALETTES[skillMicroVariantIdx];
+    var speeds = [1, 2, 1, 2, 1, 2];
+    var densities = [100, 80, 130, 90, 70, 120];
+    applyMicroSettings({
+      micro:S.micro, c1:pal[0], c2:pal[1],
+      density:densities[skillMicroVariantIdx],
+      speed:speeds[skillMicroVariantIdx]
+    }, "Variasi " + (skillMicroVariantIdx + 1) + " untuk " +
+      MICRO_META[S.micro].name + ": warna, kepadatan " +
+      densities[skillMicroVariantIdx] + "%, kecepatan " +
+      speeds[skillMicroVariantIdx] + "× (loop tetap mulus).");
+  });
+  on($("btnSkillMicroMeta"), "click", function(){
+    var meta = skillMicroMetadata();
+    skillSig.micro = skillMicroSig();
+    skillNote("microSkillNote",
+      "<b>Metadata relevan dibuat</b> dari tema, warna aktif, format " +
+      meta.orient + ", dan resolusi " + meta.resLabel + ": " +
+      meta.keys + " kata kunci tanpa merek/teks. Periksa judulnya, " +
+      "lalu salin semua untuk platform tujuan.");
+    $("metaStatus").textContent =
+      "Metadata relevan siap disalin.";
+    $("metaStatus").className = "status ok";
+  });
+
+  document.querySelectorAll("[data-export-goal]").forEach(function(btn){
+    on(btn, "click", function(){
+      applyExportGoal(btn.getAttribute("data-export-goal"));
+    });
+  });
+  document.querySelectorAll("[data-html-mode]").forEach(function(btn){
+    on(btn, "click", function(){
+      S.htmlMode = btn.getAttribute("data-html-mode");
+      document.querySelectorAll("[data-html-mode]").forEach(function(b){
+        var active = b === btn;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      skillNote("htmlSkillNote", S.htmlMode === "compact"
+        ? "<b>Mode Ringkas aktif:</b> komentar panduan dibuang, baris " +
+          "kosong/indentasi dipadatkan, dan foto tertanam dikecilkan. " +
+          "Cocok dibagikan; tetap bisa ditempel ke Paste Kode HTML."
+        : "<b>Mode Lengkap aktif:</b> kode berisi komentar panduan " +
+          "pengaturan dan foto tertanam lebih besar. Cocok bila ingin " +
+          "mengedit kode sendiri.");
+      if (typeof markProjectDirty === "function") markProjectDirty();
+    });
+  });
+  on($("btnSkillHtmlCheck"), "click", skillHtmlCheck);
+
+  refreshPhotoSkill();
+  refreshStorySkill();
+  refreshMusicSkill();
+  refreshMicroSkill();
+  refreshExportSkill();
+  setInterval(function(){
+    if (S.exporting) return;
+    refreshPhotoSkill();
+    refreshStorySkill();
+    refreshMusicSkill();
+    refreshMicroSkill();
+    refreshExportSkill();
+  }, 900);
 });
 
 /* ---------- Ekspor video & PNG ---------- */
@@ -9689,7 +10941,7 @@ function refreshInfo(){
     chip.setAttribute("aria-pressed", String(active));
   });
   previewStage.className = "design-stage bg-" + state.bg;
-  if (!state.kind) return;
+  if (!state.kind) { updateDesignSkillNote(); return; }
   var dims = currentDims();
   var bgEff = effectiveBg();
   var bgText = bgEff === "checker" ? "transparan"
@@ -9742,6 +10994,7 @@ function refreshInfo(){
   showWarnings(warnings);
   setStatus(note, warnings.length ? "" : "ok");
   downloadBtn.disabled = false;
+  updateDesignSkillNote();
 }
 function buildVectorCached(){
   var key = state.format + "|" + sizeSel.value + "|" + effectiveBg();
@@ -9958,6 +11211,135 @@ function generateAndDownload(){
   } catch (e) {
     fail(e);
   }
+}
+
+/* ---- Skill Konverter: deteksi file + saran format/ukuran/latar ---- */
+function designSkillAnalyze(){
+  if (!state.kind) return null;
+  if (state.kind === "svg") {
+    var counts = { text:0, filter:0, mask:0, image:0, foreign:0,
+      use:0, gradient:0, pattern:0, clip:0, shape:0 };
+    walkAll(state.root, function(node){
+      var t = tagOf(node);
+      if (t === "text" || t === "tspan" || t === "textpath") counts.text++;
+      else if (t === "filter") counts.filter++;
+      else if (t === "mask") counts.mask++;
+      else if (t === "image") counts.image++;
+      else if (t === "foreignobject") counts.foreign++;
+      else if (t === "use") counts.use++;
+      else if (t === "lineargradient" || t === "radialgradient") counts.gradient++;
+      else if (t === "pattern") counts.pattern++;
+      else if (t === "clippath") counts.clip++;
+      else if (SHAPE_TAGS[t]) counts.shape++;
+      if (attr(node, "filter")) counts.filter++;
+      if (attr(node, "mask")) counts.mask++;
+    });
+    var risky = counts.filter + counts.mask + counts.foreign + counts.image;
+    var suggestion;
+    if (risky > 0) {
+      suggestion = { format:"png", size:"4000", bg:"checker",
+        reason:"ada filter/mask/gambar tertanam yang bisa hilang di EPS/PDF vektor, jadi PNG besar transparan paling aman tampilannya" };
+    } else if (counts.text > 0) {
+      suggestion = { format:"png", size:"4000", bg:"checker",
+        reason:"ada teks yang belum tentu outline; PNG mempertahankan tampilan teks. Untuk EPS vektor asli, ubah teks menjadi outline/path dulu di aplikasi desain, lalu pilih EPS" };
+    } else {
+      suggestion = { format:"eps", size:"original", bg:"checker",
+        reason:"SVG bersih tanpa teks/filter/mask, jadi EPS vektor asli dengan latar transparan adalah pilihan terbaik untuk logo" };
+    }
+    return { kind:"svg", counts:counts, suggestion:suggestion };
+  }
+  var alphaRatio = 0, lum = 0.5;
+  try {
+    var c = document.createElement("canvas");
+    var scale = Math.min(1, 64 / Math.max(state.naturalW, state.naturalH));
+    c.width = Math.max(1, Math.round(state.naturalW * scale));
+    c.height = Math.max(1, Math.round(state.naturalH * scale));
+    var cx = c.getContext("2d", { willReadFrequently:true });
+    cx.drawImage(state.img, 0, 0, c.width, c.height);
+    var data = cx.getImageData(0, 0, c.width, c.height).data;
+    var n = c.width * c.height, alpha = 0, lumSum = 0, opaque = 0;
+    for (var i = 0; i < n; i++) {
+      if (data[i * 4 + 3] < 250) alpha++;
+      else {
+        lumSum += (0.2126 * data[i * 4] + 0.7152 * data[i * 4 + 1] +
+          0.0722 * data[i * 4 + 2]) / 255;
+        opaque++;
+      }
+    }
+    alphaRatio = alpha / n;
+    lum = opaque ? lumSum / opaque : 0.5;
+  } catch (err) { /* saran dasar tetap jalan tanpa sampling */ }
+  var suggestion2;
+  if (alphaRatio > 0.01) {
+    suggestion2 = { format:"png", size:"original", bg:"checker",
+      reason:"gambar punya area transparan, jadi PNG ukuran asli mempertahankan transparansi tanpa memperbesar file" };
+  } else if (state.naturalW >= 1000) {
+    suggestion2 = { format:"jpg", size:"original", bg:"white",
+      reason:"gambar raster besar tanpa transparansi; JPG ukuran asli paling ringkas. EPS/PDF dari file ini hanya berisi gambar tertanam, bukan vektor" };
+  } else {
+    suggestion2 = { format:"png", size:"original", bg:"white",
+      reason:"gambar raster kecil; PNG ukuran asli menjaga ketajaman. Memperbesar hasil di atas ukuran asli hanya membuatnya lunak" };
+  }
+  return { kind:"raster", alphaRatio:alphaRatio, lum:lum,
+           suggestion:suggestion2 };
+}
+function designSkillNoteHtml(analysis, prefix){
+  if (!analysis) {
+    return "Pilih file dulu. Skill akan mendeteksi vektor/raster, teks " +
+      "belum outline, filter/mask, lalu menyarankan format, ukuran, dan latar terbaik.";
+  }
+  var s = analysis.suggestion;
+  var detect;
+  if (analysis.kind === "svg") {
+    var c = analysis.counts;
+    detect = "Terdeteksi <b>SVG vektor</b>: " + c.shape + " bentuk, " +
+      c.gradient + " gradasi, " + c.text + " teks, " + c.filter +
+      " filter, " + c.mask + " mask, " + c.image + " gambar tertanam.";
+  } else {
+    detect = "Terdeteksi <b>gambar raster</b> " + state.naturalW + "×" +
+      state.naturalH + " px" +
+      (analysis.alphaRatio > 0.01
+        ? " dengan transparansi " +
+          Math.round(analysis.alphaRatio * 100) + "%"
+        : " tanpa transparansi") +
+      ". EPS/PDF dari raster bukan vektor asli.";
+  }
+  return (prefix ? "<b>" + prefix + "</b><br>" : "") + detect +
+    "<br><b>Saran:</b> " + s.format.toUpperCase() + ", " +
+    (s.size === "original" ? "ukuran asli" : "lebar " + s.size + " px") +
+    ", latar " + (s.bg === "checker" ? "transparan" : s.bg) +
+    " — karena " + s.reason + ".";
+}
+function updateDesignSkillNote(){
+  var el = document.getElementById("designSkillNote");
+  if (!el) return;
+  el.innerHTML = designSkillNoteHtml(designSkillAnalyze(), "");
+}
+
+var skillDesignApplyBtn = document.getElementById("btnSkillDesignApply");
+if (skillDesignApplyBtn) {
+  skillDesignApplyBtn.addEventListener("click", function(){
+    var analysis = designSkillAnalyze();
+    var el = document.getElementById("designSkillNote");
+    if (!analysis) {
+      if (el) el.innerHTML = "<span class=\"warn\">Pilih file SVG/PNG/JPG dulu</span>, lalu ketuk Terapkan saran terbaik.";
+      return;
+    }
+    state.format = analysis.suggestion.format;
+    state.bg = analysis.suggestion.bg;
+    sizeSel.value = analysis.suggestion.size;
+    refreshInfo();
+    if (el) el.innerHTML = designSkillNoteHtml(analysis,
+      "Saran diterapkan — tinggal ketuk tombol Unduh.");
+  });
+}
+var skillDesignCheckBtn = document.getElementById("btnSkillDesignCheck");
+if (skillDesignCheckBtn) {
+  skillDesignCheckBtn.addEventListener("click", function(){
+    var el = document.getElementById("designSkillNote");
+    if (el) el.innerHTML = designSkillNoteHtml(designSkillAnalyze(),
+      "Hasil pemeriksaan file");
+  });
 }
 
 pickBtn.addEventListener("click", function(){ fileInput.click(); });
