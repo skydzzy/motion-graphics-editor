@@ -1919,13 +1919,14 @@
   .help-lang button.is-active{background:linear-gradient(135deg,#ff2e88,#8b3dff);
     border-color:#ff5fa8;color:#fff;box-shadow:0 0 12px rgba(255,47,150,.5)}
 
-  /* ===== Tema 1.6.0: simple elegan, hitam doff + efek kaca =====
+  /* ===== Tema 1.6.1: simple elegan, hitam doff + efek kaca terasa, scroll smooth =====
      Hanya UI aplikasi. Hasil render video/canvas ekspor tidak diubah.
      Aksen perak/putih lembut; warna hanya untuk status (ok/bahaya).
-     backdrop-filter dibatasi panel besar agar ringan di HP. */
+     Kaca faux-glass gradasi; backdrop-filter hanya elemen fixed kecil
+     (blur <=8px, mobile <=5px) agar scroll HP smooth. */
   :root{
     --bg:#101012; --panel:rgba(255,255,255,.055); --panel2:rgba(255,255,255,.08);
-    --line:rgba(255,255,255,.13);
+    --line:rgba(255,255,255,.20);
     --text:#f5f5f4; --muted:#b9b9be;
     --accent:#e8e8ea; --accent2:#c9c9ce;
     --danger:#f0a3a3; --ok:#a7d7b5; --radius:18px;
@@ -1934,19 +1935,24 @@
     --font-ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     --font-display:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     --font-mono:ui-monospace,SFMono-Regular,Menlo,monospace;
-    --glass:rgba(255,255,255,.055);
-    --glass-strong:rgba(255,255,255,.09);
-    --glass-border:rgba(255,255,255,.13);
-    --glass-shadow:0 18px 44px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.07);
+    --glass:rgba(255,255,255,.07);
+    --glass-strong:rgba(255,255,255,.13);
+    --glass-border:rgba(255,255,255,.20);
+    --glass-edge:rgba(255,255,255,.30);
+    --glass-grad:linear-gradient(160deg,rgba(255,255,255,.17) 0%,rgba(255,255,255,.08) 36%,rgba(255,255,255,.03) 70%,rgba(255,255,255,.06) 100%);
+    --glass-grad-strong:linear-gradient(160deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.10) 40%,rgba(255,255,255,.04) 75%,rgba(255,255,255,.08) 100%);
+    --glass-shadow:0 10px 28px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(255,255,255,.04);
   }
   html{background:#101012}
   body{
     font-family:var(--font-ui);font-weight:400;letter-spacing:0;color:var(--text);
     background:
-      radial-gradient(820px 460px at 85% -10%,rgba(255,255,255,.055) 0%,rgba(255,255,255,0) 58%),
-      radial-gradient(760px 520px at 0% 108%,rgba(255,255,255,.035) 0%,rgba(255,255,255,0) 58%),
-      linear-gradient(180deg,#161618 0%,#101012 48%,#0c0c0e 100%);
-    background-attachment:fixed;
+      radial-gradient(820px 480px at 88% -12%,rgba(232,232,234,.15) 0%,rgba(232,232,234,0) 60%),
+      radial-gradient(700px 520px at -8% 32%,rgba(201,201,206,.10) 0%,rgba(201,201,206,0) 60%),
+      radial-gradient(760px 540px at 6% 110%,rgba(232,232,234,.09) 0%,rgba(232,232,234,0) 60%),
+      linear-gradient(115deg,rgba(255,255,255,0) 32%,rgba(255,255,255,.045) 47%,rgba(255,255,255,0) 62%),
+      linear-gradient(180deg,#19191c 0%,#101012 48%,#0b0b0d 100%);
+    background-attachment:scroll;
   }
   /* Dekorasi neon lama dimatikan: tampilan simple dan tenang */
   body::before,body::after,html::before,html::after,
@@ -1979,15 +1985,18 @@
   .card,.story-panel,#advancedPanel,.dialog,.onboarding,.scene-card,
   .history-item,.story-api-card,.skill-box,.story-render,.story-checkpoint,
   .tool-item,.fold,.story-edit,.story-api,.chat-setup{
-    border:1px solid var(--glass-border);border-radius:var(--radius);
-    background:linear-gradient(155deg,rgba(255,255,255,.075),rgba(255,255,255,.035) 58%,rgba(255,255,255,.02));
-    background-color:rgba(24,24,27,.72);
-    box-shadow:var(--glass-shadow);clip-path:none}
+    border:1px solid var(--glass-border);border-top-color:var(--glass-edge);
+    border-radius:var(--radius);
+    background:var(--glass-grad);
+    background-color:rgba(26,26,30,.66);
+    box-shadow:var(--glass-shadow);clip-path:none;
+    contain:layout paint}
+  /* Blur asli hanya elemen fixed/sticky kecil; panel yang ikut scroll
+     memakai faux-glass di atas supaya geseran HP tetap smooth. */
   @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-    .card,.story-panel,.dialog,.rail,.chat-top,.home-search-form,
-    .plus-menu,.home-search-suggestions,.chat-msg.assistant .chat-bubble{
-      -webkit-backdrop-filter:blur(14px) saturate(1.25);
-      backdrop-filter:blur(14px) saturate(1.25)}
+    .rail,.chat-top,.home-search-form,.plus-menu,.home-search-suggestions{
+      -webkit-backdrop-filter:blur(8px) saturate(1.15);
+      backdrop-filter:blur(8px) saturate(1.15)}
   }
   .story-panel,.onboarding,.skill-box,.story-checkpoint{border-color:var(--glass-border)}
   .onboarding h2{font-family:var(--font-ui);letter-spacing:0;text-transform:none;
@@ -2010,19 +2019,20 @@
 
   /* Sidebar kaca */
   .rail{
-    background:linear-gradient(180deg,rgba(28,28,31,.82),rgba(18,18,20,.86));
+    background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.05) 42%,rgba(255,255,255,.03));
+    background-color:rgba(22,22,25,.72);
     border-right:1px solid var(--glass-border);
-    box-shadow:14px 0 34px rgba(0,0,0,.35)}
+    box-shadow:10px 0 26px rgba(0,0,0,.34),inset -1px 0 0 rgba(255,255,255,.06)}
   .rail-logo{border:1px solid var(--glass-border);background:var(--glass);
     color:var(--text);border-radius:14px;clip-path:none;filter:none;animation:none}
   .rail-logo svg path{fill:#f5f5f4;stroke:#f5f5f4}
   .rail-plus{color:#111113;font-weight:700;
     background:linear-gradient(145deg,#ffffff,#d4d4d9);
     border:1px solid rgba(255,255,255,.65);
-    box-shadow:0 10px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.8);
+    box-shadow:0 8px 20px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.8);
     text-shadow:none}
   .rail-plus::after{content:none!important;animation:none!important}
-  .rail-plus:hover{box-shadow:0 12px 30px rgba(0,0,0,.5)}
+  .rail-plus:hover{box-shadow:0 9px 22px rgba(0,0,0,.46)}
   .rail-btn{color:#a9a9af}
   .rail-btn.active::before{background:#f5f5f4;box-shadow:none;border-radius:999px}
   .rail-ico{border-radius:14px;border:1px solid transparent;background:transparent;
@@ -2046,8 +2056,10 @@
   /* Menu + dan saran */
   .plus-menu,.home-search-suggestions{
     border:1px solid var(--glass-border);border-radius:18px;
-    background:linear-gradient(155deg,rgba(38,38,42,.88),rgba(22,22,25,.92));
-    box-shadow:0 28px 70px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.07)}
+    background:var(--glass-grad-strong);
+    background-color:rgba(28,28,32,.80);
+    border-top-color:var(--glass-edge);
+    box-shadow:0 16px 40px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.16)}
   .plus-item,.home-suggestion{border-radius:12px;font-weight:600;clip-path:none}
   .plus-item svg{color:#d8d8dc;filter:none}
   .plus-item small,.home-suggestion small{color:var(--muted);font-weight:400}
@@ -2059,10 +2071,11 @@
   .home-search-shell{filter:none;transition:none}
   .home-search-shell:focus-within{filter:none}
   .home-search-form{
-    border:1px solid var(--glass-border);border-radius:22px;
-    background:linear-gradient(155deg,rgba(255,255,255,.09),rgba(255,255,255,.045));
-    background-color:rgba(26,26,29,.78);clip-path:none;
-    box-shadow:var(--glass-shadow)}
+    border:1px solid var(--glass-border);border-top-color:var(--glass-edge);
+    border-radius:22px;
+    background:var(--glass-grad-strong);
+    background-color:rgba(30,30,34,.72);clip-path:none;
+    box-shadow:0 14px 36px rgba(0,0,0,.44),inset 0 1px 0 rgba(255,255,255,.20)}
   .home-search-form::before{content:none!important;animation:none!important}
   .home-search-form:focus-within{border-color:rgba(255,255,255,.32);
     box-shadow:var(--glass-shadow),0 0 0 3px rgba(255,255,255,.08)}
@@ -2081,8 +2094,8 @@
   .tool-ico{border-radius:14px;border:1px solid var(--glass-border);
     background:rgba(255,255,255,.07);color:#e8e8ea;clip-path:none;filter:none}
   .tool-item{transition:border-color .14s ease,background .14s ease}
-  .tool-item:hover,.tool-item:focus-visible{border-color:rgba(255,255,255,.3);
-    outline:none;transform:none;background:linear-gradient(155deg,rgba(255,255,255,.1),rgba(255,255,255,.045));
+  .tool-item:hover,.tool-item:focus-visible{border-color:rgba(255,255,255,.34);
+    outline:none;transform:none;background:var(--glass-grad-strong);
     box-shadow:var(--glass-shadow)}
   .tool-item strong{font-size:1.04rem;letter-spacing:0}
   .tool-item small{color:var(--muted);font-weight:400;font-size:.9rem}
@@ -2096,21 +2109,21 @@
   .btn,.scale-btn,.duration-btn,.quality-btn,.music-btn,.choice-btn,
   .chip,.pick{
     border:1px solid var(--glass-border);color:var(--text);
-    background:linear-gradient(155deg,rgba(255,255,255,.085),rgba(255,255,255,.04));
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+    background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.05) 70%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
     transition:border-color .14s ease,background .14s ease}
   .btn:hover,.scale-btn:hover,.duration-btn:hover,.quality-btn:hover,
   .music-btn:hover,.choice-btn:hover,.chip:hover,.pick:hover,
   .example-btn:hover,.skill-btn:hover{
     border-color:rgba(255,255,255,.32);filter:none;
-    background:linear-gradient(155deg,rgba(255,255,255,.12),rgba(255,255,255,.06))}
+    background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.07) 70%)}
   .btn.primary,#btnStoryGenerate,#btnStoryDownload,#btnDesignDownload,
   .chat-action.primary,.chat-setup-row button.primary{
     border:1px solid rgba(255,255,255,.7);color:#111113;
     background:linear-gradient(145deg,#ffffff,#d9d9de);
     font-family:var(--font-ui);font-weight:700;letter-spacing:0;
     text-transform:none;font-size:1rem;text-shadow:none;filter:none;
-    box-shadow:0 12px 28px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.9)}
+    box-shadow:0 8px 22px rgba(0,0,0,.40),inset 0 1px 0 rgba(255,255,255,.9)}
   .btn.primary:hover,#btnStoryGenerate:hover{filter:none;
     background:linear-gradient(145deg,#ffffff,#e6e6ea)}
   .scale-btn.active,.duration-btn.active,.quality-btn.active,
@@ -2164,8 +2177,8 @@
   .story-api-card input[type="password"],#command,#storyScript,
   #storyGeneratedScript,.chat-setup select,.chat-setup input{
     border:1px solid var(--glass-border);border-radius:14px;
-    background:rgba(255,255,255,.05);color:var(--text);
-    caret-color:#fff;font-weight:400;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+    background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.04));color:var(--text);
+    caret-color:#fff;font-weight:400;box-shadow:inset 0 1px 0 rgba(255,255,255,.10)}
   input:focus,select:focus,textarea:focus{
     border-color:rgba(255,255,255,.4);
     box-shadow:0 0 0 3px rgba(255,255,255,.09)}
@@ -2199,7 +2212,7 @@
   canvas#scene,#pasteFrame,#resultVideo,#storyResultVideo,.chat-video,
   .chat-photo-preview{
     border:1px solid rgba(255,255,255,.22);border-radius:14px;
-    box-shadow:0 18px 50px rgba(0,0,0,.55)}
+    box-shadow:0 10px 28px rgba(0,0,0,.48)}
   .mode-line{font-family:var(--font-ui);color:var(--muted)}
   .mode-line b{color:var(--text)}
   #safeArea{border-color:rgba(227,217,184,.8);border-radius:10px}
@@ -2261,7 +2274,7 @@
   #designWarnings strong{color:#e3d9b8;font-family:var(--font-ui)}
   .dialog-backdrop{background:rgba(5,5,6,.72)}
   @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-    .dialog-backdrop{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}}
+    .dialog-backdrop{-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}}
   .dialog{border-color:var(--glass-border)}
   .dialog p{color:var(--muted);font-weight:400}
   .dialog section{border-color:var(--glass-border);border-radius:16px;
@@ -2273,9 +2286,10 @@
   footer{font-family:var(--font-ui);color:#8e8e95;font-size:.8rem}
 
   /* Chat Beranda kaca */
-  .chat-top{border:1px solid var(--glass-border);border-radius:18px;
-    background:linear-gradient(155deg,rgba(255,255,255,.09),rgba(255,255,255,.045));
-    background-color:rgba(26,26,29,.78);box-shadow:var(--glass-shadow)}
+  .chat-top{border:1px solid var(--glass-border);border-top-color:var(--glass-edge);
+    border-radius:18px;
+    background:var(--glass-grad-strong);
+    background-color:rgba(28,28,32,.72);box-shadow:var(--glass-shadow)}
   .chat-top-title{font-family:var(--font-ui);font-size:.9rem;letter-spacing:0;
     text-transform:none;color:var(--text);text-shadow:none;font-weight:600}
   .chat-top-title::before{content:none}
@@ -2288,11 +2302,12 @@
   .chat-msg.user .chat-bubble{color:#111113;border:1px solid rgba(255,255,255,.65);
     border-bottom-right-radius:8px;
     background:linear-gradient(145deg,#ffffff,#dedee2);
-    box-shadow:0 12px 30px rgba(0,0,0,.38)}
+    box-shadow:0 8px 22px rgba(0,0,0,.36)}
   .chat-msg.assistant .chat-bubble{color:var(--text);
     border:1px solid var(--glass-border);border-bottom-left-radius:8px;
-    background:linear-gradient(155deg,rgba(255,255,255,.075),rgba(255,255,255,.035));
-    background-color:rgba(24,24,27,.74);box-shadow:var(--glass-shadow)}
+    background:var(--glass-grad);
+    background-color:rgba(26,26,30,.66);box-shadow:var(--glass-shadow);
+    contain:layout paint}
   .chat-text code{font-family:var(--font-mono);color:#ececef;
     background:rgba(255,255,255,.08);border-color:var(--glass-border);border-radius:8px}
   .chat-text a{color:#f0f0f2}
@@ -2321,7 +2336,7 @@
     border-radius:14px}
   .chat-text pre code{color:#ececef}
   .chat-setup{border-radius:18px;border:1px solid var(--glass-border);
-    background:linear-gradient(155deg,rgba(255,255,255,.08),rgba(255,255,255,.035))}
+    border-top-color:var(--glass-edge);background:var(--glass-grad)}
   .chat-setup p{color:#d8d8dc}
   .chat-setup label{color:#d8d8dc}
   .chat-setup select,.chat-setup input{border-radius:14px;
@@ -2335,6 +2350,14 @@
     color:#f0c2c2;background:rgba(240,163,163,.08)}
 
   @media (max-width:560px){
+    @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+      .rail,.chat-top,.home-search-form,.plus-menu,.home-search-suggestions{
+        -webkit-backdrop-filter:blur(5px) saturate(1.1);
+        backdrop-filter:blur(5px) saturate(1.1)}
+      .dialog-backdrop{-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+    }
+    .card,.story-panel,.history-item,.scene-card{
+      box-shadow:0 6px 18px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.16)}
     header.top h1{font-size:1.08rem}
     .view-bar h2,.tool-picker h2{font-size:1.04rem}
     .card{padding:.9rem;border-radius:18px}
@@ -3507,7 +3530,7 @@
           <button type="button" data-lang-set="en" aria-pressed="false">English</button>
         </div>
         <h3>Tentang aplikasi</h3>
-        <p>Editor Motion Graphics membantu membuat video animasi dari foto, video cerita Story Motion, template, kode HTML, dan aset microstock langsung dari browser. Versi aplikasi: 1.6.0.</p>
+        <p>Editor Motion Graphics membantu membuat video animasi dari foto, video cerita Story Motion, template, kode HTML, dan aset microstock langsung dari browser. Versi aplikasi: 1.6.1.</p>
         <h3>Privasi</h3>
         <p>Foto, logo, musik, naskah cerita, audio narasi, kode, dan file desain diproses lokal di perangkat ini. Aplikasi tidak mengunggah file tersebut ke server. Riwayat proyek dan riwayat percakapan Beranda disimpan di penyimpanan browser perangkat ini; riwayat proyek dapat dihapus dari menu Proyek, riwayat percakapan dari tombol Hapus / Percakapan baru di Beranda. Pengecualian hanya bila kamu sendiri mengaktifkan <b>API AI Sendiri</b>: prompt video cerita yang kamu Generate dikirim ke penyedia API pilihanmu untuk dibuatkan storyboard JSON, dan pesan percakapanmu dengan asisten AI di Beranda (beserta riwayat konteks percakapan ini) juga dikirim ke penyedia aktif pertama untuk dijawab mengalir, dengan fallback ke penyedia berikutnya bila kuota habis/error. Tanpa kunci AI aktif, Beranda berada di Mode lokal terbatas: hanya fungsi aplikasi yang berjalan lokal, dan kartu setup inline membantumu menghubungkan satu kunci AI gratis milikmu (ditempel langsung di aplikasi, jangan lewat chat) untuk bercakap bebas. Kunci API hanya disimpan lokal di browser perangkat ini, tidak ditampilkan penuh setelah disimpan, dan tidak masuk proyek, riwayat, checkpoint, ekspor, atau HTML Story.</p>
         <h3>Batas kemampuan</h3>
