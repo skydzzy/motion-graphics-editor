@@ -3530,7 +3530,7 @@
           <button type="button" data-lang-set="en" aria-pressed="false">English</button>
         </div>
         <h3>Tentang aplikasi</h3>
-        <p>Editor Motion Graphics membantu membuat video animasi dari foto, video cerita Story Motion, template, kode HTML, dan aset microstock langsung dari browser. Versi aplikasi: 1.6.1.</p>
+        <p>Editor Motion Graphics membantu membuat video animasi dari foto, video cerita Story Motion, template, kode HTML, dan aset microstock langsung dari browser. Versi aplikasi: 1.6.2.</p>
         <h3>Privasi</h3>
         <p>Foto, logo, musik, naskah cerita, audio narasi, kode, dan file desain diproses lokal di perangkat ini. Aplikasi tidak mengunggah file tersebut ke server. Riwayat proyek dan riwayat percakapan Beranda disimpan di penyimpanan browser perangkat ini; riwayat proyek dapat dihapus dari menu Proyek, riwayat percakapan dari tombol Hapus / Percakapan baru di Beranda. Pengecualian hanya bila kamu sendiri mengaktifkan <b>API AI Sendiri</b>: prompt video cerita yang kamu Generate dikirim ke penyedia API pilihanmu untuk dibuatkan storyboard JSON, dan pesan percakapanmu dengan asisten AI di Beranda (beserta riwayat konteks percakapan ini) juga dikirim ke penyedia aktif pertama untuk dijawab mengalir, dengan fallback ke penyedia berikutnya bila kuota habis/error. Tanpa kunci AI aktif, Beranda berada di Mode lokal terbatas: hanya fungsi aplikasi yang berjalan lokal, dan kartu setup inline membantumu menghubungkan satu kunci AI gratis milikmu (ditempel langsung di aplikasi, jangan lewat chat) untuk bercakap bebas. Kunci API hanya disimpan lokal di browser perangkat ini, tidak ditampilkan penuh setelah disimpan, dan tidak masuk proyek, riwayat, checkpoint, ekspor, atau HTML Story.</p>
         <h3>Batas kemampuan</h3>
@@ -16757,8 +16757,15 @@ function releaseStoryImages(){
    tertutup di tengah render. */
 function saveStoryCheckpoint(rendering){
   try {
+    if (typeof gfCheckpointSuppressed === "function" &&
+        gfCheckpointSuppressed()) {
+      clearStoryCheckpoint();
+      return false;
+    }
     var data = {
       app: "gerakfoto-story-checkpoint", version: 1,
+      projectId: S.projectId || "",
+      projectName: S.projectName || S.story.title || "",
       savedAt: Date.now(), rendering: !!rendering,
       script: ($("storyScript") ? $("storyScript").value : "") ||
         S.story.script || "",
@@ -16813,6 +16820,13 @@ function restoreStoryCheckpoint(){
   } catch (err) {}
   if (!data || !data.rendering) return false;
   if (!data.script && !(data.scenes || []).length) return false;
+  /* Proyek yang sudah dihapus pengguna tidak boleh hidup lagi
+     lewat checkpoint render terputus. */
+  if (typeof gfIsDeletedCheckpoint === "function" &&
+      gfIsDeletedCheckpoint(data)) {
+    clearStoryCheckpoint();
+    return false;
+  }
   S.story.title = data.title || S.story.title || "";
   S.story.script = data.script || "";
   S.story.scenes = (data.scenes || []).filter(function(sc){
@@ -27856,6 +27870,268 @@ var PROJECT_KEY = "editor-motion-graphics-project-v6";
 var HISTORY_KEY = "editor-motion-graphics-history-v1";
 var applyingProject = false;
 var autosaveTimer = null;
+/* ---------- Proyek terhapus tidak boleh hidup lagi ----------
+   Akar bug 1.6.1: tombol Hapus hanya membuang kartu riwayat.
+   Proyek yang sedang aktif tetap ada di memori, simpanan terakhir
+   (PROJECT_KEY) dan checkpoint Story tidak dibersihkan, timer
+   autosave yang tertunda tidak dibatalkan, dan perubahan kecil
+   berikutnya memicu autosave yang menyimpan ulang proyek yang
+   sama (dengan id baru) ke riwayat. Perbaikannya: catat proyek
+   terhapus (tombstone id + sidik isi), bersihkan riwayat +
+   simpanan + checkpoint terkait, batalkan timer, dan matikan
+   autosave untuk isi yang sama sampai pengguna menyimpan ulang
+   secara eksplisit (Simpan ke Riwayat / membuka / mengimpor) atau
+   membuat karya yang isinya berbeda. Judul sama tetap boleh. */
+var DELETED_PROJECTS_KEY = "editor-motion-graphics-deleted-v1";
+var deletedActiveSuppression = null;
+function gfHashText(text){
+  var h1 = 5381, h2 = 52711, s = String(text || "");
+  for (var i = 0; i < s.length; i++) {
+    var c = s.charCodeAt(i);
+    h1 = ((h1 << 5) + h1 + c) >>> 0;
+    h2 = ((h2 << 5) + h2) ^ c; h2 = h2 >>> 0;
+  }
+  return h1.toString(36) + "-" + h2.toString(36) + "-" + s.length;
+}
+function gfStoryTextOf(story){
+  if (!story) return "";
+  if (story.script) return String(story.script);
+  return (story.scenes || []).map(function(sc){
+    return sc && sc.text ? String(sc.text) : "";
+  }).join("\n\n");
+}
+function gfProjectStoryFingerprint(data){
+  if (!data || !data.story) return "";
+  var text = gfStoryTextOf(data.story);
+  if (!text && !data.story.title) return "";
+  return "story:" + gfHashText(
+    (data.story.title || data.name || "") + "\u0001" + text);
+}
+function gfProjectFingerprint(data){
+  if (!data) return "";
+  var fields = data.fields || {};
+  return gfHashText([
+    data.mode || "", data.name || "",
+    data.story ? (data.story.title || "") : "",
+    data.story ? gfStoryTextOf(data.story) : "",
+    data.photoName || "", fields.command || "",
+    fields.txtMain || "", fields.pasteCode || ""
+  ].join("\u0001"));
+}
+function gfProjectFingerprints(data){
+  var list = [];
+  var main = gfProjectFingerprint(data);
+  var story = gfProjectStoryFingerprint(data);
+  if (main) list.push(main);
+  if (story) list.push(story);
+  return list;
+}
+function readDeletedProjects(){
+  try {
+    var raw = localStorage.getItem(DELETED_PROJECTS_KEY);
+    var list = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list) ? list.filter(function(x){
+      return x && (x.id || (x.fingerprints || []).length);
+    }) : [];
+  } catch (err) { return []; }
+}
+function writeDeletedProjects(list){
+  try {
+    localStorage.setItem(DELETED_PROJECTS_KEY,
+      JSON.stringify(list.slice(0, 50)));
+  } catch (err) {}
+}
+function gfTombstoneProject(id, fingerprints, name){
+  var fps = (fingerprints || []).filter(Boolean);
+  if (!id && !fps.length) return;
+  var list = readDeletedProjects().filter(function(x){
+    return !(id && x.id === id);
+  });
+  list.unshift({ id: id || "", fingerprints: fps,
+    name: name || "", deletedAt: Date.now() });
+  writeDeletedProjects(list);
+}
+function gfIsTombstoned(id, fingerprints){
+  var fps = fingerprints || [];
+  return readDeletedProjects().some(function(x){
+    if (id && x.id === id) return true;
+    var stored = x.fingerprints || [];
+    return fps.some(function(fp){ return stored.indexOf(fp) >= 0; });
+  });
+}
+function gfClearTombstone(id, fingerprints){
+  var fps = fingerprints || [];
+  writeDeletedProjects(readDeletedProjects().filter(function(x){
+    if (id && x.id === id) return false;
+    var stored = x.fingerprints || [];
+    return !fps.some(function(fp){ return stored.indexOf(fp) >= 0; });
+  }));
+}
+function gfCurrentProjectIdentity(){
+  var name = S.mode === "story" && (S.story.title || "").trim()
+    ? S.story.title.trim()
+    : ((($("projectName") && $("projectName").value) || "").trim() ||
+       (S.photoName ? S.photoName.replace(/\.[^.]+$/, "")
+                    : "Proyek Motion Graphics"));
+  var data = {
+    mode: S.mode, name: name, photoName: S.photoName || "",
+    story: { title: S.story.title || "", script: S.story.script || "",
+      scenes: S.story.scenes || [] },
+    fields: {
+      command: ($("command") && $("command").value) || "",
+      txtMain: ($("txtMain") && $("txtMain").value) || "",
+      pasteCode: ($("pasteCode") && $("pasteCode").value) || ""
+    }
+  };
+  return { data: data, name: name,
+    fingerprint: gfProjectFingerprint(data),
+    storyFingerprint: gfProjectStoryFingerprint(data) };
+}
+/* true bila autosave harus ditahan: isi aktif masih persis proyek
+   yang baru dihapus. Bila isinya sudah berubah menjadi karya lain,
+   penahan dilepas dan autosave berjalan normal lagi. */
+function gfAutosaveSuppressed(){
+  if (!deletedActiveSuppression) return false;
+  var identity = gfCurrentProjectIdentity();
+  if (identity.fingerprint === deletedActiveSuppression.fingerprint) {
+    return true;
+  }
+  deletedActiveSuppression = null;
+  return false;
+}
+function gfCheckpointSuppressed(){
+  if (!deletedActiveSuppression) return false;
+  var identity = gfCurrentProjectIdentity();
+  return !!identity.storyFingerprint &&
+    identity.storyFingerprint ===
+      deletedActiveSuppression.storyFingerprint;
+}
+function gfIsDeletedCheckpoint(data){
+  if (!data) return false;
+  var fp = gfProjectStoryFingerprint({
+    name: data.projectName || data.title || "",
+    story: { title: data.title || "", script: data.script || "",
+      scenes: data.scenes || [] }
+  });
+  return gfIsTombstoned(data.projectId || "", fp ? [fp] : []);
+}
+/* Simpan/buka/impor eksplisit: pengguna memang ingin proyek ini
+   ada lagi, jadi tombstone dan penahan autosave dilepas. */
+function gfAllowExplicitSave(data){
+  if (data) gfClearTombstone(data.id || "", gfProjectFingerprints(data));
+  if (deletedActiveSuppression && data &&
+      gfProjectFingerprint(data) ===
+        deletedActiveSuppression.fingerprint) {
+    deletedActiveSuppression = null;
+  }
+}
+/* Bersihkan sisa versi lama: kartu/simpanan/checkpoint yang
+   id-nya sudah tercatat terhapus tidak ditampilkan lagi. */
+function gfPruneDeletedStorage(){
+  var list = readHistory();
+  var kept = list.filter(function(item){
+    return !gfIsTombstoned(item.id || "", []);
+  });
+  if (kept.length !== list.length) writeHistory(kept);
+  try {
+    var raw = localStorage.getItem(PROJECT_KEY);
+    if (raw) {
+      var saved = JSON.parse(raw);
+      if (saved && gfIsTombstoned(saved.id || "",
+          gfProjectFingerprints(saved))) {
+        localStorage.removeItem(PROJECT_KEY);
+      }
+    }
+  } catch (err) {}
+  try {
+    var cpRaw = localStorage.getItem("emg-story-checkpoint-v1");
+    if (cpRaw && gfIsDeletedCheckpoint(JSON.parse(cpRaw))) {
+      if (typeof clearStoryCheckpoint === "function") {
+        clearStoryCheckpoint();
+      } else {
+        localStorage.removeItem("emg-story-checkpoint-v1");
+      }
+    }
+  } catch (err) {}
+}
+/* Hapus satu proyek dari semua tempat ia bisa hidup lagi:
+   riwayat, simpanan terakhir, checkpoint, timer autosave.
+   Proyek lain, kunci API, bahasa, dan pengaturan tidak disentuh.
+   Mengembalikan true bila proyek yang dihapus adalah yang aktif. */
+function gfDeleteProjectEverywhere(item, opts){
+  opts = opts || {};
+  var deletedId = (item && item.id) || "";
+  var identity = gfCurrentProjectIdentity();
+  var itemFps = item ? gfProjectFingerprints(item) : [];
+  var activeMatches = !!opts.forceActive || (!!item && (
+    (!!S.projectId && S.projectId === deletedId) ||
+    itemFps.indexOf(identity.fingerprint) >= 0));
+  if (typeof autosaveTimer !== "undefined" && autosaveTimer) {
+    clearTimeout(autosaveTimer);
+    autosaveTimer = null;
+  }
+  var saved = null;
+  try {
+    var rawSaved = localStorage.getItem(PROJECT_KEY);
+    if (rawSaved) saved = JSON.parse(rawSaved);
+  } catch (err) {}
+  var removeIds = {};
+  if (deletedId) removeIds[deletedId] = true;
+  if (opts.clearSaved && saved && saved.id) removeIds[saved.id] = true;
+  writeHistory(readHistory().filter(function(x){
+    if (x.id && removeIds[x.id]) return false;
+    if (activeMatches &&
+        gfProjectFingerprint(x) === identity.fingerprint) return false;
+    return true;
+  }));
+  gfTombstoneProject(deletedId,
+    itemFps.concat(activeMatches
+      ? [identity.fingerprint, identity.storyFingerprint] : []),
+    (item && item.name) || identity.name);
+  if (opts.clearSaved && saved) {
+    gfTombstoneProject(saved.id || "", gfProjectFingerprints(saved),
+      saved.name || "");
+  }
+  if (saved && (opts.clearSaved ||
+      (saved.id && removeIds[saved.id]) ||
+      (activeMatches &&
+        gfProjectFingerprint(saved) === identity.fingerprint))) {
+    try { localStorage.removeItem(PROJECT_KEY); } catch (err) {}
+  }
+  try {
+    var cpRaw = localStorage.getItem("emg-story-checkpoint-v1");
+    if (cpRaw) {
+      var cp = JSON.parse(cpRaw);
+      if (cp && ((deletedId && cp.projectId === deletedId) ||
+          (activeMatches &&
+            (!cp.projectId || cp.projectId === S.projectId)))) {
+        if (typeof clearStoryCheckpoint === "function") {
+          clearStoryCheckpoint();
+        } else {
+          localStorage.removeItem("emg-story-checkpoint-v1");
+        }
+      }
+    }
+  } catch (err) {}
+  if (activeMatches) {
+    deletedActiveSuppression = {
+      fingerprint: identity.fingerprint,
+      storyFingerprint: identity.storyFingerprint,
+      name: identity.name, deletedAt: Date.now()
+    };
+    S.projectId = "";
+    var autosave = $("autosaveStatus");
+    if (autosave) {
+      autosave.textContent = "Simpan otomatis dimatikan untuk proyek " +
+        "yang dihapus (" + identity.name + "). Tekan Simpan ke " +
+        "Riwayat bila ingin menyimpannya lagi.";
+      autosave.className = "status";
+    }
+  }
+  if (typeof renderHistory === "function") renderHistory();
+  return activeMatches;
+}
+
 var PROJECT_FIELDS = ["selScale","selFormat","selFps","command","txtMain",
   "txtSub","txtCta","txtSize","colBg","colAccent1","colAccent2","colText",
   "particleRange","selFont","selEntrance","imgSize","imgX","imgY",
@@ -28204,7 +28480,9 @@ function formatProjectDate(ts){
 function renderHistory(){
   var box = $("historyList");
   if (!box) return;
-  var list = readHistory();
+  var list = readHistory().filter(function(item){
+    return !gfIsTombstoned(item.id || "", []);
+  });
   box.innerHTML = "";
   if (!list.length) {
     var empty = document.createElement("p");
@@ -28254,6 +28532,21 @@ function renderHistory(){
 }
 function saveCurrentProject(manual){
   var data = collectProject();
+  if (manual) {
+    gfAllowExplicitSave(data);
+  } else if (gfIsTombstoned(data.id || "", []) ||
+      (deletedActiveSuppression &&
+        gfProjectFingerprint(data) ===
+          deletedActiveSuppression.fingerprint)) {
+    var held = $("autosaveStatus");
+    if (held) {
+      held.textContent = "Simpan otomatis dimatikan untuk proyek " +
+        "yang dihapus (" + data.name + "). Tekan Simpan ke Riwayat " +
+        "bila ingin menyimpannya lagi.";
+      held.className = "status";
+    }
+    return false;
+  }
   var result = upsertHistory(data);
   var legacyOk = true;
   try { localStorage.setItem(PROJECT_KEY, JSON.stringify(data)); }
@@ -28276,6 +28569,7 @@ function saveCurrentProject(manual){
 }
 function markProjectDirty(immediate){
   if (applyingProject || S.exporting) return;
+  if (gfAutosaveSuppressed()) return;
   if (autosaveTimer) clearTimeout(autosaveTimer);
   if (immediate) { saveCurrentProject(false); return; }
   autosaveTimer = setTimeout(function(){
@@ -28296,7 +28590,17 @@ safe("proyek", function(){
         status.className = "status err";
         return;
       }
-      applyProject(JSON.parse(raw));
+      var savedProject = JSON.parse(raw);
+      if (gfIsTombstoned(savedProject.id || "",
+          gfProjectFingerprints(savedProject))) {
+        try { localStorage.removeItem(PROJECT_KEY); } catch (err) {}
+        status.textContent = "Simpanan itu sudah dihapus, jadi tidak " +
+          "dibuka lagi. Buat proyek baru atau buka dari riwayat.";
+        status.className = "status err";
+        return;
+      }
+      gfAllowExplicitSave(savedProject);
+      applyProject(savedProject);
       status.textContent = "Simpanan proyek dibuka.";
       status.className = "status ok";
     } catch (err) {
@@ -28305,15 +28609,29 @@ safe("proyek", function(){
     }
   });
   on($("btnDeleteProject"), "click", function(){
-    try { localStorage.removeItem(PROJECT_KEY); } catch (err) {}
-    if (S.projectId) {
-      writeHistory(readHistory().filter(function(item){
-        return item.id !== S.projectId;
-      }));
+    var saved = null;
+    try {
+      var rawSaved = localStorage.getItem(PROJECT_KEY);
+      if (rawSaved) saved = JSON.parse(rawSaved);
+    } catch (err) {}
+    var identity = gfCurrentProjectIdentity();
+    var hasActive = !!(S.projectId || S.photoName ||
+      (S.story && (S.story.script || (S.story.scenes || []).length)) ||
+      (($("projectName") && $("projectName").value) || "").trim());
+    if (!saved && !hasActive) {
+      status.textContent = "Tidak ada simpanan proyek yang bisa dihapus.";
+      status.className = "status";
+      return;
     }
-    S.projectId = "";
-    renderHistory();
-    status.textContent = "Simpanan proyek terakhir dihapus dari browser ini.";
+    var item = readHistory().filter(function(x){
+      return x.id === S.projectId;
+    })[0] || saved || { id: S.projectId || "", name: identity.name };
+    gfDeleteProjectEverywhere(item,
+      { clearSaved: true, forceActive: hasActive });
+    status.textContent = "Simpanan dan proyek aktif dihapus: " +
+      (item.name || identity.name) + ". Proyek ini tidak akan " +
+      "muncul lagi dari simpan otomatis; tekan Simpan ke Riwayat " +
+      "bila ingin menyimpannya lagi.";
     status.className = "status ok";
   });
   on($("historyList"), "click", function(event){
@@ -28326,6 +28644,7 @@ safe("proyek", function(){
     if (!item) return;
     if (action === "open") {
       try {
+        gfAllowExplicitSave(item);
         applyProject(item);
         status.textContent = "Proyek dibuka: " + (item.name || "Proyek Motion Graphics");
         status.className = "status ok";
@@ -28347,10 +28666,13 @@ safe("proyek", function(){
         : "Duplikat gagal: penyimpanan browser penuh. Hapus proyek lama dulu.";
       status.className = result.ok ? "status ok" : "status err";
     } else if (action === "delete") {
-      writeHistory(list.filter(function(x){ return x.id !== id; }));
-      if (S.projectId === id) S.projectId = "";
-      renderHistory();
-      status.textContent = "Proyek dihapus dari riwayat: " + (item.name || "");
+      var wasActive = gfDeleteProjectEverywhere(item);
+      status.textContent = wasActive
+        ? "Proyek dihapus permanen dari riwayat dan simpanan " +
+          "otomatis: " + (item.name || "") + ". Proyek ini tidak " +
+          "akan muncul lagi; tekan Simpan ke Riwayat bila ingin " +
+          "menyimpannya lagi."
+        : "Proyek dihapus dari riwayat: " + (item.name || "");
       status.className = "status ok";
     }
   });
@@ -28367,6 +28689,7 @@ safe("proyek", function(){
       markProjectDirty();
     }
   });
+  gfPruneDeletedStorage();
   renderHistory();
   on($("btnExportJson"), "click", function(){
     var blob = new Blob([JSON.stringify(collectProject(), null, 2)],
@@ -28396,7 +28719,9 @@ safe("proyek", function(){
     var reader = new FileReader();
     reader.onload = function(){
       try {
-        applyProject(JSON.parse(String(reader.result)));
+        var imported = JSON.parse(String(reader.result));
+        gfAllowExplicitSave(imported);
+        applyProject(imported);
         status.textContent = "Proyek dari JSON dibuka: " + file.name;
         status.className = "status ok";
       } catch (err) {
